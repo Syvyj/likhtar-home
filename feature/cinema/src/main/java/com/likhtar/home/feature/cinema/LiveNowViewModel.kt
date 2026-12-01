@@ -86,7 +86,7 @@ private object LiveNowMemory {
 
 data class LiveNowState(
     val loading: Boolean = true,
-    /** «Мої канали» — обрані, далі нещодавно відкриті; єдиний ряд сцени 1. */
+    /** «Мої канали» — обрані, далі нещодавно відкриті; перша група навігатора. */
     val mine: List<LiveCard> = emptyList(),
     /** Обрані канали (адреси) — ті самі, що закріплені для Головної. */
     val pinned: Set<String> = emptySet(),

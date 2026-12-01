@@ -46,22 +46,20 @@ class CompanionViewModel @Inject constructor(
     private val tracker: com.likhtar.home.core.catalog.TrackerRepository,
     private val titleMarks: com.likhtar.home.core.catalog.TitleMarksRepository,
     private val sectionRows: com.likhtar.home.core.catalog.SectionRowsRepository,
-    private val catalogRepo: com.likhtar.home.core.catalog.CatalogRepository,
+    private val titleDetails: com.likhtar.home.core.catalog.HeroDetails,
     trivia: com.likhtar.home.core.catalog.TriviaRepository,
 ) : ViewModel() {
 
     /** «Правда чи брехня»: раунд дня, далі — ще питання. */
     val game = com.likhtar.home.feature.cinema.TriviaGame(trivia, viewModelScope, withRound = true)
 
-    private val logos = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** Знак назви для героя: у розкладі TMDB і в порадах його немає. Кеш — на час життя екрана. */
-    suspend fun logoOf(item: CatalogItem): String? {
-        logos[item.id]?.let { return it }
-        val path = runCatching { catalogRepo.attachLogos(listOf(item)).firstOrNull()?.logoPath }.getOrNull() ?: return null
-        logos[item.id] = path
-        return path
-    }
+    /**
+     * Тайтл героя з усім, що показує герой Кінозалу: опис, оцінка, знак назви. Нова серія з трекера, «Продовжити»
+     * й порада радника приходять без них — і герой «Пітьми» виглядав інакше, ніж найкращий збіг пошуку.
+     * Кеш — на час життя екрана.
+     */
+    suspend fun heroItem(item: CatalogItem): CatalogItem = titleDetails.full(item)
 
     /** Картка історії шукає джерело — PreparingScrim, як на інших екранах. */
     val preparing = continuePlayback.preparing

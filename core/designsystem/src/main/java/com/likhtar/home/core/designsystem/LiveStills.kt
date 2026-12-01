@@ -1,14 +1,15 @@
 package com.likhtar.home.core.designsystem
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -35,6 +36,18 @@ import kotlinx.coroutines.delay
 fun LiveStills(uris: List<String>, modifier: Modifier = Modifier, parallax: () -> Float = { 0f }) {
     val context = LocalContext.current
     var index by remember(uris) { mutableIntStateOf(0) }
+    // Час руху, мс. Рух повільний (масштаб 1,04→1,10 і зсув 5 % за 6 с — до ~18 px/с), тож оновлюємо його
+    // ~30 разів на секунду, а не щокадру: крок ≤0,6 px оку не видно, а перемальовування всього екрана
+    // в простої — удвічі рідше (як рух героя Кінозалу). Між оновленнями кадр не перемальовується.
+    val clock = remember(uris) { mutableLongStateOf(0L) }
+    LaunchedEffect(uris) {
+        val start = withFrameNanos { it }
+        while (true) {
+            // Пауза до наступного кроку, а не чекання кожного vsync: головний потік прокидається лише на оновлення.
+            delay(StillStepMs)
+            withFrameNanos { now -> clock.longValue = (now - start) / 1_000_000 }
+        }
+    }
     LaunchedEffect(uris) {
         while (true) {
             delay(StillHoldMs)
@@ -46,10 +59,8 @@ fun LiveStills(uris: List<String>, modifier: Modifier = Modifier, parallax: () -
     }
     Crossfade(targetState = index, animationSpec = tween(StillFadeMs), label = "still", modifier = modifier) { i ->
         val motion = Motions[i % Motions.size]
-        val t = remember(uris, i) { Animatable(0f) }
-        LaunchedEffect(uris, i) {
-            t.animateTo(1f, tween((StillHoldMs + StillFadeMs).toInt(), easing = LinearEasing))
-        }
+        // Коли кадр з'явився — без підписки на годинник у композиції: його читає лише шар.
+        val born = remember(uris, i) { Snapshot.withoutReadObservation { clock.longValue } }
         AsyncImage(
             model = uris[i],
             contentDescription = null,
@@ -58,10 +69,11 @@ fun LiveStills(uris: List<String>, modifier: Modifier = Modifier, parallax: () -
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val scale = lerp(motion.scaleFrom, motion.scaleTo, t.value)
+                    val t = ((clock.longValue - born) / (StillHoldMs + StillFadeMs).toFloat()).coerceIn(0f, 1f)
+                    val scale = lerp(motion.scaleFrom, motion.scaleTo, t)
                     scaleX = scale
                     scaleY = scale
-                    translationX = size.width * (lerp(motion.panFrom, motion.panTo, t.value) + parallax() * ParallaxShift)
+                    translationX = size.width * (lerp(motion.panFrom, motion.panTo, t) + parallax() * ParallaxShift)
                 },
         )
     }
@@ -79,6 +91,9 @@ private val Motions = listOf(
 
 private const val StillHoldMs = 5_000L
 private const val StillFadeMs = 1_200
+
+/** Пауза між оновленнями руху кадру: з добором до vsync — ~30 разів на секунду (кожен другий при 60 Гц). */
+private const val StillStepMs = 24L
 
 /** Зсув за фокусом — частка ширини екрана; запас масштабу (≥1.04) його покриває. */
 private const val ParallaxShift = 0.012f

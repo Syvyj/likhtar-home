@@ -219,6 +219,8 @@ fun AppsScreen(
             onSelectSection = onSelectSection,
             menuFocusRequester = menuFocusRequester,
             contentFocusRequester = firstAppFocusRequester,
+            // Ігри — як Кінозал: меню сховане над кадром гри, ↑ чи Back показують.
+            hiddenMenu = com.likhtar.home.core.designsystem.HiddenMenu(reserve = true).takeIf { games },
         ) {
             AppsPage(
                 state = state,

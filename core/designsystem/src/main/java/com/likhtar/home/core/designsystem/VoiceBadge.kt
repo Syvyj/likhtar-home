@@ -40,7 +40,22 @@ fun VoiceBadge(
     modifier: Modifier = Modifier,
     label: String = "UA",
     @Suppress("UNUSED_PARAMETER") large: Boolean = false,
+    /** На неактивній картці ряду: без контуру, темна напівпрозора підкладка StageBase, м'який бурштин (RU — білий). */
+    onCard: Boolean = false,
 ) {
+    if (onCard) {
+        val ukr = label == "UA"
+        Text(
+            text = if (ukr) androidx.compose.ui.res.stringResource(R.string.ds_badge_ukr) else label,
+            style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 9.sp),
+            color = if (ukr) LikhtarColors.Glow.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.9f),
+            maxLines = 1,
+            modifier = modifier
+                .background(LikhtarColors.StageBase.copy(alpha = 0.72f), RoundedCornerShape(5.dp))
+                .padding(horizontal = 5.dp, vertical = 1.dp),
+        )
+        return
+    }
     // Один стиль плашок: контур, «УКР» — бурштином; на кадрі — темна підкладка.
     OutlineBadge(
         text = if (label == "UA") androidx.compose.ui.res.stringResource(R.string.ds_badge_ukr) else label,

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
@@ -63,73 +64,32 @@ fun RealityListScreen(
     viewModel: RealityListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val firstCard = rememberInitialFocusRequester(state.items.size)
     // Ті самі три дороги, що в самому розділі: сторінка не має поводитись інакше за ряд.
     val open: (CatalogItem) -> Unit = { viewModel.open(it, onOpenShow, onOpenTitle) }
-    state.page?.let { page ->
-        ListingPage(
-            listing = page,
-            loading = false,
-            hideWatched = false,
-            watched = emptySet(),
-            uaAudio = state.uaConfirmed,
-            onItemFocused = {},
-            open = open,
-            marks = viewModel.rowMarks,
-        )
-        return
+    // Сторінка бренду — ряди; ряд Реаліті («Відкрити всі») — та сама сітка картками Кінозалу, що в Кінозалі.
+    val page = state.page ?: CatalogListing(
+        title = state.title,
+        rows = if (state.items.isEmpty()) emptyList() else listOf(CatalogRow(id = "reality-all", title = state.title, source = "", path = "", params = emptyMap(), items = state.items)),
+    )
+    // Сторінка каналу Реаліті — подача Likhtar Channels, як у стрімінгів: знак каналу, світло й вітрина
+    // з тайтлами, що мають кадр і опис. Без застосунку й закладок — лише «Дивитись».
+    val showcaseItems = remember(state.page) {
+        state.page?.rows.orEmpty().flatMap { it.items }
+            .filter { it.backdropPath != null && it.overview.length >= 40 }
+            .distinctBy { it.id }
+            .take(5)
     }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // Тло статичне: кадр, що міняється від кожного руху по картках, смикав би всю
-        // сторінку — те саме рішення, що на сторінці добірки Кінозалу.
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .cachedScrim(dim = Color.Transparent) { listOf(ListingBackground) },
-        )
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = LikhtarDimens.ScreenPadding),
-            // Сітка: між рядами та сама видима відстань, що між картками (слот уже дає 2 × 8 dp).
-            verticalArrangement = Arrangement.spacedBy(LikhtarDimens.CardGap - LikhtarDimens.CardSlotY * 2),
-        ) {
-            if (state.title.isNotBlank() || !state.loading) item(key = "head") {
-                PageHeader(title = state.title.ifBlank { stringResource(R.string.cinema_collection) })
-            }
-            if (state.loading) {
-                item(key = "loader") {
-                    LanternLoaderScreen(modifier = Modifier.fillParentMaxHeight(0.85f), phrases = collectionPhrases())
-                }
-            }
-            // Рядками по чотири: картка ряду — банер 16:9, і шість таких у рядок не
-            // влазять навіть без полів.
-            items(state.items.chunked(GRID_COLUMNS), key = { chunk -> chunk.first().id }) { chunk ->
-                Row(horizontalArrangement = Arrangement.spacedBy(LikhtarDimens.RailGap)) {
-                    chunk.forEach { entry ->
-                        CatalogBannerCard(
-                            item = entry,
-                            uaAudio = entry.tmdbId in state.uaConfirmed,
-                            audioLabel = if (entry.tmdbId in state.russian) "RU" else "UA",
-                            onClick = { open(entry) },
-                            onLongClick = if (entry.markable()) ({ viewModel.rowMarks.open(entry) }) else null,
-                            modifier = Modifier
-                                .cardSlot()
-                                .then(
-                                    if (entry === state.items.firstOrNull()) {
-                                        Modifier.focusRequester(firstCard)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                        )
-                    }
-                }
-            }
-        }
-    }
+    ListingPage(
+        showcase = state.page?.takeIf { showcaseItems.isNotEmpty() }?.let { p -> Showcase(name = p.title, items = showcaseItems, onOpen = open) },
+        listing = page,
+        loading = state.loading,
+        hideWatched = false,
+        watched = emptySet(),
+        uaAudio = state.uaConfirmed,
+        onItemFocused = {},
+        open = open,
+        marks = viewModel.rowMarks,
+    )
 }
 
 /**

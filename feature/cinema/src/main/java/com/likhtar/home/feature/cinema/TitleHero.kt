@@ -130,20 +130,27 @@ internal fun PosterHead(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
-            // .logo: 600×150 px, contain, ліворуч по центру.
+            // Знак — на ~17 % менший, ніж був (75 → 62 dp; ширина 400 → 340): кадр дихає, а не тоне під
+            // назвою. Українська назва під чужим знаком — Signature Accent (риска й назва звичайним регістром),
+            // як у слайдері Кінозалу; український знак не дублюється. Спільний елемент зі сценою серій.
             TitleLogoArea(
                 logoPath = details.logoPath,
                 title = item.title,
-                height = 75.dp,
+                height = 62.dp,
                 localTitle = true,
+                signature = true,
+                hiRes = true,
                 widthFraction = 0.75f,
-                modifier = Modifier.width(400.dp),
-                fallbackStyle = if (item.title.length <= 10) LikhtarType.HeroTitle.copy(fontSize = 48.sp, lineHeight = 50.sp)
-                else LikhtarType.HeroTitle.copy(fontSize = 30.sp, lineHeight = 33.sp),
+                modifier = Modifier.width(340.dp),
+                markModifier = Modifier.titleSceneShared(TitleLogoKey),
+                fallbackStyle = if (item.title.length <= 10) LikhtarType.HeroTitle.copy(fontSize = 41.sp, lineHeight = 43.sp)
+                else LikhtarType.HeroTitle.copy(fontSize = 26.sp, lineHeight = 29.sp),
                 alignment = Alignment.CenterStart,
             )
 
-            // Мета одним рядком, як в Apple TV: рік · тип · тривалість · жанри · оцінка · статус.
+            // Мета — Editorial із Кінозалу: велика золота оцінка, зірки з пропорційним заповненням, «Рейтинг»,
+            // роздільник; праворуч «Рік · Тип · Тривалість · Жанри» і «Мова · Якість · HDR · Озвучка · Вік ·
+            // Статус». Без обведених плашок; нічого з того, що було в плашках, не губиться.
             val series = item.kind == TitleKind.TV
             val runtime = if (details.runtimeMinutes > 0) {
                 val hours = details.runtimeMinutes / 60
@@ -156,50 +163,41 @@ internal fun PosterHead(
                 "Canceled" -> stringResource(R.string.cinema_status_canceled)
                 else -> ""
             }
-            Text(
-                text = listOf(
-                    item.year,
-                    kindLabel ?: stringResource(if (series) R.string.cinema_kind_series else R.string.cinema_kind_movie),
-                    runtime,
-                    details.genres.take(2).joinToString(", "),
-                    if (item.rating > 0) "★ " + String.format(java.util.Locale.US, "%.1f", item.rating) else "",
-                    status,
-                ).filter { it.isNotBlank() }.joinToString("  ·  "),
-                style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, fontSize = 14.5.sp),
-                color = LikhtarColors.WarmStone,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(460.dp),
+            // Рядок 1 — рік, тип, тривалість, статус; рядок 2 — мова, якість, вік. Студії озвучення — не тут.
+            EditorialMeta(
+                item = item,
+                kindLabel = kindLabel ?: stringResource(if (series) R.string.cinema_kind_series else R.string.cinema_kind_movie),
+                ua = uaAudio,
+                firstExtra = listOf(runtime, status),
+                quality = quality,
+                extra = details.ageRating,
+                modifier = Modifier.width(560.dp).padding(top = 4.dp),
             )
-            // Плашки — монохромні контури (вік, якість), українське — бурштином: озвучка видна одразу.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.width(460.dp),
-            ) {
-                com.likhtar.home.core.designsystem.OutlineBadge(details.ageRating)
-                quality.split("·").map { it.trim() }.filter { it.isNotEmpty() }.forEach { com.likhtar.home.core.designsystem.OutlineBadge(it) }
-                if (uaAudio) {
-                    ProtoUaChip(
-                        label = listOf("UA").plus(uaProof.takeIf { voices.isEmpty() }.orEmpty().map { it.uppercase() }).joinToString(" · "),
-                    )
-                }
-                voices.forEach { com.likhtar.home.core.designsystem.OutlineBadge(it, amber = true) }
+            details.genres.take(3).joinToString(" · ").takeIf { it.isNotBlank() }?.let { genres ->
+                Text(
+                    text = genres,
+                    style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontSize = 12.sp),
+                    color = Color.White.copy(alpha = 0.6f),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.width(560.dp).padding(top = 3.dp),
+                )
             }
 
             // .lead: 28 px / 1.42, білий з тінню, до 760 px.
             Text(
-                text = leadSentences(details.card.summary.ifBlank { item.overview }),
+                // До 4–5 рядків, крупніше й з повітрям між рядками — читається з дивана.
+                text = leadSentences(details.card.summary.ifBlank { item.overview }, count = 3),
                 style = androidx.compose.ui.text.TextStyle(
                     fontFamily = LikhtarType.Body,
-                    fontSize = 14.sp,
-                    lineHeight = 19.9.sp,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
                     shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 24f),
                 ),
-                color = Color.White,
+                color = Color.White.copy(alpha = 0.92f),
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(380.dp),
+                modifier = Modifier.width(470.dp),
             )
 
             val services = (appOptions + details.watchOptions)
@@ -232,11 +230,13 @@ internal fun PosterHead(
                                 padding = 24.dp,
                                 fontSize = 16.5.sp,
                                 bold = true,
+                                // Кремова головна дія з темним текстом і знаком Ліхтаря — видна ще до фокуса.
+                                primary = true,
                                 // .btn.main img: знак Ліхтаря.
                                 leading = { focused -> LikhtarIcons.Lantern(size = 22.dp, onLight = focused) },
                             )
                             if (localLabel != null) {
-                                ProtoButton(label = localLabel, onClick = onLocal, icon = DsR.drawable.ic_solar_folder)
+                                ProtoButton(label = localLabel, onClick = onLocal, icon = DsR.drawable.ic_solar_folder, background = LikhtarColors.GlassOnArt)
                             }
                         }
 
@@ -251,7 +251,7 @@ internal fun PosterHead(
                                 icon = DsR.drawable.ic_solar_play_circle,
                                 bold = true,
                                 trailing = when (option.audio) {
-                                    "uk" -> { { VoiceBadge() } }
+                                    "uk" -> { { VoiceBadge(onCard = true) } }
                                     "subs" -> { { QualityBadge(stringResource(R.string.cinema_badge_subs)) } }
                                     else -> null
                                 },
@@ -305,8 +305,9 @@ internal fun PosterHead(
                             padding = 14.dp,
                             fontSize = 13.sp,
                             bold = true,
+                            background = LikhtarColors.GlassOnArt,
                             trailing = when (option.audio) {
-                                "uk" -> { { VoiceBadge() } }
+                                "uk" -> { { VoiceBadge(onCard = true) } }
                                 "subs" -> { { QualityBadge(stringResource(R.string.cinema_badge_subs)) } }
                                 else -> null
                             },
@@ -329,7 +330,7 @@ internal fun PosterHead(
             ProtoTabsRow(
                 tabs = titleTabs(details),
                 active = titleTabs(details).firstOrNull(),
-                modifier = Modifier.offset(x = (-11).dp),
+                modifier = Modifier.offset(x = (-11).dp).titleSceneShared(TitleTabsKey),
                 onTap = onPeekTab,
             )
             Box(Modifier.fillMaxWidth().height(1.dp).background(LikhtarColors.Paper.copy(alpha = 0.2f)))
@@ -465,6 +466,10 @@ private fun HeroActions(narrow: Dp, gap: Dp, modifier: Modifier = Modifier, cont
     }
 }
 
+/** Ключі спільних елементів двох сцен сторінки тайтла ([titleSceneShared]). */
+internal const val TitleLogoKey = "titleLogo"
+internal const val TitleTabsKey = "titleTabs"
+
 /** Скільки знизу займає друга сцена, що визирає (вкладки й лінія): шапка живе над нею. */
 private val HeroTabsPeek = 80.dp
 
@@ -484,10 +489,10 @@ internal fun RoundAction(
             .semantics { contentDescription = label }
             .onFocusChanged { if (it.isFocused) onHint(label) else onHint(null) },
         shape = CircleShape,
-        background = LikhtarColors.Surface.copy(alpha = 0.85f),
+        // Темне напівпрозоре скло без постійної рамки (читається й на світлому арті); у фокусі — кремова заливка.
+        background = LikhtarColors.GlassOnArt,
         focusedBackground = LikhtarColors.Paper,
-        // Контур — щоб коло читалось і на темному кадрі, не лише значок у порожнечі.
-        borderColor = LikhtarColors.PillBorderHighContrast,
+        borderColor = Color.Transparent,
         focusedScale = 1.08f,
         instantFill = true,
     ) { focused ->

@@ -217,9 +217,10 @@ class SearchViewModel @Inject constructor(
                         val confirmed = runCatching {
                             uaAudio.of(found.map { it.tmdbId }).filterValues { it.ua }.keys
                         }.getOrDefault(emptySet())
-                        // Стабільне сортування: підтверджені підіймаються, але всередині обох
-                        // частин порядок лишається тим, який дав пошук, — релевантністю.
-                        found.sortedByDescending { it.tmdbId in confirmed } to confirmed
+                        // Порядок — пошуку (релевантність TMDB); UA лише позначкою на картці. Підйом
+                        // підтверджених ховав нове під старе: у новинки позначки ще немає («Дюна: Частина
+                        // третя» падала під «Дюну» 1984).
+                        found to confirmed
                     }
                     var state = SearchUiState(query = rawQuery, suggestions = lastSuggestions, aiPending = smart, status = SearchStatus.LOADING)
                     var results = emptyList<CatalogItem>()

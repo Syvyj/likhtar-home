@@ -188,7 +188,10 @@ fun LikhtarApp(
                 is OpenRequest.Section -> navigate(request.section)
                 is OpenRequest.Streaming -> {
                     navigate(LikhtarSection.CINEMA)
-                    navController.navigate(CatalogListViewModel.route(CatalogListingKind.STUDIO, request.brand))
+                    // «kind:key» (chronology:mcu, franchise:10) — будь-яка сторінка добірки; інакше — стрімінг.
+                    val listing = request.brand.split(":", limit = 2).takeIf { it.size == 2 }
+                        ?.let { (kind, key) -> CatalogListingKind.fromRoute(kind)?.let { it to key } }
+                    navController.navigate(CatalogListViewModel.route(listing?.first ?: CatalogListingKind.STUDIO, listing?.second ?: request.brand))
                 }
                 // «Картка в Кінозалі» з плеєра: сторінка тайтла поверх Кінозалу (Back — у Кінозал).
                 is OpenRequest.Title -> {
@@ -408,6 +411,7 @@ fun LikhtarApp(
         },
         com.likhtar.home.core.designsystem.LocalTitleUnderLogo provides titleUnderLogo,
         LocalAmbientIdle provides idle,
+        com.likhtar.home.core.designsystem.LocalHomeShade provides com.likhtar.home.core.designsystem.homeShade(wallpaper.dimPercent),
         com.likhtar.home.core.designsystem.LocalPhoneDropAction provides { dropOpen = true },
     ) {
     // Фон спільний для всіх розділів, КРІМ каталогів: ТВ Ефір і «Наше» малюють свій
@@ -461,6 +465,17 @@ fun LikhtarApp(
         // «Затемнення» зі Налаштувань — ручка Головної й тільки її: решта розділів мають
         // власні scrim'и під свій макет, і глобальне затемнення поверх них лише гасило фото.
         dimPercent = if (!onDetailRoute && currentSection == LikhtarSection.HOME) wallpaper.dimPercent else 0,
+        // Ряди Кінозалу — на глибокій базі StageBase: тло малюється тут один раз, а не графіт + база зверху.
+        // Сторінки добірок (стрімінги — Likhtar Channels, франшизи — Saga) — на тій самій базі, і теж одна заливка тут.
+        // ТВ Ефір (Likhtar Live) — та сама база.
+        // Реаліті з його сторінками — як Кінозал: та сама база.
+        fill = if ((!onDetailRoute && (currentSection == LikhtarSection.CINEMA || currentSection == LikhtarSection.LIVE_TV || currentSection == LikhtarSection.REALITY)) ||
+            backStackEntry?.destination?.hasRoute<CatalogListRoute>() == true || backStackEntry?.destination?.hasRoute<RealityListRoute>() == true
+        ) {
+            com.likhtar.home.core.designsystem.LikhtarColors.StageBase
+        } else {
+            com.likhtar.home.core.designsystem.LikhtarColors.Background
+        },
         scrim = when {
             catalogSection -> null
             (if (onDetailRoute) LikhtarSection.CINEMA else currentSection) == LikhtarSection.HOME ->

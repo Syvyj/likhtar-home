@@ -51,6 +51,24 @@ fun byDay(events: List<CalendarEvent>): List<Pair<String, List<CalendarEvent>>> 
         day to list.sortedWith(compareBy<CalendarEvent>({ it.kind.ordinal }, { it.item.title }, { it.season }, { it.episode }))
     }
 
+/**
+ * День, на який стати: [today] з подіями — він; інакше найближчий день із подіями серед [days] (за рівної відстані —
+ * наступний); немає — [today], а якщо його серед [days] немає (інший місяць) — перший день із подіями чи перший день.
+ */
+fun nearestEventDay(today: String, days: List<String>, withEvents: Set<String>): String {
+    if (today in withEvents) return today
+    val t = days.indexOf(today).takeIf { it >= 0 } ?: return days.firstOrNull { it in withEvents } ?: days.firstOrNull() ?: today
+    return days.withIndex().filter { it.value in withEvents }
+        .minByOrNull { (i, _) -> if (i > t) (i - t) * 2 else (t - i) * 2 + 1 }?.value ?: today
+}
+
+/** Усі дні місяця [month] («yyyy-MM»), ISO-датами. */
+fun monthDays(month: String): List<String> {
+    val cal = calendarOf("$month-01")
+    val n = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+    return (1..n).map { "$month-" + it.toString().padStart(2, '0') }
+}
+
 private const val WINDOW_BACK = 7
 private const val WINDOW_AHEAD = 30
 

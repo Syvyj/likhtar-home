@@ -57,6 +57,8 @@ fun CatalogPosterCard(
     onLongClick: (() -> Unit)? = null,
     /** Номер у списку — для хронологій і франшиз, де порядок і є змістом рядка. */
     order: Int? = null,
+    /** Номер двома цифрами («01») — хронологія Likhtar Saga; топи лишаються «1». */
+    orderPadded: Boolean = false,
     /** Профіль це вже додивився. Галочка, а не сірий фільтр: картка мусить лишитись читною. */
     watched: Boolean = false,
     /**
@@ -122,6 +124,7 @@ fun CatalogPosterCard(
                 if (uaAudio == true) {
                     VoiceBadge(
                         label = audioLabel,
+                        onCard = true,
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(6.dp),
@@ -133,8 +136,9 @@ fun CatalogPosterCard(
                             .fillMaxSize()
                             .background(
                                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    0.5f to androidx.compose.ui.graphics.Color.Transparent,
-                                    1.0f to com.likhtar.home.core.designsystem.LikhtarColors.Background.copy(alpha = 0.9f),
+                                    0.55f to androidx.compose.ui.graphics.Color.Transparent,
+                                    0.8f to com.likhtar.home.core.designsystem.LikhtarColors.Background.copy(alpha = 0.38f),
+                                    1.0f to com.likhtar.home.core.designsystem.LikhtarColors.Background.copy(alpha = 0.72f),
                                 ),
                             ),
                     )
@@ -158,7 +162,7 @@ fun CatalogPosterCard(
                     )
                 }
                 if (order != null) {
-                    OutlineBadge(text = "$order", filled = true, modifier = Modifier.align(Alignment.TopStart).padding(6.dp))
+                    OutlineBadge(text = if (orderPadded) "$order".padStart(2, '0') else "$order", filled = true, modifier = Modifier.align(Alignment.TopStart).padding(6.dp))
                 }
                 if (watched) {
                     OutlineBadge(text = "✓", filled = true, modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp))

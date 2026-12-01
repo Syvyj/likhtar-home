@@ -59,10 +59,25 @@ class TrackerRepository @Inject constructor(
     suspend fun events(from: String, to: String, force: Boolean = false): List<CalendarEvent> =
         allEvents(force).filter { it.date in from..to }
 
+    /**
+     * Те саме для будь-якого місяця календаря: усередині вікна — з кешу [events], поза ним (інший місяць у бічній
+     * панелі) — тим самим розрахунком на ці дати, без кешу.
+     */
+    suspend fun eventsIn(from: String, to: String): List<CalendarEvent> {
+        val (wf, wt) = window(today())
+        return if (from >= wf && to <= wt) events(from, to) else compute(from, to, force = false)
+    }
+
     private suspend fun allEvents(force: Boolean): List<CalendarEvent> = eventsLock.withLock {
         val (from, to) = window(today())
         val key = "$from..$to"
         eventsCache?.takeIf { !force && fresh(it.first) && it.second.first == key }?.let { return@withLock it.second.second }
+        val result = compute(from, to, force)
+        eventsCache = System.currentTimeMillis() to (key to result)
+        result
+    }
+
+    private suspend fun compute(from: String, to: String, force: Boolean): List<CalendarEvent> {
         val shows = shows(force).filter { it.state != ShowState.DROPPED }
         val region = runCatching { config.locale().country }.getOrDefault("UA")
         val movies = runCatching { watchlist.items.first() }.getOrDefault(emptyList()).filter { it.kind == TitleKind.MOVIE }.take(MAX_MOVIES)
@@ -82,8 +97,7 @@ class TrackerRepository @Inject constructor(
             }
             (episodes + films).awaitAll().flatten().distinctBy { "${it.item.id}:${it.season}:${it.episode}:${it.kind}" }
         }
-        eventsCache = System.currentTimeMillis() to (key to result)
-        result
+        return result
     }
 
     /** «Усі прем'єри»: нові серіали й фільми онлайн у країні контенту. */

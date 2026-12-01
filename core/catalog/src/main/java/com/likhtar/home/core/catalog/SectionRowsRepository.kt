@@ -620,7 +620,8 @@ internal fun parseCard(card: JSONObject, id: Int = card.optInt("catalog_id"), da
         note = card.optString("note"),
         // Опис і оцінка приходять тим самим рядом: шапка розділу без опису — це
         // назва на кадрі, а картка без оцінки мовчить про те, чи варто.
-        overview = card.optString("overview"),
+        // Описи з порталів (MEGOGO) бувають із HTML-тегами («<b>Новий епізод…</b>»): на екрані — лише текст.
+        overview = card.optString("overview").replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim(),
         rating = card.optDouble("rating", 0.0),
         // Якість і HDR — наших власних джерел: у збірці для магазину їх немає (Distribution).
         quality = if (com.likhtar.home.core.model.Distribution.store) 0 else card.optInt("quality"),

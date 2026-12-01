@@ -139,7 +139,8 @@ internal fun LikhtarikPage(
     onEvent: (com.likhtar.home.core.catalog.CalendarEvent) -> Unit = {},
     onCalendar: () -> Unit = {},
     /** Знак назви для героя, якого немає в самому тайтлі (розклад TMDB, порада). */
-    logoOf: suspend (CatalogItem) -> String? = { null },
+    /** Тайтл героя з описом, оцінкою й знаком — як у героя Кінозалу. */
+    heroOf: suspend (CatalogItem) -> CatalogItem = { it },
     game: com.likhtar.home.feature.cinema.TriviaUi = com.likhtar.home.feature.cinema.TriviaUi(),
     onGameAnswer: (Boolean) -> Unit = {},
     onGameNext: () -> Unit = {},
@@ -151,10 +152,9 @@ internal fun LikhtarikPage(
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val anchor = with(density) { 75.dp.toPx() }
+    // Ряд у фокусі стає під рядок пошуку (меню сховане), як ряди Кінозалу під його меню.
+    val anchor = with(density) { 40.dp.toPx() }
     var down by remember { mutableStateOf(false) }
-    // Картка ряду порад у фокусі: у раднику банер іде за нею, «чому» — під заголовком ряду.
-    var focusedPick by remember { mutableStateOf<CatalogItem?>(null) }
     val picks = advisor.picks
     // Банер — перша порада, ряд — решта: та сама картка двічі поруч не стоїть.
     val spotCandidate = if (!searching) picks.firstOrNull() else null
@@ -172,16 +172,9 @@ internal fun LikhtarikPage(
         }
     }
     val thinking = if (searching) state.aiPending || state.status == SearchStatus.LOADING else advisor.loading
-    // Ряд порад у фокусі стає під верхнє меню, як ряди під згином: постери з низом видно цілком
-    //. 398 — верх ряду, 75 — край меню (anchor).
-    val railLift = with(density) { (420 - 75).dp.toPx() }.toInt()
-    val railFocus: Modifier = Modifier.onFocusChanged {
-        if (it.hasFocus && scroll.value != railLift) {
-            // Тінь під меню — як для рядів під згином: банер не визирає з-під меню.
-            down = true
-            scope.launch { scroll.animateScrollTo(railLift, tween(350)) }
-        }
-    }
+    // Поле й недавні запити гаснуть, поки сторінка їде до рядів: не лізуть під верхнє меню.
+    val railLift = with(density) { (HeroBlock - 75.dp).toPx() }
+    val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
     val topFocus: Modifier = Modifier.onFocusChanged {
         if (it.hasFocus && scroll.value != 0) {
             down = false
@@ -189,66 +182,59 @@ internal fun LikhtarikPage(
         }
     }
 
-    // Шпалери під Ліхтариком немає (LikhtarApp) — тло своє, графіт, як у Кінозалі.
+    // Шпалери під Ліхтариком немає (LikhtarApp) — тло StageBase, як у Кінозалі; світло — лише з кадру героя.
     Box(
         Modifier
             .fillMaxSize()
-            .background(LikhtarColors.Background)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(LikhtarColors.HeroGlowWarm, Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(1280f, 430f),
-                    radius = 740f,
-                ),
-            )
+            .background(LikhtarColors.StageBase)
             .onPreviewKeyEvent { touched = true; false },
     ) {
         CompositionLocalProvider(LocalBringIntoViewSpec provides NoBringIntoView) {
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                Box(Modifier.fillMaxWidth().height(if (heroMode) 405.dp else 700.dp)) {
-                    // Кадр героя — від верху екрана, під меню й пошуком.
+                // Герой — у пропорціях слайдера Кінозалу: колонка до низу блоку, кадр і світло на висоту екрана;
+                // перший ряд під ним видно частково.
+                val spotItem = if (searching) state.best else spotCandidate?.item
+                Box(Modifier.fillMaxWidth().height(HeroBlock).then(topFocus)) {
                     if (heroPick != null) {
-                        LikhtarikHero(
-                            pick = heroPick,
+                        val heroItem = when (heroPick) {
+                            is HeroPick.NewEpisode -> heroPick.show.item
+                            is HeroPick.Continue -> heroPick.item.asCatalogItem()
+                            is HeroPick.Advice -> heroPick.item
+                        }
+                        LikhtarikStage(
+                            stage = heroStage(heroPick),
                             onPlay = { onHeroPlay(heroPick) },
-                            onOpen = {
-                                open(
-                                    when (heroPick) {
-                                        is HeroPick.NewEpisode -> heroPick.show.item
-                                        is HeroPick.Continue -> heroPick.item.asCatalogItem()
-                                        is HeroPick.Advice -> heroPick.item
-                                    },
-                                )
-                            },
+                            onSecondary = { open(heroItem) },
                             playFocus = startFocus,
-                            logoOf = logoOf,
-                            contentTop = 118.dp,
-                            modifier = Modifier.fillMaxWidth().height(405.dp).then(topFocus),
+                            heroOf = heroOf,
+                            blockHeight = HeroBlock,
+                            screenHeight = screenHeight,
                         )
                     }
-                    // Найкращий збіг пошуку й порада радника — тією самою сценою на весь верх, а не
-                    // банером у рамці поруч із порожньою колонкою.
-                    val spotItem = if (searching) state.best else spotCandidate?.item
+                    // Найкращий збіг пошуку й порада радника — тим самим героєм.
                     if (!heroMode && spotItem != null) {
                         val dim by animateFloatAsState(if (thinking) 0.45f else 1f, tween(500), label = "spotDim")
-                        HeroScene(
-                            item = spotItem,
-                            kicker = when {
-                                !searching -> stringResource(R.string.search_likhtarik_pick)
-                                spotItem in state.ai && state.descriptive -> stringResource(R.string.search_likhtarik_pick)
-                                else -> stringResource(R.string.search_section_best)
-                            },
-                            meta = spotMeta(spotItem, spotCandidate),
-                            overview = if (searching) spotItem.overview else spotCandidate?.worth?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.search_worth, it) }.orEmpty(),
-                            // Рядок Ліхтарика — поки він думає; коли збіг знайдено, кікер уже каже те саме.
-                            line = if (searching) (if (thinking) state.aiRefined.ifBlank { searchStatus(state) } else "") else spotCandidate?.why.orEmpty(),
-                            playLabel = stringResource(R.string.search_open),
+                        val worth = spotCandidate?.worth?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.search_worth, it) }
+                        LikhtarikStage(
+                            stage = HeroStage(
+                                // Порада радника: опис — «Чи варто» радника, а не синопсис.
+                                item = if (!searching && worth != null) spotItem.copy(overview = worth) else spotItem,
+                                pill = when {
+                                    !searching -> stringResource(R.string.search_likhtarik_pick)
+                                    spotItem in state.ai && state.descriptive -> stringResource(R.string.search_likhtarik_pick)
+                                    else -> stringResource(R.string.search_section_best)
+                                },
+                                playLabel = stringResource(R.string.search_open),
+                                // Голос Ліхтарика — поки він думає; у раднику — чому саме це.
+                                note = if (searching) (if (thinking) state.aiRefined.ifBlank { searchStatus(state) } else null) else spotCandidate?.why,
+                            ),
                             onPlay = { open(spotItem) },
                             onLongPlay = { onBookmark(spotItem) },
                             playFocus = startFocus,
-                            logoOf = logoOf,
-                            contentTop = 160.dp,
-                            modifier = Modifier.fillMaxWidth().height(405.dp).graphicsLayer { alpha = dim }.then(topFocus),
+                            heroOf = heroOf,
+                            blockHeight = HeroBlock,
+                            screenHeight = screenHeight,
+                            dim = { dim },
                         )
                     }
                     // .ask: з 140 px (під новою шапкою 56 dp), поле й три кнопки.
@@ -256,11 +242,12 @@ internal fun LikhtarikPage(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
-                            .offset(y = 70.dp)
+                            // На місці верхнього меню (воно сховане, з'являється на ↑).
+                            .offset(y = SearchRowTop)
                             .padding(horizontal = LikhtarDimens.ScreenPadding)
                             .fillMaxWidth()
                             // Ряд порад піднімає сторінку — поле зникає, а не лізе під верхнє меню.
-                            .graphicsLayer { alpha = (1f - scroll.value / railLift.toFloat()).coerceIn(0f, 1f) }
+                            .graphicsLayer { alpha = (1f - scroll.value / railLift).coerceIn(0f, 1f) }
                             .then(topFocus),
                     ) {
                         QueryField(
@@ -271,7 +258,9 @@ internal fun LikhtarikPage(
                             onClear = {},
                             queryFocusRequester = queryFocus,
                             menuFocusRequester = menuFocus,
-                            contentFocusRequester = null,
+                            // ↓ з поля — на головну дію героя чи збігу, а не на найближчу за геометрією
+                            // кнопку: колонка героя тепер ліворуч під полем, і ↓ падав на «Усі серії».
+                            contentFocusRequester = startFocus.takeIf { heroPick != null || (!heroMode && spotItem != null) },
                             modifier = Modifier.weight(1f),
                         )
                         val up = Modifier.focusDirections { this.up = menuFocus }
@@ -280,6 +269,7 @@ internal fun LikhtarikPage(
                             onClick = onVoice,
                             icon = DsR.drawable.ic_solar_mic,
                             height = 42.dp,
+                            background = LikhtarColors.GlassOnArt,
                             modifier = up.focusRequester(voiceFocus),
                         )
                         ProtoButton(
@@ -287,36 +277,33 @@ internal fun LikhtarikPage(
                             onClick = onPhone,
                             icon = DsR.drawable.ic_solar_phone,
                             height = 42.dp,
+                            background = LikhtarColors.GlassOnArt,
                             modifier = up.focusRequester(phoneFocus),
                         )
-                        // «Що подивитись» увімкнене — бурштинова рамка (.btn.on).
-                        Box(
-                            Modifier.then(
-                                if (!searching) Modifier.border(1.dp, LikhtarColors.Glow.copy(alpha = 0.55f), RoundedCornerShape(LikhtarDimens.CornerPill)) else Modifier,
-                            ),
-                        ) {
-                            ProtoButton(
-                                label = stringResource(R.string.search_what_to_watch),
-                                onClick = {
-                                    onAdvisor()
-                                    advisorOpen = true
-                                },
-                                icon = DsR.drawable.ic_solar_magic,
-                                height = 42.dp,
-                                // Ні героя, ні поради — вхід сюди: це єдине, що на сторінці робить щось.
-                                modifier = if (heroMode && heroPick == null) up.focusRequester(startFocus) else up,
-                            )
-                        }
+                        // Без власної бурштинової рамки: поверх фокусу вона давала подвійну обвідку.
+                        ProtoButton(
+                            label = stringResource(R.string.search_what_to_watch),
+                            onClick = {
+                                onAdvisor()
+                                advisorOpen = true
+                            },
+                            icon = DsR.drawable.ic_solar_magic,
+                            height = 42.dp,
+                            background = LikhtarColors.GlassOnArt,
+                            // Ні героя, ні поради — вхід сюди: це єдине, що на сторінці робить щось.
+                            modifier = if (heroMode && heroPick == null) up.focusRequester(startFocus) else up,
+                        )
                     }
 
-                    // .line2: з 256 px, 64 px заввишки.
+                    // Недавні запити — внизу праворуч, на рівні кнопки героя (там, де в Кінозалі «↓ Більше добірок»),
+                    // а не над героєм: герой має ту саму висоту в усіх режимах, і високий знак не лізе на пігулки.
                     val line2 = Modifier
-                        .offset(y = 122.dp)
-                        .padding(horizontal = LikhtarDimens.ScreenPadding)
+                        .align(Alignment.BottomEnd)
+                        .padding(end = LikhtarDimens.ScreenPadding, bottom = HeroBottom + 3.dp)
                         .height(32.dp)
                         // Ряд у фокусі піднімає сторінку — пігулки гаснуть разом із полем, а банер
                         // займає їхню смугу.
-                        .graphicsLayer { alpha = (1f - scroll.value / railLift.toFloat()).coerceIn(0f, 1f) }
+                        .graphicsLayer { alpha = (1f - scroll.value / railLift).coerceIn(0f, 1f) }
                         .then(topFocus)
                     if (searching) {
                         Row(
@@ -325,8 +312,7 @@ internal fun LikhtarikPage(
                             modifier = line2,
                         ) {
                             if (state.recent.isNotEmpty()) {
-                                Label(stringResource(R.string.search_recent_title))
-                                state.recent.take(4).forEach { q ->
+                                state.recent.take(3).forEach { q ->
                                     PillChip(q, on = q == state.query, icon = DsR.drawable.ic_solar_history_line, onClick = { onPickRecent(q) })
                                 }
                                 PillChip(stringResource(R.string.search_recent_clear), muted = true, onClick = onClearRecent)
@@ -346,66 +332,67 @@ internal fun LikhtarikPage(
                             else -> advisorThought(advisor)
                         },
                         thinking = thinking,
-                        modifier = Modifier.offset(x = LikhtarDimens.ScreenPadding, y = if (heroMode) 122.dp else 162.dp).width(if (heroMode) 420.dp else 232.dp),
+                        modifier = Modifier.offset(x = LikhtarDimens.ScreenPadding, y = if (heroMode) 80.dp else 120.dp).width(if (heroMode) 420.dp else 232.dp),
                     )
 
-                    // .rows: з 734 px — ряд порад із поясненням під заголовком.
-                    val groups: List<Pair<String?, List<CatalogItem>>> = if (searching) {
-                        listOf(
-                            null to (if (state.descriptive) state.aiRest else state.aiRest),
-                            stringResource(R.string.search_section_shows) to state.showItems,
-                            stringResource(R.string.search_section_movies) to state.movies,
-                            stringResource(R.string.search_section_series) to state.series,
-                        ).filter { it.second.isNotEmpty() }
-                    } else {
-                        listOf(null to picks.drop(1).map { it.item }).filter { it.second.isNotEmpty() }
+                }
+
+                val below: @Composable (Modifier, () -> Float) -> Modifier = { m, top ->
+                    m.onFocusChanged {
+                        if (it.hasFocus) {
+                            down = true
+                            scope.launch {
+                                // Позицію — після того, як розкладка осіла: ряд, з якого пішли, ховає свій інфоблок
+                                // (~160 dp), і все нижче піднімається. Стара позиція заводила рамку під меню.
+                                androidx.compose.runtime.withFrameNanos { }
+                                androidx.compose.runtime.withFrameNanos { }
+                                scroll.animateScrollTo((top() - anchor).toInt().coerceAtLeast(0), tween(350))
+                            }
+                        }
                     }
-                    if (groups.isNotEmpty()) {
-                        val why: Map<String, String> = if (searching) state.aiWhy else picks.associate { it.item.id to it.why }
-                        PicksRail(
-                            title = if (searching) {
-                                if (state.aiRest.isNotEmpty()) stringResource(R.string.search_section_ai_for_query) else stringResource(R.string.search_section_best)
-                            } else {
-                                stringResource(R.string.search_advisor_rail)
-                            },
-                            // Не українцю порадник пояснень не дає (картки лише українською) — і обіцяти
-                            // «Ліхтарик скаже, чому» тоді нема чого.
-                            hint = if (!searching && picks.none { it.why.isNotBlank() }) "" else
-                                stringResource(if (searching) R.string.search_why_hint_search else R.string.search_why_hint_advisor),
-                            groups = groups,
-                            why = why,
-                            focused = focusedPick,
-                            onFocused = { focusedPick = it },
-                            open = open,
-                            onLongClick = onBookmark,
-                            modifier = Modifier
-                                .offset(y = 420.dp)
-                                .padding(start = LikhtarDimens.ScreenPadding)
-                                .then(railFocus),
-                        )
-                    }
+                }
+                // Результати пошуку й поради радника — рядами Кінозалу; «чому» Ліхтарика — в інфоблоці під карткою.
+                val groups: List<Pair<String?, List<CatalogItem>>> = if (searching) {
+                    listOf(
+                        null to state.aiRest,
+                        stringResource(R.string.search_section_shows) to state.showItems,
+                        stringResource(R.string.search_section_movies) to state.movies,
+                        stringResource(R.string.search_section_series) to state.series,
+                    ).filter { it.second.isNotEmpty() }
+                } else {
+                    listOf(null to picks.drop(1).map { it.item }).filter { it.second.isNotEmpty() }
+                }
+                val why: Map<String, String> = if (searching) state.aiWhy else picks.associate { it.item.id to it.why }
+                val mainTitle = if (searching) {
+                    if (state.aiRest.isNotEmpty()) stringResource(R.string.search_section_ai_for_query) else stringResource(R.string.search_section_best)
+                } else {
+                    stringResource(R.string.search_advisor_rail)
+                }
+                groups.forEach { (title, items) ->
+                    var top by remember(title) { mutableFloatStateOf(0f) }
+                    LikhtarikRail(
+                        title = title ?: mainTitle,
+                        items = items,
+                        open = open,
+                        onBookmark = onBookmark,
+                        why = { why[it.id] },
+                        modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
+                    )
                 }
 
                 // Нижче згину: ряд у фокусі стає під верхнє меню (150 px).
                 var historyTop by remember { mutableFloatStateOf(0f) }
                 var bookmarksTop by remember { mutableFloatStateOf(0f) }
-                val below: @Composable (Modifier, () -> Float) -> Modifier = { m, top ->
-                    m.onFocusChanged {
-                        if (it.hasFocus) {
-                            down = true
-                            scope.launch { scroll.animateScrollTo((top() - anchor).toInt().coerceAtLeast(0), tween(350)) }
-                        }
-                    }
-                }
                 if (!searching && shows.any { it.state != com.likhtar.home.core.catalog.ShowState.DROPPED }) {
                     var top by remember { mutableFloatStateOf(0f) }
-                    FoldSection(
-                        title = stringResource(com.likhtar.home.feature.cinema.R.string.tracker_my_shows),
-                        hint = stringResource(com.likhtar.home.feature.cinema.R.string.tracker_my_shows_hint),
-                        modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
-                    ) {
-                        com.likhtar.home.feature.cinema.MyShowsRail(shows, onOpen = onShow, onLongClick = onShowLong)
-                    }
+                    // «Мої серіали» — вітрина Кінозалу: статус у куті, прогрес по краю, під карткою — де ти в серіалі.
+                    MyShowsShelf(
+                        shows = shows,
+                        onShow = onShow,
+                        onShowLong = onShowLong,
+                        modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top }
+                            .padding(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, bottom = 24.dp),
+                    )
                 }
                 // «Кинуті» — згорнуто: є куди подивитись і звідки повернути, але не заважає.
                 val dropped = shows.count { it.state == com.likhtar.home.core.catalog.ShowState.DROPPED }
@@ -440,19 +427,15 @@ internal fun LikhtarikPage(
                 }
                 if (!searching && (week.isNotEmpty() || shows.isNotEmpty())) {
                     var top by remember { mutableFloatStateOf(0f) }
-                    FoldSection(
-                        title = stringResource(com.likhtar.home.feature.cinema.R.string.tracker_week),
-                        hint = stringResource(com.likhtar.home.feature.cinema.R.string.tracker_week_hint),
-                        modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
-                    ) {
-                        com.likhtar.home.feature.cinema.WeekStrip(
-                            today = today,
-                            events = week,
-                            onOpen = onEvent,
-                            onCalendar = onCalendar,
-                            modifier = Modifier.padding(top = 8.dp, end = LikhtarDimens.ScreenPadding),
-                        )
-                    }
+                    // Компактний тиждень: назва всередині блоку, висота стала.
+                    WeekCompact(
+                        today = today,
+                        events = week,
+                        onOpen = onEvent,
+                        onCalendar = onCalendar,
+                        modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top }
+                            .padding(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, bottom = 18.dp),
+                    )
                 }
                 game.shown?.takeIf { !searching }?.let { statement ->
                     var top by remember { mutableFloatStateOf(0f) }
@@ -464,51 +447,57 @@ internal fun LikhtarikPage(
                         GameCard(game, statement, onAnswer = onGameAnswer, onNext = onGameNext, onOpen = { open(statement.item) })
                     }
                 }
+                // Закладки — рядом Кінозалу, як і решта тайтлів сторінки.
                 if (shelves.bookmarks.isNotEmpty()) {
-                    FoldSection(
+                    LikhtarikRail(
                         title = stringResource(R.string.search_section_bookmarks),
-                        hint = stringResource(R.string.search_bookmarks_hint),
+                        items = shelves.bookmarks,
+                        open = open,
+                        onBookmark = onBookmark,
+                        anchor = bookmarksFocus,
                         modifier = below(Modifier.onGloballyPositioned { bookmarksTop = it.positionInParent().y }) { bookmarksTop },
-                    ) {
-                        PosterRow(shelves.bookmarks, open = open, onLongClick = onBookmark, firstFocus = bookmarksFocus)
-                    }
+                    )
                 }
+                // Ряди рекомендацій — рядами Кінозалу. «Бо вам сподобалась…» пояснює сама назва ряду; думка
+                // Ліхтарика про смак — його «чому» під карткою у фокусі.
                 shelves.personal.forEach { shelf ->
                     var top by remember(shelf.title) { mutableFloatStateOf(0f) }
-                    FoldSection(
+                    LikhtarikRail(
                         title = shelf.title,
-                        hint = stringResource(R.string.search_liked_hint),
+                        items = shelf.items,
+                        open = open,
+                        onBookmark = onBookmark,
                         modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
-                    ) {
-                        PosterRow(shelf.items, open = open, onLongClick = onBookmark)
-                    }
+                    )
                 }
                 shelves.advice?.takeIf { it.items.isNotEmpty() }?.let { advice ->
                     var top by remember { mutableFloatStateOf(0f) }
-                    FoldSection(
+                    LikhtarikRail(
                         title = stringResource(R.string.search_section_advice),
-                        hint = advice.thought.ifBlank { stringResource(R.string.search_liked_hint) },
+                        items = advice.items,
+                        open = open,
+                        onBookmark = onBookmark,
+                        why = { advice.thought.ifBlank { null } },
                         modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
-                    ) {
-                        PosterRow(advice.items, open = open, onLongClick = onBookmark)
-                    }
+                    )
                 }
                 state.starters.forEach { shelf ->
                     var top by remember(shelf.title) { mutableFloatStateOf(0f) }
-                    FoldSection(
+                    LikhtarikRail(
                         title = shelf.title,
-                        hint = "",
+                        items = shelf.items,
+                        open = open,
+                        onBookmark = onBookmark,
                         modifier = below(Modifier.onGloballyPositioned { top = it.positionInParent().y }) { top },
-                    ) {
-                        PosterRow(shelf.items, open = open, onLongClick = onBookmark)
-                    }
+                    )
                 }
+                // Історія — як «Продовжити перегляд» Кінозалу: заголовок ряду й плитки ResumeTile завширшки картки ряду.
                 if (shelves.history.isNotEmpty()) {
-                    FoldSection(
-                        title = stringResource(R.string.search_history_title),
-                        hint = stringResource(R.string.search_history_hint),
-                        modifier = below(Modifier.onGloballyPositioned { historyTop = it.positionInParent().y }) { historyTop },
+                    Column(
+                        below(Modifier.onGloballyPositioned { historyTop = it.positionInParent().y }) { historyTop }
+                            .padding(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, bottom = 24.dp),
                     ) {
+                        SectionTitle(text = stringResource(R.string.search_history_title))
                         LikhtarRail {
                             itemsIndexed(shelves.history, key = { _, card -> card.id }) { _, card ->
                                 ResumeTile(
@@ -519,7 +508,7 @@ internal fun LikhtarikPage(
                                     progress = card.continueItem?.takeIf { !it.finished }?.progress,
                                     onClick = { playCard(card) },
                                     onLongClick = card.continueItem?.let { { onForget(card) } },
-                                    modifier = Modifier.cardSlot().width(242.dp),
+                                    modifier = Modifier.width(com.likhtar.home.feature.cinema.CatalogBannerWidth).cardSlot(),
                                 )
                             }
                         }
@@ -536,9 +525,10 @@ internal fun LikhtarikPage(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(84.dp)
+                // Меню сховане — лише м'який край угорі; заголовок ряду у фокусі (40 dp) не накриває.
+                .height(36.dp)
                 .graphicsLayer { alpha = shade }
-                .background(Brush.verticalGradient(0.82f to LikhtarColors.Background, 1f to LikhtarColors.Background.copy(alpha = 0f))),
+                .background(Brush.verticalGradient(0.3f to LikhtarColors.StageBase, 1f to LikhtarColors.StageBase.copy(alpha = 0f))),
         )
     }
 }
@@ -572,7 +562,7 @@ internal fun PillChip(
         background = when {
             muted -> Color.Transparent
             on -> LikhtarColors.Paper.copy(alpha = 0.16f)
-            else -> LikhtarColors.Surface.copy(alpha = 0.85f)
+            else -> LikhtarColors.GlassOnArt
         },
         focusedBackground = LikhtarColors.Paper,
         borderColor = Color.Transparent,
@@ -609,70 +599,6 @@ internal fun PillChip(
     }
 }
 
-/**
- * Ряд порад (.rows): заголовок 28 px, рядок «чому» з паличкою, постери 160 px з оцінкою;
- * групи («Серіали») — за тонкою рискою з підписом над першою карткою.
- */
-@Composable
-private fun PicksRail(
-    title: String,
-    hint: String,
-    groups: List<Pair<String?, List<CatalogItem>>>,
-    why: Map<String, String>,
-    focused: CatalogItem?,
-    onFocused: (CatalogItem) -> Unit,
-    open: (CatalogItem) -> Unit,
-    onLongClick: (CatalogItem) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier) {
-        Text(title, style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp), color = Color.White)
-        val line = focused?.let { f -> why[f.id]?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.search_why_line, f.title, it) } }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            modifier = Modifier.padding(top = 1.dp).height(17.dp),
-        ) {
-            // Висота рядка лишається (17 dp) — ряд постерів не стрибає, коли пояснення немає.
-            if ((line ?: hint).isNotBlank()) Icon(painterResource(DsR.drawable.ic_solar_magic), null, tint = LikhtarColors.Glow, modifier = Modifier.size(11.dp))
-            Text(
-                line ?: hint,
-                style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 11.5.sp),
-                color = if (line != null) LikhtarColors.TextPrimary else LikhtarColors.TextDim,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        LikhtarRail(gap = 13.dp) {
-            groups.forEachIndexed { g, (label, items) ->
-                if (g > 0) {
-                    item(key = "gap-$g") {
-                        Box(Modifier.padding(top = 17.dp, start = 7.dp, end = 7.dp).width(0.75.dp).height(PosterHeight).background(LikhtarColors.Faint))
-                    }
-                }
-                itemsIndexed(items, key = { _, item -> "$g-${item.id}" }) { i, item ->
-                    Column {
-                        // .sublabel: над першою карткою групи, 21 px приглушено.
-                        Box(Modifier.height(if (groups.any { it.first != null }) 17.dp else 0.dp)) {
-                            if (i == 0 && label != null) Text(label, style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 11.5.sp), color = LikhtarColors.TextDim, maxLines = 1)
-                        }
-                        CatalogPosterCard(
-                            title = item.title,
-                            year = item.year,
-                            posterUrl = TmdbImages.poster(item.posterPath),
-                            rating = item.rating,
-                            width = PosterWidth,
-                            height = PosterHeight,
-                            onClick = { open(item) },
-                            onLongClick = { onLongClick(item) },
-                            modifier = Modifier.padding(top = 12.dp, bottom = 8.dp).onFocusChanged { if (it.isFocused) onFocused(item) },
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 /** Секція під згином (.more section): заголовок 28 px, підказка 21 px, ряд. */
 @Composable
@@ -690,34 +616,6 @@ private fun FoldSection(title: String, hint: String, modifier: Modifier = Modifi
             )
         }
         content()
-    }
-}
-
-@Composable
-private fun PosterRow(
-    items: List<CatalogItem>,
-    open: (CatalogItem) -> Unit,
-    onLongClick: (CatalogItem) -> Unit,
-    firstFocus: FocusRequester? = null,
-    ua: Boolean = false,
-) {
-    LikhtarRail(gap = 13.dp) {
-        itemsIndexed(items, key = { _, item -> item.id }) { i, item ->
-            CatalogPosterCard(
-                title = item.title,
-                year = item.year,
-                posterUrl = TmdbImages.poster(item.posterPath),
-                rating = item.rating,
-                uaAudio = if (ua) true else null,
-                width = PosterWidth,
-                height = PosterHeight,
-                onClick = { open(item) },
-                onLongClick = { onLongClick(item) },
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .then(if (i == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
-            )
-        }
     }
 }
 
@@ -804,13 +702,38 @@ private fun searchStatus(state: SearchUiState): String {
     }
 }
 
-/** «Серіал · 2024 · ★ 7.8» — для поради радника береться його власний підпис. */
+/**
+ * Блок героя від верху екрана (екран 960×540 dp) — як слайдер Кінозалу, виміряно на приставці: кнопка героя
+ * закінчується на ~405 dp, заголовок першого ряду — на ~450, картки визирають знизу.
+ */
+private val HeroBlock = 436.dp
+
+/** Рядок пошуку — на місці верхнього меню. */
+internal val SearchRowTop = 28.dp
+
+/** Ряд Ліхтарика — ряд Кінозалу ([CollectionRail]) з полями й інтервалом колонки рядів Кінозалу. */
 @Composable
-private fun spotMeta(item: CatalogItem, candidate: Candidate?): String {
-    val kind = stringResource(if (item.kind == TitleKind.TV) R.string.search_kind_series else R.string.search_kind_movie)
-    val rating = item.rating.takeIf { it > 0 }?.let { String.format(java.util.Locale.US, "★ %.1f", it) }
-    val head = candidate?.meta?.takeIf { it.isNotBlank() } ?: listOf(kind, item.year).filter(String::isNotBlank).joinToString(" · ")
-    return listOfNotNull(head, rating).joinToString(" · ")
+private fun LikhtarikRail(
+    title: String,
+    items: List<CatalogItem>,
+    open: (CatalogItem) -> Unit,
+    onBookmark: (CatalogItem) -> Unit,
+    modifier: Modifier = Modifier,
+    why: ((CatalogItem) -> String?)? = null,
+    /** Перша картка ряду — для фокуса ззовні (вхід на закладки). */
+    anchor: FocusRequester? = null,
+) {
+    com.likhtar.home.feature.cinema.CollectionRail(
+        title = title,
+        items = items,
+        onOpen = open,
+        onFocused = {},
+        onLongOpen = onBookmark,
+        onOpenAll = null,
+        why = why,
+        anchor = anchor,
+        modifier = modifier.padding(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, bottom = 24.dp),
+    )
 }
 
 

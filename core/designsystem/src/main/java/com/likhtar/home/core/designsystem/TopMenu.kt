@@ -197,10 +197,6 @@ private fun StatusBlock(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier,
     ) {
-        if (showClock) {
-            Text(text = time, style = MenuClock, color = LikhtarColors.Ink)
-            Box(Modifier.width(1.dp).height(20.dp).background(LikhtarColors.GlassDivider))
-        }
         if (networkState == NetworkState.DISCONNECTED) NetworkStatusIcon(state = networkState)
         Box {
             FocusableSurface(
@@ -220,6 +216,12 @@ private fun StatusBlock(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
                 ) {
+                    // Годинник — у пігулці статусу: голим текстом на кадрі він губився на світлих
+                    // слайдах (білий фон «Темного лицаря», небо «Стрибунців»), тінь не рятувала.
+                    if (showClock) {
+                        Text(text = time, style = MenuClock, color = LikhtarColors.Ink)
+                        Box(Modifier.width(1.dp).height(18.dp).background(LikhtarColors.GlassDivider))
+                    }
                     weather?.let { w ->
                         LikhtarIcons.Sky(sky = w.sky, night = w.night, tint = LikhtarColors.Glow, size = 19.dp, weight = 1.2f)
                         Text(text = w.temp, style = MenuClock, color = LikhtarColors.Ink, maxLines = 1)

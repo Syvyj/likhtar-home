@@ -137,6 +137,12 @@ class CinemaViewModel @Inject constructor(
     /** Випадкове питання гри — другим слайдом героя; раунд дня живе в Ліхтарику. */
     val game = TriviaGame(trivia, viewModelScope, withRound = false)
 
+    /** Кіногра між рядами — своя гра, щоб не дублювати питання слайдера. */
+    val inlineGame = TriviaGame(trivia, viewModelScope, withRound = false)
+
+    /** Після якого ряду стоїть Кіногра (3–6): випадково, але стало на всю сесію — не стрибає при перезбиранні. */
+    val kinograAfter = kotlin.random.Random.nextInt(3, 7)
+
     /** Картка «Продовжити» шукає джерело — PreparingScrim. */
     val preparing = continuePlayback.preparing
 
@@ -172,7 +178,15 @@ class CinemaViewModel @Inject constructor(
     }
 
     init {
-        game.load()
+        viewModelScope.launch {
+            game.load().join()
+            inlineGame.load().join()
+            // Те саме питання в слайдері й між рядами — беремо інше (кілька спроб, далі байдуже).
+            repeat(3) {
+                if (inlineGame.state.value.shown?.id != game.state.value.shown?.id) return@launch
+                inlineGame.next().join()
+            }
+        }
         viewModelScope.launch {
             // D2: ряд Реаліті тут перший і часто єдиний живий споживач знімка Реаліті — свіже
             // слухаємо самі, інакше ряд тиждень показував би знімок з диска.

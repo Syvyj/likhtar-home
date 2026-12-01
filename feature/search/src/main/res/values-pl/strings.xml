@@ -118,4 +118,20 @@
     <string name="search_watched_q">Obejrzano «%1$s» S%2$dE%3$d?</string>
     <string name="search_watched_yes">Tak</string>
     <string name="search_watched_no">Jeszcze nie</string>
+    <string name="search_week_sub">Premiery i nowe odcinki w twoim kalendarzu</string>
+    <string name="search_week_empty">Brak premier tego dnia</string>
+    <string name="search_week_calendar">Kalendarz ›</string>
+    <string name="search_week_new">Nowy odcinek</string>
+    <string name="search_week_premiere">Premiera</string>
+    <string name="search_week_cinema">W kinach</string>
+    <string name="search_week_soon">Wkrótce</string>
+    <string name="search_show_new">Nowy odcinek S%1$dE%2$d już jest — można oglądać</string>
+    <string name="search_show_seen">Obejrzano %1$d z %2$d odcinków</string>
+    <string name="search_show_next">dalej S%1$dE%2$d</string>
+    <string name="search_show_waiting">Następny odcinek S%1$dE%2$d — %3$s</string>
+    <string name="search_show_season_done">Sezon %1$d obejrzany — nowego jeszcze nie ma</string>
+    <string name="search_show_season_wait">Nowego sezonu jeszcze nie ma</string>
+    <string name="search_show_done">Cały serial obejrzany</string>
+    <string name="search_show_none">Jeszcze nie zaczęto</string>
+    <string name="search_show_start">Można zacząć od S%1$dE%2$d</string>
 </resources>

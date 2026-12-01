@@ -1,6 +1,9 @@
 package com.likhtar.home.feature.cinema
 
 import com.likhtar.home.core.designsystem.RailRestore
+import com.likhtar.home.core.designsystem.returnPoint
+import com.likhtar.home.core.designsystem.leave
+import com.likhtar.home.core.catalog.qualityLabel
 import com.likhtar.home.core.designsystem.rememberRailRestore
 
 import androidx.compose.ui.res.stringResource
@@ -164,14 +167,17 @@ fun CinemaScreen(
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // У рядах тло рівне; при переході Hero ↔ Ряди кадр плавно згасає за 320 мс.
-        Box(modifier = Modifier.fillMaxSize().background(LikhtarColors.Background))
+        // У рядах тло рівне — глибока база StageBase, що під героєм і банерами: одна чорна точка на
+        // весь Кінозал. Її малює WallpaperBackground (LikhtarApp, `fill`) — одна повноекранна заливка
+        // замість трьох. При переході Hero ↔ Ряди кадр плавно згасає за 320 мс.
         AnimatedVisibility(
             visible = !inRails,
             enter = fadeIn(tween(320, easing = FastOutSlowInEasing)),
             exit = fadeOut(tween(280, easing = FastOutSlowInEasing)),
         ) {
-            SlideBackdrop(state.slide, state.slideForward)
+            // Слайд Кіногри — замість кадру розмитий кадр сцени (Magic Spotlight), без руху: питання головне.
+            val kinograText = viewModel.game.state.collectAsStateWithLifecycle().value.shown?.text
+            SlideBackdrop(state.slide, state.slideForward, bare = { it.overview == kinograText && kinograText != null })
         }
         val inactiveHeroFocus = remember { FocusRequester() }
         // Поки відкрито оверлей, сторінка позаду фокус не бере: інакше ↓ із панелі
@@ -185,6 +191,8 @@ fun CinemaScreen(
             contentFocusRequester = contentFocusRequester,
             loading = state.loading,
             showTopBar = !inRails,
+            // Меню сховане, як у Ліхтарику й ТВ Ефірі: кадр героя чистий, ↑ з кнопки чи Back — показують.
+            hiddenMenu = com.likhtar.home.core.designsystem.HiddenMenu(reserve = true),
         ) {
             // Плавне згортання/розгортання Hero при переході в ряди (як у tvOS / likhtar-cinema-modern.html).
             AnimatedVisibility(
@@ -209,20 +217,17 @@ fun CinemaScreen(
                     val question = trivia.shown
                     if (heroItem != null && state.triviaOn && question != null) {
                         Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(HeroFraction)) {
-                            TriviaPanel(
+                            Kinogra(
                                 statement = question,
                                 answered = trivia.answered,
-                                kicker = stringResource(R.string.trivia_slide_kicker),
                                 onAnswer = { viewModel.game.answer(it) },
-                                nextLabel = stringResource(R.string.trivia_more),
                                 onNext = { viewModel.game.next() },
                                 onOpen = { onOpenTitle(question.item) },
                                 firstFocus = heroFocus,
+                                place = KinograPlace.Slider,
                                 menuFocus = menuFocusRequester,
                                 onEdgeLeft = { viewModel.prevSlide(); sliderFocusAsk += 1 },
                                 onEdgeRight = { viewModel.nextSlide(); sliderFocusAsk += 1 },
-                                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 32.dp),
-                                width = 520.dp,
                             )
                         }
                     } else if (heroItem != null) CinemaHero(
@@ -263,6 +268,7 @@ fun CinemaScreen(
             var railPin by restore::pin
             val restorePending by restore::pending
             val localTitle = stringResource(R.string.cinema_local_row)
+            val kinograShown = viewModel.inlineGame.state.collectAsStateWithLifecycle().value.shown != null
             val localOtherTitle = stringResource(R.string.cinema_local_other_row)
             RailsColumn(
                 restore = restore,
@@ -277,6 +283,7 @@ fun CinemaScreen(
             ) {
                 var first = true
                 var railCount = 0
+                var kinograDone = false
                 val scope = this
                 // Ключ ряду — з назви, і два ряди сервера з однаковою (перекладеною) назвою клали
                 // Кінозал «Key … was already used». Повтор дістає номер.
@@ -292,6 +299,7 @@ fun CinemaScreen(
                     }
                 }
 
+                var pendingBanner: Pair<SectionRow, CatalogItem>? = null
                 val emitRow: (SectionRow) -> Unit = { row ->
                     if (row.items.isNotEmpty()) {
                         val visible = if (state.hideWatched) {
@@ -301,35 +309,70 @@ fun CinemaScreen(
                         }
                         val wideItem = visible.firstOrNull()?.takeIf { row.wide != null }
                         if (wideItem != null) {
-                            val index = railCount
-                            railCount += 1
-                            first = false
-                            scope.item(key = uniqueKey("wide-${row.title}"), contentType = "wide") {
-                                // Широка секція: один тайтл або франшиза на всю ширину.
-                                TitleSpotlight(
-                                    item = wideItem,
-                                    ua = wideItem.tmdbId in state.uaAudio,
-                                    kicker = if (row.wide == "franchise") stringResource(R.string.cinema_tab_franchise) else null,
-                                    buttonLabel = stringResource(if (row.wide == "franchise") R.string.cinema_open_franchise else R.string.cinema_open_play),
-                                    onClick = {
-                                        wideItem.opensListing?.let { (kind, key) -> onOpenListing(kind, key) }
-                                            ?: onOpenTitle(wideItem)
-                                    },
-                                    onLongClick = viewModel.rowMarks::open.takeIf { wideItem.markable() }?.let { f -> { f(wideItem) } },
-                                    buttonModifier = Modifier.onFocusChanged {
-                                        if (it.isFocused) {
-                                            railIndex = index
-                                            railPin += 1
-                                        }
-                                    },
-                                )
-                            }
+                            // Великий банер схований: він їде в елемент наступного ряду й розкривається,
+                            // лише коли на той ряд ідуть згори (↓). Гортаючи, людина бачить під рядом
+                            // наступний ряд, а не смужку банера.
+                            pendingBanner = row to wideItem
                         } else if (visible.isNotEmpty()) {
+                            val banner = pendingBanner
+                            pendingBanner = null
+                            // Кіногра — одна на екран, після 3–6-го ряду, не впритул до великого банера.
+                            if (kinograShown && !kinograDone && banner == null && railCount >= viewModel.kinograAfter) {
+                                kinograDone = true
+                                val kinograIndex = railCount
+                                railCount += 1
+                                scope.item(key = "kinogra", contentType = "kinogra") {
+                                    val game by viewModel.inlineGame.state.collectAsStateWithLifecycle()
+                                    val question = game.shown
+                                    val kinograFocus = remember { FocusRequester() }
+                                    if (question != null) Kinogra(
+                                        statement = question,
+                                        answered = game.answered,
+                                        onAnswer = { viewModel.inlineGame.answer(it) },
+                                        onNext = { viewModel.inlineGame.next() },
+                                        onOpen = { onOpenTitle(question.item) },
+                                        firstFocus = kinograFocus,
+                                        place = KinograPlace.Inline,
+                                        modifier = Modifier.onFocusChanged {
+                                            if (it.hasFocus) {
+                                                railIndex = kinograIndex
+                                                railPin += 1
+                                            }
+                                        },
+                                    )
+                                }
+                            }
                             val isFirst = first
                             val index = railCount
                             railCount += 1
                             first = false
                             scope.item(key = uniqueKey("row-${row.title}"), contentType = "rail") {
+                                BannerBeforeRow(
+                                    banner = banner?.let { (bannerRow, item) ->
+                                        { buttonModifier: Modifier ->
+                                            TitleSpotlight(
+                                                item = item,
+                                                ua = item.tmdbId in state.uaAudio,
+                                                kicker = stringResource(if (bannerRow.wide == "franchise") R.string.cinema_tab_franchise else R.string.cinema_likhtar_pick),
+                                                buttonLabel = stringResource(if (bannerRow.wide == "franchise") R.string.cinema_open_franchise else R.string.cinema_open_play),
+                                                onClick = {
+                                                    // Back зі сторінки тайтла — назад на кнопку банера (він розкриється).
+                                                    restore.leave("banner:${bannerRow.title}")
+                                                    item.opensListing?.let { (kind, key) -> onOpenListing(kind, key) }
+                                                        ?: onOpenTitle(item)
+                                                },
+                                                onLongClick = viewModel.rowMarks::open.takeIf { item.markable() }?.let { f -> { f(item) } },
+                                                bleed = com.likhtar.home.core.designsystem.LikhtarDimens.ScreenPadding,
+                                                buttonModifier = buttonModifier.returnPoint(restore, "banner:${bannerRow.title}", index).onFocusChanged {
+                                                    if (it.isFocused) {
+                                                        railIndex = index
+                                                        railPin += 1
+                                                    }
+                                                },
+                                            )
+                                        }
+                                    },
+                                ) {
                                 CollectionRail(
                                     // Мікс форм, як в Apple TV: де прогрес чи підпис серії
                                     // («Нові серії», «Незабаром») і де немає постерів
@@ -377,6 +420,7 @@ fun CinemaScreen(
                                         railPin += 1
                                     },
                                 )
+                                }
                             }
                         }
                     }
@@ -506,6 +550,13 @@ fun CinemaScreen(
                 val shownRows = state.rows
                     .filterNot { it.tail || it.items.isEmpty() || (!state.showAnime && it.openBrand == "anime") }
                     .arranged(state.rowOrder, state.hiddenRows)
+                    .let { rows ->
+                        // Під «Жанрами» — звичайний ряд, а не великий банер: банер на ряд нижче.
+                        val at = rows.indexOfFirst { it.genresAfter }.takeIf { it >= 0 } ?: 2
+                        if (rows.getOrNull(at + 1)?.wide != null && rows.getOrNull(at + 2)?.wide == null && at + 2 < rows.size) {
+                            rows.toMutableList().apply { add(at + 2, removeAt(at + 1)) }
+                        } else rows
+                    }
                 // «Жанри» — де сказав сервер (після «Бо вам сподобалось»);
                 // старий сервер мітки не шле — тоді після третього ряду, як було.
                 val genresAt = shownRows.indexOfFirst { it.genresAfter }.takeIf { it >= 0 } ?: 2

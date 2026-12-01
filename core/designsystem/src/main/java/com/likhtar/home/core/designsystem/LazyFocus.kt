@@ -70,14 +70,14 @@ val NoBringIntoView = object : BringIntoViewSpec {
 }
 
 /**
- * Поставити ряд угорі колонки, якщо він ще не там (Кінозал, Реаліті, каталог хмарних ігор).
+ * Поставити ряд угорі колонки ([topPx] під верхом — повітря над назвою, коли колонка без верхнього відступу), якщо він ще не там (Кінозал, Реаліті, каталог хмарних ігор).
  * Видимий — спільним рухом [glideBy] (перебиває попередній і переймає швидкість); за краєм —
  * animateScrollToItem. Ряд уже на місці — нічого: зайва прокрутка під пошуком фокуса дає каскад.
  */
-suspend fun LazyListState.pinTop(index: Int) {
+suspend fun LazyListState.pinTop(index: Int, topPx: Int = 0) {
     if (focusedByPointer()) return
     val info = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-    if (info != null && abs(info.offset) <= PIN_TOLERANCE_PX) return
+    if (info != null && abs(info.offset - topPx) <= PIN_TOLERANCE_PX) return
     if (index == 0 && firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset <= PIN_TOLERANCE_PX) return
-    if (info != null) glideBy(info.offset.toFloat()) else animateScrollToItem(index)
+    if (info != null) glideBy((info.offset - topPx).toFloat()) else animateScrollToItem(index, -topPx)
 }

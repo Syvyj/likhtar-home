@@ -118,7 +118,7 @@ internal fun QueryField(
             .then(if (lit) Modifier.border(2.5.dp, LikhtarColors.Glow.copy(alpha = 0.18f), shape) else Modifier)
             .padding(if (lit) 0.dp else 0.dp)
             .clip(shape)
-            .background(if (lit) LikhtarColors.Paper else LikhtarColors.BackgroundDeep)
+            .background(if (lit) LikhtarColors.Paper else LikhtarColors.GlassOnArt)
             .then(if (lit) Modifier else Modifier.border(0.75.dp, LikhtarColors.Faint, shape)),
         contentAlignment = Alignment.CenterStart,
     ) {

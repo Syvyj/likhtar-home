@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -38,17 +40,42 @@ import com.likhtar.home.core.model.LauncherApp
 
 /** Заголовок секції: uppercase, розріджений — як `.section-title` у прототипі. */
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, active: Boolean = false) {
     // Прототипи: заголовок ряду — звичайним регістром, 30 px / 600, білий (.row-title).
+    // Фірмовим знаком, як назви українських шоу без логотипа (Oswald, великими, з тінню); ряд із
+    // фокусом — крупніше. Висота рядка одна на обидва розміри: ряди не стрибають, коли фокус іде вниз.
+    // Крупніше з фокусом — масштабом шару, а не новим кеглем: текст не розкладається наново, а ріст
+    // плавний (LikhtarMotion.focus). Ширина під ellipsis — з урахуванням масштабу, щоб довга назва
+    // ряду з фокусом не виходила за край.
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (active) RowTitleActiveScale else 1f, LikhtarMotion.focus(), label = "rowTitle")
     Text(
-        text = text,
-        style = RowTitle,
+        text = titleMarkText(text),
+        // Без тіні знака: ряди стоять на рівному тлі, а не на кадрі — тінь лише бруднила літери.
+        style = titleMarkStyle(RowTitle).copy(lineHeight = RowTitleLine, shadow = null),
         color = androidx.compose.ui.graphics.Color.White,
         maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        modifier = modifier.padding(bottom = 7.dp),
+        modifier = modifier
+            .padding(bottom = 7.dp)
+            .layout { measurable, constraints ->
+                val maxWidth = if (active && constraints.hasBoundedWidth) (constraints.maxWidth / RowTitleActiveScale).toInt() else constraints.maxWidth
+                val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = maxWidth))
+                layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+            }
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+            },
     )
 }
+
+/** Масштаб назви ряду з фокусом: 15 → 19 sp. */
+private const val RowTitleActiveScale = 19f / 15f
+
+/** Висота рядка назви — однакова для звичайної й фірмової, щоб ряд не змінював висоту з фокусом. */
+private val RowTitleLine = 29.sp
+
 
 /** .row-title прототипів: 30 px, 600, −.01em. */
 val RowTitle = androidx.compose.ui.text.TextStyle(

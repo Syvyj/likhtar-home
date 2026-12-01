@@ -55,6 +55,7 @@ class CatalogListViewModel @Inject constructor(
     marks: com.likhtar.home.core.catalog.TitleMarksRepository,
     private val subscriptions: com.likhtar.home.core.catalog.StudioSubscriptions,
     private val watchlist: com.likhtar.home.core.catalog.WatchlistRepository,
+    trivia: com.likhtar.home.core.catalog.TriviaRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -73,10 +74,18 @@ class CatalogListViewModel @Inject constructor(
         }
     }
 
+    /** Кіногра між рядами — лише на сторінках стрімінгів і студій. */
+    val kinogra: TriviaGame? = TriviaGame(trivia, viewModelScope, withRound = false)
+        .takeIf { kind == CatalogListingKind.STUDIO || kind == CatalogListingKind.COMPANY }
+
+    /** Після якого ряду (3–6) — стало на весь візит сторінки. */
+    val kinograAfter = kotlin.random.Random.nextInt(3, 7)
+
     private val state = MutableStateFlow(CatalogListUiState())
     val uiState: StateFlow<CatalogListUiState> = state.asStateFlow()
 
     init {
+        kinogra?.load()
         viewModelScope.launch {
             state.update {
                 it.copy(
@@ -131,6 +140,13 @@ class CatalogListViewModel @Inject constructor(
     /** Франшиза чи хронологія: у шапці прогрес і «Далі». */
     val progressHead: Boolean get() = kind == CatalogListingKind.FRANCHISE || kind == CatalogListingKind.CHRONOLOGY
 
+    /** Подача сторінки з кадром — Likhtar Saga: тип із того, звідки сторінка. */
+    internal val sagaKind: SagaKind get() = when (kind) {
+        CatalogListingKind.FRANCHISE -> SagaKind.FRANCHISE
+        CatalogListingKind.CHRONOLOGY -> SagaKind.UNIVERSE
+        else -> SagaKind.COLLECTION
+    }
+
     /** Тайтли вітрини (до п'яти з першого ряду) з описом; у самому ряду їх уже не повторюємо. */
     private val showcaseItems = MutableStateFlow<List<CatalogItem>>(emptyList())
     val showcase: StateFlow<List<CatalogItem>> = showcaseItems.asStateFlow()
@@ -140,7 +156,12 @@ class CatalogListViewModel @Inject constructor(
         val pool = listing.rows.firstOrNull()?.items.orEmpty().filter { it.backdropPath != null }.take(5)
         if (pool.isEmpty()) return
         showcaseItems.value = pool
-        viewModelScope.launch { showcaseItems.value = runCatching { catalog.withOverview(pool) }.getOrDefault(pool) }
+        viewModelScope.launch {
+            val described = runCatching { catalog.withOverview(pool) }.getOrDefault(pool)
+            showcaseItems.value = described
+            // Кадр без вбудованого лого, коли TMDB такий має: інакше назва стоїть двічі — у кадрі й знаком.
+            showcaseItems.value = runCatching { catalog.withTextlessBackdrops(described) }.getOrDefault(described)
+        }
     }
 
     /** Що в «Моєму списку» — для круглої кнопки вітрини. */

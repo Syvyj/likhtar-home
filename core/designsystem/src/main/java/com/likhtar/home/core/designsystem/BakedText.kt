@@ -16,7 +16,7 @@ fun hasBakedText(imageUrl: String?): Boolean = imageUrl != null && "ytimg.com" i
  * логотипом, лише щільніший у самому низу, де стоїть назва; знак назви має власну тінь.
  */
 val BakedTextScrim = Brush.verticalGradient(
-    0.45f to Color.Transparent,
-    0.75f to LikhtarColors.Background.copy(alpha = 0.55f),
-    1.00f to LikhtarColors.Background.copy(alpha = 0.9f),
+    0.50f to Color.Transparent,
+    0.78f to LikhtarColors.Background.copy(alpha = 0.45f),
+    1.00f to LikhtarColors.Background.copy(alpha = 0.8f),
 )

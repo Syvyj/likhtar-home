@@ -56,8 +56,8 @@ internal fun ProtoChip(
         modifier = modifier
             .height(height)
             .clip(RoundedCornerShape(6.dp))
-            .background(ChipFill)
-            .border(0.75.dp, if (amber) AmberLine else LikhtarColors.Faint, RoundedCornerShape(6.dp))
+            // Без рамки: напівпрозоре нейтральне скло (дизайн-код сторінки тайтла), акцент — лише кольором тексту.
+            .background(LikhtarColors.GlassLight)
             .padding(horizontal = 8.dp),
     ) {
         if (icon != null) Icon(painterResource(icon), null, tint = LikhtarColors.Glow, modifier = Modifier.size(11.dp))
@@ -103,5 +103,4 @@ internal fun ProtoUaChip(label: String = "UA", height: Dp = 22.dp) {
     }
 }
 
-private val ChipFill = LikhtarColors.BackgroundDeep.copy(alpha = 0.62f)
 private val AmberLine = LikhtarColors.Amber.copy(alpha = 0.45f)

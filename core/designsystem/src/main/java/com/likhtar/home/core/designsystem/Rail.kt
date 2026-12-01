@@ -71,12 +71,21 @@ fun LikhtarRail(
     verticalAlignment: Alignment.Vertical = Alignment.Top,
     /** Запас по краях під збільшення сфокусованої картки. */
     bleed: Dp = LikhtarDimens.FocusBleed,
+    /**
+     * Сфокусована картка завжди стоїть першою зліва, а ряд їде під нею (ряди каталогу, як у
+     * Netflix). Наприкінці ряд упирається в край, і фокус далі йде вправо — до «Відкрити всі».
+     * Для карток у [cardSlot]; без нього — звичайна прокрутка із запасом [SafeZone].
+     */
+    pinFocus: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val pinAt = with(density) { (bleed + LikhtarDimens.CardSlotX).toPx() }
+    val spec = remember(pinFocus, pinAt) { if (pinFocus) pinStart(pinAt) else SafeZone }
     // Сфокусована картка не притискається до краю екрана: за нею лишається смуга, у якій
     // видно початок наступної. Без цього людина, дійшовши вправо, не має жодної ознаки, що
     // ряд триває, — картка просто впирається в рамку телевізора.
-    CompositionLocalProvider(LocalBringIntoViewSpec provides SafeZone) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
         val first = remember { FocusRequester() }
         val keeper = remember { FocusKeeper() }
         // Картку з фокусом прибрали з ряду (позначили переглянутою — і вона сховалась): фокус
@@ -168,7 +177,14 @@ fun LikhtarRail(
                 },
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = verticalAlignment,
-            contentPadding = PaddingValues(horizontal = bleed, vertical = bleed),
+            // Закріплений фокус доходить на своє місце й на останніх картках: за ними — порожнє
+            // поле на ширину екрана, інакше ряд упирався в край і фокус перестрибував управо.
+            contentPadding = PaddingValues(
+                start = bleed,
+                end = if (pinFocus) androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.let { androidx.compose.ui.unit.Dp(it.toFloat()) } else bleed,
+                top = bleed,
+                bottom = bleed,
+            ),
             content = { FirstMarked(this, first, keeper, edges).content() },
         )
     }
@@ -195,6 +211,14 @@ private val SafeZone = object : BringIntoViewSpec {
             else -> 0f
         }
     }
+}
+
+/** Картка стає туди, де стоїть перша картка непрокрученого ряду: [at] — її відступ від краю, px. */
+@OptIn(ExperimentalFoundationApi::class)
+private fun pinStart(at: Float) = object : BringIntoViewSpec {
+    @Suppress("DEPRECATION")
+    override val scrollAnimationSpec get() = LikhtarGlide
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = offset - at
 }
 
 /** Чверть ряду — приблизно одна картка запасу на типовій сітці Кінозалу. */

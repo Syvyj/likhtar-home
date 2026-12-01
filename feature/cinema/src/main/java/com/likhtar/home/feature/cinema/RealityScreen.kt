@@ -148,14 +148,8 @@ fun RealityScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LikhtarColors.Background)
-            .background(
-                androidx.compose.ui.graphics.Brush.radialGradient(
-                    colors = listOf(LikhtarColors.HeroGlowCalendar, androidx.compose.ui.graphics.Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(1520f, 180f),
-                    radius = 760f,
-                ),
-            ),
+            // Тло Кінозалу — StageBase, без теплого графіту й плями світла.
+            .background(LikhtarColors.StageBase),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             androidx.tv.material3.Text(
@@ -249,7 +243,8 @@ fun RealityScreen(
                             ua = wideItem.tmdbId in row.confirmed,
                             // «Шоу», як у банері вгорі: ток-шоу «Зважся!» підписувалось «Серіал».
                             kindLabel = stringResource(R.string.cinema_kind_show).takeIf { wideItem.kind == TitleKind.TV },
-                            reality = true,
+                            // Банер між рядами — сам слайдер Кінозалу ([BillboardSpot]), як у Кінозалі.
+                            bleed = LikhtarDimens.ScreenPadding,
                             onClick = { openShow(wideItem) },
                             onLongClick = viewModel.rowMarks::open.takeIf { wideItem.markable() }?.let { f -> { f(wideItem) } },
                             // Повернення зі сторінки шоу — на ту саму кнопку, як і в ряди.
@@ -314,7 +309,6 @@ fun RealityScreen(
                     item(key = "reality-genres") {
                         GenreRail(
                             genres = state.genres,
-                            wide = true,
                             onOpen = { genre -> onOpenAll(RealityListViewModel.brandTitle(genre.key)) },
                             onFocused = { viewModel.onRowFocus() },
                             restore = restore,

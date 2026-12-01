@@ -65,7 +65,7 @@ internal fun TileRail(
     restore.ScrollRailTo(railState) { key -> tiles.indexOfFirst { "tile:${it.key}" == key } }
     Column {
         SectionTitle(text = title)
-        LikhtarRail(state = railState) {
+        LikhtarRail(state = railState, pinFocus = true) {
             items(tiles, key = { it.key }) { tile ->
                 val tileClick = {
                     restore.leave("tile:${tile.key}")

@@ -764,7 +764,9 @@ internal fun ModernHomeContent(
         val sectionHeight = (viewportWidth * 0.068f).coerceIn(74.dp, 116.dp)
         val titleSize = (viewportWidth.value * 0.015f).coerceIn(16f, 24f)
         // CSS прототипу: затемнення поверх тих самих шпалер, без blur і важких ефектів.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+        // Під повзунком «Затемнення»: на 0 % шпалери без жодного затемнення.
+        val homeShade = com.likhtar.home.core.designsystem.LocalHomeShade.current
+        if (homeShade > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = homeShade }.background(Brush.verticalGradient(
             0f to LikhtarColors.BackgroundDeep.copy(alpha = 0.42f), 0.3f to LikhtarColors.BackgroundDeep.copy(alpha = 0.18f), 1f to LikhtarColors.BackgroundDeep.copy(alpha = 0.87f),
         )))
         CompositionLocalProvider(com.likhtar.home.core.designsystem.LocalFocusBlocked provides overlayOpen) {
@@ -779,9 +781,16 @@ internal fun ModernHomeContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(state.time, style = DockLabelStyle.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold), color = LikhtarColors.Ink, maxLines = 1)
-                        Spacer(Modifier.padding(horizontal = 4.dp).width(1.dp).height(24.dp).background(Color.White.copy(alpha = 0.22f)))
-                        state.weather?.takeIf { state.showWeather }?.let { weather ->
+                        // Годинник — у скляній пігулці, як у Кінозалі: голим текстом на світлих шпалерах
+                        // (небо, сніг) він губився. З погодою — одна пігулка через розділювач.
+                        val clockStyle = DockLabelStyle.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+                        val weatherShown = state.weather?.takeIf { state.showWeather }
+                        if (weatherShown == null) {
+                            Box(Modifier.height(42.dp).clip(RoundedCornerShape(100.dp)).background(LikhtarColors.PillGlass).padding(horizontal = 15.dp), contentAlignment = Alignment.Center) {
+                                Text(state.time, style = clockStyle, color = LikhtarColors.Ink, maxLines = 1)
+                            }
+                        }
+                        weatherShown?.let { weather ->
                             ModernHomeSurface(
                                 onClick = onOpenWeather,
                                 modifier = Modifier.focusRequester(weatherButton).focusDown(firstApp).height(42.dp),
@@ -792,6 +801,8 @@ internal fun ModernHomeContent(
                             ) { focused ->
                                 val iconProgress by animateFloatAsState(if (focused) 1f else 0f, tween(220, easing = LightEase), label = "weatherIcon")
                                 Row(Modifier.fillMaxHeight().padding(horizontal = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(state.time, style = clockStyle, color = LikhtarColors.Ink, maxLines = 1)
+                                    Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(LikhtarColors.GlassDivider))
                                     LikhtarIcons.Sky(sky = weather.sky, night = weather.hourly.firstOrNull()?.isNight() ?: false,
                                         tint = LikhtarColors.Glow, size = 22.dp, weight = 1.2f,
                                         modifier = Modifier.graphicsLayer { rotationZ = 20f * iconProgress; scaleX = 1f + .12f * iconProgress; scaleY = scaleX })
@@ -2656,7 +2667,7 @@ private fun HomePill(
                 modifier = Modifier.size(17.dp),
             )
             Column {
-                Text(text, style = DockLabelStyle.copy(fontSize = 13.sp), color = if (focused) LikhtarColors.OnWarmWhite else LikhtarColors.Ink, maxLines = 1)
+                Text(text, style = DockLabelStyle.copy(fontSize = 13.sp), color = LikhtarColors.Ink, maxLines = 1)
                 small?.let {
                     Text(
                         it,

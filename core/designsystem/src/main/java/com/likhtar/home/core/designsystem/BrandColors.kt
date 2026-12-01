@@ -23,4 +23,12 @@ object BrandColors {
     val Spotify = Color(0xFF1ED760)
     val Megogo = Color(0xFF1BC9BD)
     val YouTubeRed = Color(0xFFFF0000)
+
+    // Channel Ambient (Likhtar Channels): світло платформи вгорі сторінки сервісу — глибші, ніж кольори знаків,
+    // щоб на StageBase лягати атмосферою, а не плямою.
+    val ChannelNetflix = Color(0xFFA30B12)
+    val ChannelDisney = Color(0xFF2347B8)
+    val ChannelHbo = Color(0xFF6A35C9)
+    val ChannelApple = Color(0xFFB9C1CC)
+    val ChannelGraphite = Color(0xFF4A5363)
 }

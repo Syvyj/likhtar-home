@@ -79,10 +79,12 @@ internal fun GenreRail(
 ) {
     val rail = rememberLazyListState()
     restore?.ScrollRailTo(rail) { key -> genres.indexOfFirst { "genre:${it.key}" == key } }
-    Column(modifier = modifier) {
-        // Поверх ряду: розкрите віяло стосу у фокусі налазить на заголовок.
-        SectionTitle(text = stringResource(R.string.cinema_genres), modifier = Modifier.zIndex(1f))
-        LikhtarRail(state = rail) {
+    var rowFocused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Column(modifier = modifier.onFocusChanged { rowFocused = it.hasFocus }) {
+        // Назва — як в інших рядах (активна крупніше); під нею запас на віяло стосу, що піднімається
+        // над плиткою й налазило на заголовок.
+        SectionTitle(text = stringResource(R.string.cinema_genres), active = rowFocused, modifier = Modifier.zIndex(1f).padding(bottom = 16.dp))
+        LikhtarRail(state = rail, pinFocus = true) {
             itemsIndexed(genres, key = { _, g -> g.key }) { i, genre ->
                 if (wide) WideGenreCard(
                     genre = genre,
@@ -268,6 +270,7 @@ private fun WideGenreCard(genre: SectionGenre, onClick: () -> Unit, modifier: Mo
 private fun Color.dim(k: Float) = Color(red * k, green * k, blue * k, alpha)
 
 /** Як анонси ([TallCardWidth] × [TallCardHeight]): жанри губились. */
-private val GenreWidth = TallCardWidth
-private val GenreHeight = TallCardHeight
+// Жанри стоять окремим рядом — трохи більші за картки анонсів.
+private val GenreWidth = TallCardWidth * 1.1f
+private val GenreHeight = TallCardHeight * 1.1f
 private val GenreCorner = 11.dp

@@ -60,6 +60,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -240,7 +242,19 @@ fun SearchScreen(
 
     var forgetting by remember { mutableStateOf<ResumeCard?>(null) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    // Верхнє меню сховане (HiddenMenu): на його місці рядок пошуку, і герой має висоту героя Кінозалу. Меню
+    // з'являється, щойно в ньому фокус (↑ із рядка пошуку чи Back зі сторінки), і сторінка з'їжджає під нього.
+    // Тло StageBase — під сторінкою, що з'їжджає під меню: інакше згори відкривалось тепле тло вікна.
+    Box(modifier = Modifier.fillMaxSize().background(com.likhtar.home.core.designsystem.LikhtarColors.StageBase)) {
+        LikhtarScreenScaffold(
+            section = LikhtarSection.SEARCH,
+            onSelectSection = onSelectSection,
+            menuFocusRequester = menuFocusRequester,
+            // ↓ з меню — звичайним пошуком, на те, що видно під меню: вгорі сторінки це поле, а після Back із
+            // рядів — той самий ряд. Явна ціль (поле) після прокрутки була за екраном, і фокус стрибав на «Закладки».
+            contentFocusRequester = null,
+            hiddenMenu = com.likhtar.home.core.designsystem.HiddenMenu(shift = MenuShift, fade = com.likhtar.home.core.designsystem.LikhtarColors.StageBase),
+        ) {
         LikhtarikPage(
             state = state,
             advisor = advisor,
@@ -299,21 +313,14 @@ fun SearchScreen(
             onShowLong = { companion.marks.openAt(it.item, it.lastSeason, it.lastEpisode) },
             onEvent = { open(it.item) },
             onCalendar = onOpenCalendar,
-            logoOf = companion::logoOf,
+            heroOf = companion::heroItem,
             game = game,
             onGameAnswer = { companion.game.answer(it) },
             onGameNext = { companion.game.next() },
         )
+        }
         com.likhtar.home.feature.cinema.RowMarkPanel(companion.marks, onOpen = onOpenTitle)
         askWatched?.let { show -> WatchedPrompt(show, companion::answerWatched) }
-        // Меню поверх сторінки: її розміри відраховані від верху екрана, як у прототипі.
-        LikhtarScreenScaffold(
-            section = LikhtarSection.SEARCH,
-            onSelectSection = onSelectSection,
-            menuFocusRequester = menuFocusRequester,
-            // ↓ з меню — у поле: воно перше під меню.
-            contentFocusRequester = queryFocusRequester,
-        ) {}
 
         forgetting?.let { card ->
             ForgetDialog(
@@ -330,6 +337,9 @@ fun SearchScreen(
         PreparingScrim(companion.preparing.collectAsStateWithLifecycle().value)
     }
 }
+
+/** На стільки сторінка з'їжджає, коли видно верхнє меню: рядок пошуку стає під нього. */
+private val MenuShift = 48.dp
 
 /** Обгортка, щоб «сервер не піднявся» (url = null) відрізнявся від «діалог закрито». */
 private class PhoneLink(val url: String?)

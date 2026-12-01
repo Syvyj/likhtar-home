@@ -1,5 +1,18 @@
 package com.likhtar.home.feature.cinema
 
+import com.likhtar.home.core.catalog.qualityLabel
+
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextOverflow
+
 import com.likhtar.home.core.designsystem.RailRestore
 import com.likhtar.home.core.designsystem.leave
 import com.likhtar.home.core.designsystem.returnPoint
@@ -60,6 +73,8 @@ import com.likhtar.home.core.designsystem.LikhtarDimens
 import com.likhtar.home.core.designsystem.LikhtarRail
 import com.likhtar.home.core.designsystem.LikhtarType
 import com.likhtar.home.core.designsystem.SectionTitle
+import com.likhtar.home.core.designsystem.LikhtarMotion
+import kotlinx.coroutines.launch
 
 /**
  * Типова добірка: десять карток і «Відкрити всі» в кінці ряду.
@@ -69,7 +84,7 @@ import com.likhtar.home.core.designsystem.SectionTitle
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun CollectionRail(
+fun CollectionRail(
     title: String,
     items: List<CatalogItem>,
     /** [CatalogItem.id] переглянутого — галочка в кутку картки. */
@@ -122,9 +137,17 @@ internal fun CollectionRail(
     posters: Boolean = false,
     /** Номер у кутку картки — «Топ-10», хронології. */
     numbered: Boolean = false,
+    /** Номери двома цифрами («01») — хронологія Likhtar Saga. */
+    padOrder: Boolean = false,
     /** Ширина горизонтальної картки; `null` — типова [CatalogBannerWidth]. Сторінка всесвіту рахує її від ширини екрана. */
     cardWidth: Dp? = null,
     gap: Dp = LikhtarDimens.RailGap,
+    /** Персональне пояснення Ліхтарика до тайтлу ([PersonalNote] в інфоблоці під карткою у фокусі). */
+    why: ((CatalogItem) -> String?)? = null,
+    /** Статус і прогрес на картці вітрини ([CardStatus]) — полиця «Мої серіали». */
+    status: ((CatalogItem) -> CardStatus?)? = null,
+    /** Рядків опису в інфоблоці (висота під них стала); персональний рядок «Моїх серіалів» — один. */
+    descriptionLines: Int = 3,
 ) {
     // Без «Відкрити всі» за рядом нічого немає — показуємо все, що є (сторінки добірок).
     val shown = if (onOpenAll != null) items.take(RAIL_ITEMS) else items
@@ -155,10 +178,76 @@ internal fun CollectionRail(
             else -> -1
         }
     }
-    Column(modifier = modifier) {
+    // Опис під рядом — стан самого ряду, а не екрана: на кожну стрілку перемальовується лише
+    // цей текст, а не Кінозал з усіма рядами. Із затримкою: поки тримають
+    // стрілку, опис не мигає на кожній картці.
+    var rowFocused by remember { mutableStateOf(false) }
+    // Ряд тайтлів — вітрина з рамкою (ShowcaseRow): постери, колишні банери, топи й хронології (номер — у кутку
+    // рамки й постерів). Анонси (tall) і стоси колекцій — звичайний ряд.
+    val showcase = !tall && shown.none { it.opens.isNotBlank() }
+    var showIndex by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // Смуга й опис — у будь-якому ряду тайтлів (постери, банери, анонси); стоси колекцій описати нічим.
+    val describable = shown.any { it.opens.isBlank() }
+    // Тайтл у фокусі ряду. Тіло ряду його не читає (лише інфоблок і прогрів кадрів): інакше весь ряд разом
+    // із рамкою перекомпоновувався б на кожне натискання.
+    var pending by remember { mutableStateOf<CatalogItem?>(null) }
+    // Кадри широкої картки — наперед, на картку у фокусі й три наступні: інакше кадр
+    // довантажувався вже на очах і підмінявся за секунду.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(posters, shown) {
+        if (!posters) return@LaunchedEffect
+        androidx.compose.runtime.snapshotFlow { pending to rowFocused }.collect { (p, focusedNow) ->
+            val at = p?.let { item -> shown.indexOfFirst { it.id == item.id } } ?: if (focusedNow) 0 else -1
+            if (at < 0) return@collect
+            val loader = coil3.SingletonImageLoader.get(context)
+            shown.drop(at).take(PrefetchAhead).mapNotNull(::wideCardUrl).forEach { url ->
+                loader.enqueue(coil3.request.ImageRequest.Builder(context).data(url).build())
+            }
+        }
+    }
+    // Світло ряду з фокусом — ambient довкола рамки вітрини (ShowcaseRow): радіальне, гасне в усі боки,
+    // без прямокутної заливки й горизонтальних меж між рядами.
+    Column(
+        // Власний шар ряду: коли колонка рухається (згортання банера, ↑/↓), ряд лише зсувається шаром, а не
+        // перезаписує весь свій вміст щокадру (Compose-траси: запис малювання ~10 мс/кадр на згортанні).
+        modifier = modifier.graphicsLayer().onFocusChanged { rowFocused = it.hasFocus },
+    ) {
         // Поверх ряду: розкрите віяло стосу колекцій у фокусі налазить на заголовок.
-        SectionTitle(text = title, modifier = Modifier.zIndex(1f))
-        LikhtarRail(state = railState, gap = gap) {
+        // Простір під назвою: картка у фокусі росте вгору й інакше підпирала заголовок.
+        SectionTitle(text = title, active = rowFocused, modifier = Modifier.zIndex(1f).padding(bottom = TitleGap))
+        if (showcase) {
+            ShowcaseRow(
+                items = shown,
+                watched = watched,
+                uaConfirmed = uaConfirmed,
+                russianAudio = russianAudio,
+                rowKey = title,
+                startAtOpenAll = restore?.tile == allKey,
+                frameModifier = Modifier
+                    .then(if (restoreFocus != null && items.any { it.id == restoreId }) Modifier.focusRequester(restoreFocus) else Modifier)
+                    .then(if (anchor != null) Modifier.focusRequester(anchor) else Modifier)
+                    .then(if (restore != null && restore.tile == allKey) Modifier.returnPoint(restore, allKey, rowIndex, onAnyFocus) else Modifier)
+                    .then(exitUp)
+                    .onFocusChanged {
+                        if (!it.isFocused) return@onFocusChanged
+                        if (restoreFocus != null) restore.landed = true
+                        shown.getOrNull(showIndex)?.let(onFocused) ?: onAnyFocus()
+                    },
+                onIndex = { i ->
+                    showIndex = i
+                    val item = shown.getOrNull(i)
+                    pending = item
+                    if (rowFocused) item?.let(onFocused) ?: onAnyFocus()
+                },
+                onOpen = onOpen,
+                onLongOpen = onLongOpen,
+                onOpenAll = onOpenAll?.let { f -> { restore?.leave(allKey); f() } },
+                gap = gap,
+                numbered = numbered,
+                padOrder = padOrder,
+                status = status,
+            )
+        } else LikhtarRail(state = railState, gap = gap, pinFocus = true) {
             itemsIndexed(shown, key = { _, item -> item.id }) { index, item ->
                 // Запас під збільшення з УСІХ боків: картка росте на 10%, і без цього
                 // поля вона не тільки налазила на сусідні, а й вилазила за межі свого
@@ -185,6 +274,7 @@ internal fun CollectionRail(
                         .remembered("i:${item.id}")
                         .onFocusChanged {
                             if (!it.isFocused) return@onFocusChanged
+                            pending = item
                             onFocused(item)
                             if (index == 0 && restoreFocus != null) restore.landed = true
                         }
@@ -200,6 +290,7 @@ internal fun CollectionRail(
                         onClick = { onOpen(item) },
                         onLongClick = onLongOpen?.takeIf { item.markable() }?.let { f -> { f(item) } },
                         order = if (numbered) index + 1 else null,
+                        orderPadded = padOrder,
                         watched = item.id in watched,
                         uaAudio = uaConfirmed?.contains(item.tmdbId),
                         audioLabel = if (item.tmdbId in russianAudio) "RU" else "UA",
@@ -244,13 +335,107 @@ internal fun CollectionRail(
                             Modifier.returnPoint(restore, allKey, rowIndex, onAnyFocus)
                         } else {
                             Modifier.onFocusChanged { if (it.isFocused) onAnyFocus() }
-                        }).remembered(allKey),
+                        }).onFocusChanged { if (it.isFocused) pending = null }.remembered(allKey),
                     )
                 }
             }
         }
+        // Лише в рядах постерів (там картка розгортається в кадр) і лише в ряду з фокусом:
+        // смуга з'являється на ↑/↓, коли колонка й так перебудовується, а на ←/→ міняється текст.
+        if (describable && rowFocused) {
+            RowDescription(
+                target = { pending },
+                rail = railState.takeUnless { showcase },
+                // Ряд без описів (стрічки сервісів) — блок без місця під опис, без порожнечі під ним.
+                height = if (shown.any { it.overview.isNotBlank() }) DescriptionMetaHeight + 9.dp + DescriptionLine * descriptionLines else DescriptionMetaHeight,
+                ua = { d -> d.tmdbId !in russianAudio && uaConfirmed?.contains(d.tmdbId) == true },
+                // Російська доріжка — словом у рядку мети: глядач має знати, що вмикає, ще до OK.
+                extra = { d -> listOfNotNull("RU".takeIf { d.tmdbId in russianAudio }, note?.invoke(d)).joinToString(" · ") },
+                why = { d -> why?.invoke(d) },
+                lines = descriptionLines,
+            )
+        }
     }
 }
+
+/**
+ * Інфоблок під карткою у фокусі: назва в стилі Signature Accent, компактна Editorial-мета й до трьох
+ * рядків опису. Висота стала (ряди нижче не стрибають), ширина — ~58 % екрана.
+ */
+@Composable
+internal fun RowDescription(
+    target: () -> CatalogItem?,
+    rail: androidx.compose.foundation.lazy.LazyListState?,
+    height: Dp,
+    ua: (CatalogItem) -> Boolean,
+    extra: (CatalogItem) -> String,
+    why: (CatalogItem) -> String? = { null },
+    /** Рядків опису; з поясненням [why] — на рядок менше. */
+    lines: Int = 3,
+) {
+    val target = target()
+    // Перехід без «привидів»: одночасно видно лише один текст. Старий гасне з поточної прозорості
+    // (LikhtarMotion.InfoOutMs), потім підставляється новий і з'являється (InfoInMs). Новий крок посеред
+    // переходу просто перенаправляє його — без черги й без накладання двох описів.
+    var item by remember { mutableStateOf(target) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(target?.id) {
+        if (target?.id != item?.id) {
+            // Гасне одразу, а підставляється, лише коли крок осів: при 6 натисканнях на секунду опис не
+            // перекомпоновується й не розкладається наново на кожному з них.
+            kotlinx.coroutines.coroutineScope {
+                launch { alpha.animateTo(0f, androidx.compose.animation.core.tween((LikhtarMotion.InfoOutMs * alpha.value).toInt(), easing = LikhtarMotion.StepEasing)) }
+                kotlinx.coroutines.delay(LikhtarMotion.InfoSwapMs.toLong())
+            }
+            item = target
+        }
+        alpha.animateTo(1f, androidx.compose.animation.core.tween(LikhtarMotion.InfoInMs, easing = LikhtarMotion.StepEasing))
+    }
+    // Та сама позиція, але свіжі дані (мітки озвучки, підпис ряду), коли тайтл не змінився.
+    if (target?.id == item?.id) item = target
+    Column(
+        modifier = Modifier
+            // Під карткою, де б вона не стояла: наприкінці ряду фокус іде вправо, і опис — за ним.
+            // Зсув читається на етапі розкладки — на прокрутку текст не перекомпоновується.
+            .offset {
+                val x = rail?.layoutInfo?.visibleItemsInfo?.firstOrNull { it.key == item?.id }?.offset ?: 0
+                androidx.compose.ui.unit.IntOffset(x.coerceAtLeast(0), 0)
+            }
+            .padding(top = 12.dp)
+            .width(DescriptionWidth)
+            .height(height)
+            .graphicsLayer { this.alpha = alpha.value },
+    ) {
+        val item = item ?: return@Column
+        SignatureTitle(item.title, fontSize = 22.sp)
+        EditorialMeta(item = item, kindLabel = null, ua = ua(item), compact = true, extra = extra(item), modifier = Modifier.padding(top = 8.dp))
+        // Чому Ліхтарик радить — одним рядком між метою й описом; опис тоді на рядок коротший, висота та сама.
+        val note = why(item)?.takeIf { it.isNotBlank() }
+        if (note != null) PersonalNote(note, Modifier.padding(top = 9.dp))
+        if (item.overview.isNotBlank()) {
+            Text(
+                text = item.overview,
+                style = DescriptionText,
+                color = LikhtarColors.TextPrimary.copy(alpha = 0.86f),
+                maxLines = if (note != null) (lines - 1).coerceAtLeast(1) else lines,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 9.dp),
+            )
+        }
+    }
+}
+
+// Назва 22 sp (~29) + 8 + мета (~34) + 9 + три рядки по 22 + поле 12, із запасом на виносні елементи.
+private val DescriptionLine = 22.dp
+private val TitleGap = 8.dp
+private val DescriptionMetaHeight = 86.dp
+
+/** ~58 % ширини екрана (960 dp): довгий опис не тягнеться через увесь ряд. */
+private val DescriptionWidth = 560.dp
+
+/** Опис читають з дивана: крупніше за підписи карток (11,5 sp), як у Netflix; інтервал вільний. */
+private val DescriptionText = LikhtarType.Body1.copy(fontSize = 15.sp, lineHeight = 22.sp)
+private const val PrefetchAhead = 4
 
 /**
  * «Відкрити всі» (.more прототипу): розміром картки свого ряду, значок widget-4 бурштином і

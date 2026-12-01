@@ -769,7 +769,16 @@ object TmdbImages {
      * і стільки ж зайвого трафіку на кожну картку; на екрані різниці не видно.
      */
     fun backdropThumb(path: String?): String? = size("w300", path)
+
+    /** Широка картка ряду постерів: 382 dp ≈ 764 px, w300 там розмитий. */
+    fun backdropCard(path: String?): String? = size("w780", path)
     fun logo(path: String?): String? = size("w500", path)
+
+    /**
+     * Знак для великої шапки (слайдер, банер): там він до ~660 px завширшки, і w500 після обрізки
+     * прозорих полів розтягувався й милився. SVG — як і раніше через w500 (TMDB віддає PNG).
+     */
+    fun logoLarge(path: String?): String? = if (path?.endsWith(".svg", ignoreCase = true) == true) logo(path) else size("original", path)
 }
 
 /** «4K · Dolby Vision», «1080p» — мітка якості для шапки. Порожньо — нічого показати. */

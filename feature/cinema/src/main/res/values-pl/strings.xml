@@ -41,6 +41,7 @@
     <string name="cinema_tab_videos">Zwiastuny</string>
     <string name="cinema_tab_similar">Podobne</string>
     <string name="cinema_tab_franchise">Franczyza</string>
+    <string name="cinema_likhtar_pick">Wybór Likhtaryka</string>
     <string name="cinema_episode_airs_on">premiera %1$s</string>
     <string name="cinema_minutes_short">%1$d min</string>
     <string name="cinema_recap_what_happened">Co było w sezonie %1$d</string>
@@ -232,8 +233,9 @@
     <string name="cinema_kids_not">✕ nie dla dzieci</string>
     <string name="cinema_worth_for_whom">Dla kogo</string>
     <string name="cinema_worth_not_for_whom">Nie dla kogo</string>
+    <string name="cinema_worth_take">Spojrzenie Likhtara</string>
+    <string name="cinema_spoilers">Spoilery</string>
     <string name="cinema_worth_facts">Ciekawostki</string>
-    <string name="cinema_worth_ending_spoiler">Wyjaśnienie zakończenia · spoiler</string>
     <string name="cinema_worth_ending">Wyjaśnienie zakończenia</string>
     <string name="cinema_unknown_movie">Nieznany film</string>
     <string name="cinema_voices_other">Inne</string>
@@ -424,6 +426,13 @@
     <string name="tracker_dropped_hint">Długie OK — Usuń oznaczenie, a serial wróci</string>
     <string name="tracker_dropped_show">Pokaż</string>
     <string name="tracker_dropped_hide">Ukryj</string>
+    <string name="kinogra_brand">KINOGRA</string>
+    <string name="kinogra_kind">Prawda czy fałsz?</string>
+    <string name="kinogra_mark">LIKHTARYK</string>
+    <string name="kinogra_right">Dokładnie!</string>
+    <string name="kinogra_wrong">Tym razem nie</string>
+    <string name="kinogra_right_sub">Poprawna odpowiedź</string>
+    <string name="kinogra_wrong_sub">Ciekawostka, prawda?</string>
     <string name="trivia_kicker">Prawda czy fałsz</string>
     <string name="trivia_round">Runda dnia · %1$d / %2$d</string>
     <string name="trivia_true">Prawda</string>
@@ -449,4 +458,42 @@
     <string name="cinema_franchise_next">Dalej: %1$s</string>
     <string name="cinema_open_app">Otwórz %1$s</string>
     <string name="cinema_badge_ukr">UKR</string>
+    <string name="cinema_meta_rating">Ocena</string>
+    <string name="cinema_meta_ukrainian">Ukraiński</string>
+    <string name="cinema_meta_full_hd">Full HD</string>
+    <string name="cinema_meta_hd">HD</string>
+    <string name="cinema_meta_dolby_vision">Dolby Vision</string>
+    <string name="cinema_badge_collection">Kolekcja</string>
+    <string name="saga_kind_franchise">FRANCZYZA</string>
+    <string name="saga_kind_universe">UNIWERSUM FILMOWE</string>
+    <string name="saga_kind_collection">KOLEKCJA</string>
+    <string name="saga_tab_overview">Przegląd</string>
+    <string name="saga_tab_movies">Filmy</string>
+    <string name="saga_tab_series">Seriale</string>
+    <string name="saga_tab_chronology">Chronologia</string>
+    <string name="saga_more">Więcej</string>
+    <plurals name="saga_movies"><item quantity="one">%1$d film</item><item quantity="few">%1$d filmy</item><item quantity="many">%1$d filmów</item><item quantity="other">%1$d filmu</item></plurals>
+    <plurals name="saga_series"><item quantity="one">%1$d serial</item><item quantity="few">%1$d seriale</item><item quantity="many">%1$d seriali</item><item quantity="other">%1$d serialu</item></plurals>
+    <string name="channels_added">Dodano %1$s</string>
+    <string name="channels_until">Dostępne do %1$s</string>
+    <string name="live_next_at">Dalej o %1$s · %2$s</string>
+    <string name="live_up_next">Dalej na antenie</string>
+    <string name="cal_title">Kalendarz premier</string>
+    <string name="cal_sub">Premiery, nowe odcinki i powroty w twoim harmonogramie</string>
+    <string name="cal_month">Miesiąc</string>
+    <string name="cal_today">Dziś</string>
+    <string name="cal_status_new">Nowy odcinek</string>
+    <string name="cal_status_premiere">Premiera</string>
+    <string name="cal_status_return">Powrót</string>
+    <string name="cal_status_cinema">W kinach</string>
+    <string name="cal_status_waiting">Wkrótce</string>
+    <string name="cal_day_empty">Brak premier tego dnia</string>
+    <string name="cal_month_empty">Brak premier w tym miesiącu</string>
+    <string name="cal_watch">Oglądaj</string>
+    <string name="cal_watch_ep">Oglądaj S%1$dE%2$d</string>
+    <string name="cal_details">Szczegóły</string>
+    <string name="cal_bookmark">Do zakładek</string>
+    <string name="cal_bookmarked">W zakładkach</string>
+    <string name="cal_note_waiting">Wkrótce · %1$s</string>
+    <string name="cal_meta_ep">Sezon %1$d · Odcinek %2$d</string>
 </resources>

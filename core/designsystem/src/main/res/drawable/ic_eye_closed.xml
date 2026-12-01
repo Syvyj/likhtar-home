@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Закрите око з віями: прихований зміст (спойлер). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M3 10C5 13.5 8.2 15.5 12 15.5C15.8 15.5 19 13.5 21 10M12 15.5V18.5M7.2 14.3L5.6 16.8M16.8 14.3L18.4 16.8M3.6 12.2L2 14"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

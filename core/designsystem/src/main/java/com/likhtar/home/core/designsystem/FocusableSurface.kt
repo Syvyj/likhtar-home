@@ -168,6 +168,8 @@ fun FocusableSurface(
     focusLighten: Float = FocusLighten,
     /** Примусово тримати поверхню в активному/підсвіченому стані (напр. переміщення плитки). */
     highlighted: Boolean = false,
+    /** Тінь під поверхнею у фокусі; кнопки — без неї (чиста заливка, без «важкої» тіні). */
+    focusShadow: Boolean = true,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val blocked = LocalFocusBlocked.current
@@ -270,7 +272,7 @@ fun FocusableSurface(
                 cameraDistance = 850.dp.toPx()
                 // Прозора поверхня (обгортка над чужою плашкою) тіні не кидає: інакше тінь читається
                 // як друга сіра рамка навколо (поле пошуку Ліхтарика).
-                shadowElevation = if (background.alpha == 0f && focusedBackground.alpha == 0f) 0f else 6.dp.toPx() * p
+                shadowElevation = if (!focusShadow || (background.alpha == 0f && focusedBackground.alpha == 0f)) 0f else 6.dp.toPx() * p
                 transformOrigin = focusOrigin
                 this.shape = shape
                 // Обрізка тут же, а не окремим `.clip(shape)`: той ставив другий шар на кожну картку.
@@ -555,8 +557,8 @@ private const val FocusLighten = 0.16f
  * На телевізорі відстані фізично більші, ніж на телефоні, тому рух має бути трохи
  * повільнішим за мобільні 150 мс — інакше він не читається, а лише блимає.
  */
-private const val FocusGrowMs = 200
-private val ModernFocusEase = CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f)
+private const val FocusGrowMs = LikhtarMotion.FocusMs
+private val ModernFocusEase = LikhtarMotion.FocusEasing
 
 /**
  * Скільки картка тримає збільшений стан після втрати фокуса.

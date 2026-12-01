@@ -1,5 +1,16 @@
 package com.likhtar.home.feature.cinema
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.clipRect
+
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
+import com.likhtar.home.core.catalog.qualityLabel
+
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.tween
@@ -25,6 +36,7 @@ import androidx.compose.foundation.layout.FlowRow
 import com.likhtar.home.core.designsystem.MinimalBringIntoView
 import com.likhtar.home.core.designsystem.NoBringIntoView
 import com.likhtar.home.core.designsystem.centerItem
+import com.likhtar.home.core.designsystem.pinTop
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -38,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
+import com.likhtar.home.core.designsystem.PosterWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -148,10 +161,28 @@ fun CatalogListScreen(
     }
 
     val inList by viewModel.inList.collectAsStateWithLifecycle()
+    val kinograGame = viewModel.kinogra
+    val kinograUi = kinograGame?.state?.collectAsStateWithLifecycle()?.value
+    val kinograFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val kinograSlot: (@Composable (Modifier) -> Unit)? = kinograUi?.shown?.let { question ->
+        { modifier: Modifier ->
+            Kinogra(
+                statement = question,
+                answered = kinograUi.answered,
+                onAnswer = { kinograGame.answer(it) },
+                onNext = { kinograGame.next() },
+                onOpen = { onOpenTitle(question.item) },
+                firstFocus = kinograFocus,
+                place = KinograPlace.Inline,
+                modifier = modifier,
+            )
+        }
+    }
     val showcaseItems by viewModel.showcase.collectAsStateWithLifecycle()
     ListingPage(
         showcase = viewModel.service?.takeIf { showcaseItems.isNotEmpty() }?.let { svc ->
             Showcase(
+                name = svc.title,
                 service = svc,
                 items = showcaseItems,
                 onOpen = open,
@@ -161,6 +192,9 @@ fun CatalogListScreen(
             )
         },
         progressHead = viewModel.progressHead,
+        sagaKind = viewModel.sagaKind,
+        kinogra = kinograSlot,
+        kinograAfter = viewModel.kinograAfter,
         listing = listing,
         loading = state.loading,
         hideWatched = state.hideWatched,
@@ -209,14 +243,19 @@ internal fun ListingPage(
     showcase: Showcase? = null,
     /** Франшиза чи хронологія — у шапці «Переглянуто X з N» і «Далі». */
     progressHead: Boolean = false,
+    /** Сторінка з кадром у подачі Likhtar Saga (франшиза, всесвіт, колекція); `null` — стара голова. */
+    sagaKind: SagaKind? = null,
+    /** Кіногра між рядами (стрімінги й студії): одна на сторінку, після ряду [kinograAfter]. */
+    kinogra: (@Composable (Modifier) -> Unit)? = null,
+    kinograAfter: Int = 0,
 ) {
     CompositionLocalProvider(LocalLongOpen provides marks::open) {
-        ListingPageBody(listing, loading, hideWatched, watched, uaAudio, onItemFocused, open, onOpenAll, headerAction, showcase, progressHead)
+        ListingPageBody(listing, loading, hideWatched, watched, uaAudio, onItemFocused, open, onOpenAll, headerAction, showcase, progressHead, kinogra, kinograAfter, sagaKind)
     }
     RowMarkPanel(marks, onOpen = open)
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun ListingPageBody(
     listing: CatalogListing,
@@ -230,6 +269,9 @@ private fun ListingPageBody(
     headerAction: (@Composable () -> Unit)?,
     showcase: Showcase? = null,
     progressHead: Boolean = false,
+    kinogra: (@Composable (Modifier) -> Unit)? = null,
+    kinograAfter: Int = 0,
+    sagaKind: SagaKind? = null,
 ) {
     // Пам'ять фокуса: Back з тайтла чи з «Відкрити всі» повертає на ту саму картку. Досі
     // сторінка просила першу картку, а список уже стояв прокручений — фокус губився.
@@ -240,20 +282,37 @@ private fun ListingPageBody(
     // Вітрина стрімінгу: перший фокус — на «Дивитись у …», як на сторінці фільму.
     val showcaseFocus = remember { FocusRequester() }
     val hasShowcase = showcase != null && showcase.items.isNotEmpty()
+    // Likhtar Saga: вкладки й ряди кожної — з наявних рядів сторінки (Saga.kt).
+    val saga = if (listing.backdropPath != null && !hasShowcase) sagaKind else null
+    val tabTitles = SagaTab.entries.associateWith { stringResource(it.title) }
+    val moreTitle = stringResource(R.string.saga_more)
+    val plan = remember(listing, saga) { saga?.let { sagaPlan(listing, it, { t -> tabTitles.getValue(t) }, moreTitle) } }
+    var sagaTab by rememberSaveable { mutableStateOf(SagaTab.OVERVIEW) }
+    val pageRows = plan?.rows(sagaTab.takeIf { it in plan.tabs } ?: SagaTab.OVERVIEW) ?: listing.rows
+    val sagaTabs = plan?.tabs?.takeIf { it.size > 1 }
+    // Підпис дати ряду: «15.11» — «Додано 15.11», «до 20.11» — «Доступно до 20.11» (Channels).
+    val addedFmt = stringResource(R.string.channels_added)
+    val untilFmt = stringResource(R.string.channels_until)
+    val sagaAction = remember { FocusRequester() }
+    val sagaFocusable = saga != null && (
+        sagaTabs != null ||
+            (progressHead && listing.rows.flatMap { it.items }.count { it.opens.isBlank() } > 1 && listing.rows.flatMap { it.items }.any { it.opens.isBlank() && it.id !in watched })
+        )
     LaunchedEffect(listing.rows.isNotEmpty()) {
         if (listing.rows.isEmpty()) return@LaunchedEffect
         if (returning && restoreFocus.requestWithRetry()) return@LaunchedEffect
         if (hasShowcase && showcaseFocus.requestWithRetry()) return@LaunchedEffect
+        // Saga: перший фокус — на «Далі», як головна дія сторінки тайтла; немає її — на ряд.
+        if (saga != null && sagaAction.requestWithRetry()) return@LaunchedEffect
         firstCardFocus.requestWithRetry()
     }
     val memory = remember { FocusMemory(lastFocus, restoreFocus) }
     // Ряд сторінки — 10 карток і «Відкрити всі», як у Кінозалі. Сітка
     // одного ряду сама й є «всі», тож там кнопки немає.
     val openAllOf: (CatalogRow) -> (() -> Unit)? = { row ->
-        onOpenAll?.takeIf { listing.rows.size > 1 && row.items.size > RAIL_ITEMS }?.let { f -> { f(row) } }
+        onOpenAll?.takeIf { pageRows.size > 1 && row.items.size > RAIL_ITEMS }?.let { f -> { f(row) } }
     }
-    // Сторінка з рядами прокручується лише пришпиленням: сфокусований ряд — по центру,
-    // зверху шматок попереднього, знизу шматок наступного, як у Кінозалі й у Disney+.
+    // Сторінка з рядами прокручується лише пришпиленням: сфокусований ряд — під верх екрана, як у Кінозалі.
     // Звичайний bringIntoView смикав сторінку на кожен рух ліворуч-праворуч: збільшена
     // фокусом картка виходила за межі ряду, і колонка доганяла її на кілька пікселів.
     val listState = rememberLazyListState()
@@ -262,10 +321,25 @@ private fun ListingPageBody(
     // низ без запасу, а шапка сторінки не поверталась на першому ряду.
     val gridRows = !hero && listing.rows.size == 1
     val pinRows = hero || gridRows || listing.sectioned || (listing.rows.size > 1 && listing.rows.none { it.numbered })
+    // «Відкрити всі» — сітка картками Кінозалу на StageBase, а над нею назва сторінки й опис тайтла у фокусі.
+    val kinoGrid = (listing.sectioned || gridRows) && !hasShowcase && saga == null
+    var gridFocus by remember { mutableStateOf<CatalogItem?>(null) }
+    val onGridFocus: (CatalogItem) -> Unit = { item ->
+        gridFocus = item
+        onItemFocused(item)
+    }
     // Індекс елемента колонки, у якому фокус: 0 — голова сторінки.
     var focusedItem by remember { mutableIntStateOf(-1) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     LaunchedEffect(focusedItem, pinRows) {
-        if (pinRows && focusedItem >= 0) listState.centerItem(focusedItem)
+        // Saga: верх — лише шапка; уже перший ряд стає по центру, і шапка поступається йому.
+        // Шапка без дій (колекція без марафону й вкладок) лишається на місці: на неї вже не повернешся фокусом.
+        // Далі ряд стає під верх екрана, як у Кінозалі: по центру зверху й знизу висіли половинки сусідніх рядів.
+        if (pinRows && focusedItem >= 0) {
+            val headUntil = if (sagaFocusable) 0 else 1
+            if (focusedItem <= headUntil) listState.centerItem(focusedItem, topUntil = headUntil)
+            else listState.pinTop(focusedItem, topPx = with(density) { RailsTopPadding.roundToPx() })
+        }
     }
     // ↓ з вітрини в перший ряд — вітрина їде вгору цілком, ряд стає на екран («у рядах»).
     LaunchedEffect(focusedItem, hasShowcase) {
@@ -286,7 +360,8 @@ private fun ListingPageBody(
         // Сторінка франшизи — кадром на весь екран (подача Disney+). Теж статичний.
         // Тло рівне завжди: кадр франшизи — лише в голові сторінки й прокручується разом
         // із нею, як на сторінці фільму. Під рядами кадр заважав читати.
-        Box(
+        // Saga й стрімінги (Channels) — на чистій StageBase, яку малює тло застосунку: своєї заливки тут немає.
+        if (saga == null && !hasShowcase && !kinoGrid) Box(
             modifier = Modifier
                 .fillMaxSize()
                 .cachedScrim(dim = Color.Transparent, hero) {
@@ -294,13 +369,22 @@ private fun ListingPageBody(
                 },
         )
 
+        // Channel Ambient — світло платформи з лівого верхнього кута над усією сторінкою стрімінгу (Channels.kt).
+        val channel = remember(showcase?.name) { showcase?.name?.let { channelIdentity(it) } }
         CompositionLocalProvider(
             LocalBringIntoViewSpec provides if (pinRows) NoBringIntoView else MinimalBringIntoView,
             LocalFocusMemory provides memory,
         ) {
+        Column(Modifier.fillMaxSize()) {
+        if (kinoGrid) GridHead(
+            title = listing.title.ifBlank { stringResource(R.string.cinema_collection) },
+            target = { gridFocus },
+            ua = { it.tmdbId in uaAudio },
+            extra = { channelNote(it.note, addedFmt, untilFmt).orEmpty() },
+        )
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             verticalArrangement = Arrangement.spacedBy(LikhtarDimens.SectionGap),
             // Бічні поля — у contentPadding, не в modifier: колонка обрізає вміст за своїми
             // межами (+30 dp), і кадр голови (fullBleed) не діставав країв — смуги по 18 dp
@@ -316,8 +400,42 @@ private fun ListingPageBody(
                     showcase = showcase,
                     firstFocus = showcaseFocus,
                     downFocus = firstCardFocus,
+                    uaAudio = uaAudio,
                     modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = 0 },
                 )
+            } else if (saga != null) {
+                item(key = "head") {
+                    SagaHead(
+                        listing = listing,
+                        kind = saga,
+                        watched = watched,
+                        progress = progressHead,
+                        onOpen = open,
+                        actionFocus = sagaAction,
+                        modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = 0 },
+                    )
+                }
+                if (sagaTabs != null) item(key = "saga-tabs") {
+                    val tabsScope = rememberCoroutineScope()
+                    // Вхід у ряд вкладок — на активну, а не на найближчу до «Далі»: інакше ↓ сам перемикав вкладку.
+                    val tabFocus = remember(sagaTabs) { sagaTabs.associateWith { FocusRequester() } }
+                    LikhtarTabsRow(
+                        tabs = sagaTabs,
+                        active = sagaTab,
+                        label = { stringResource(it.title) },
+                        tabModifier = { tab -> Modifier.focusRequester(tabFocus.getValue(tab)) },
+                        onClick = { sagaTab = it },
+                        onExitUp = {
+                            if (runCatching { sagaAction.requestFocus() }.isFailure) tabsScope.launch { listState.animateScrollToItem(0) }
+                        },
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .offset(x = (-11).dp)
+                            .focusProperties { enter = { tabFocus[sagaTab] ?: FocusRequester.Default } }
+                            .focusGroup()
+                            .onFocusChanged { if (it.hasFocus) focusedItem = 0 },
+                    )
+                }
             } else if (listing.backdropPath != null) item(key = "head") {
                 FranchiseHead(
                     listing = listing,
@@ -330,7 +448,11 @@ private fun ListingPageBody(
             // Поки назви ще немає — жодного заголовка: лише ліхтар по центру.
             else if (listing.title.isNotBlank() || !loading) item(key = "head") {
                 Column(Modifier.onFocusChanged { if (it.hasFocus) focusedItem = 0 }) {
-                    PageHeader(title = listing.title.ifBlank { stringResource(R.string.cinema_collection) }, subtitle = listing.subtitle)
+                    // Сторінка з кількох рядів — без заголовка: ряди підписані самі, а голова
+                    // («Серіали / Кінозал») лише з'їдала висоту. Сітка одного ряду — з ним, інакше вона безіменна.
+                    if (listing.rows.size <= 1 && !kinoGrid) {
+                        PageHeader(title = listing.title.ifBlank { stringResource(R.string.cinema_collection) }, subtitle = listing.subtitle)
+                    }
                     headerAction?.invoke()
                     listing.message?.let {
                         Text(
@@ -355,8 +477,10 @@ private fun ListingPageBody(
             }
 
             // Номер елемента колонки для кожного ряду: пришпилення знає, що центрувати.
-            var lazyIndex = 1
-            listing.rows.forEachIndexed { index, row ->
+            var lazyIndex = if (sagaTabs != null) 2 else 1
+            var kinograDone = false
+            var afterBanner = false
+            pageRows.forEachIndexed { index, row ->
                 // Прибирання переглянутого — тут, а не в репозиторії: галочка потрібна й
                 // тоді, коли прапорець вимкнений, тож набір усе одно мусить доїхати сюди.
                 val shown = if (hideWatched) {
@@ -377,7 +501,14 @@ private fun ListingPageBody(
                                     ua = item.tmdbId in uaAudio,
                                     onClick = { open(item) },
                                     onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
-                                    modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
+                                    // Банер між рядами — сам слайдер Кінозалу ([BillboardSpot]), як у Кінозалі.
+                                    bleed = LikhtarDimens.ScreenPadding,
+                                    modifier = Modifier.onFocusChanged {
+                                        if (it.hasFocus) {
+                                            focusedItem = at
+                                            gridFocus = null
+                                        }
+                                    },
                                 )
                             }
                         }
@@ -402,14 +533,14 @@ private fun ListingPageBody(
                                         items = chunk, startPosition = chunkIndex * columns, numbered = false,
                                         watched = watched, uaConfirmed = uaAudio,
                                         firstFocus = if (at == 1) firstCardFocus else null,
-                                        onFocused = onItemFocused, onClick = open,
+                                        onFocused = onGridFocus, onClick = open,
                                     )
                                 } else {
                                     BannerGridRow(
                                         items = chunk, startPosition = chunkIndex * columns, numbered = false,
                                         watched = watched, uaConfirmed = uaAudio,
                                         firstFocus = if (at == 1) firstCardFocus else null,
-                                        onFocused = onItemFocused, onClick = open, columns = columns,
+                                        onFocused = onGridFocus, onClick = open, columns = columns,
                                     )
                                 }
                             }
@@ -417,9 +548,29 @@ private fun ListingPageBody(
                     }
                     return@forEachIndexed
                 }
-                if (hero && spotlight == null && listing.rows.size == 1) {
-                    // Сторінка франшизи чи всесвіту — горизонтальні картки (подача Disney+),
-                    // кожен ряд сітки — окремий елемент колонки, щоб центрувався сам.
+                if ((saga != null || hero) && spotlight == null && pageRows.size == 1) {
+                    // Saga з одним рядом (франшиза, вкладка всесвіту) — вітрина Кінозалу; хронологія — з номерами 01, 02…
+                    val at = lazyIndex++
+                    item(key = "${row.id}#saga") {
+                        CollectionRail(
+                            posters = true,
+                            title = shown.title,
+                            items = shown.items,
+                            watched = watched,
+                            uaConfirmed = uaAudio,
+                            numbered = shown.numbered,
+                            padOrder = shown.numbered,
+                            anchor = firstCardFocus,
+                            onOpen = open,
+                            onFocused = onItemFocused,
+                            onOpenAll = null,
+                            modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
+                        )
+                    }
+                    return@forEachIndexed
+                }
+                if (gridRows && spotlight == null && shown.items.count(::hasRealPoster) * 2 < shown.items.size) {
+                    // Постерів у більшості немає (портали, Реаліті) — широкими кадрами: кадр, обрізаний у постер, різав написи.
                     shown.items.chunked(BANNER_COLUMNS).forEachIndexed { chunkIndex, chunk ->
                         val at = lazyIndex++
                         item(key = "${row.id}#$chunkIndex") {
@@ -430,7 +581,7 @@ private fun ListingPageBody(
                                 watched = watched,
                                 uaConfirmed = uaAudio,
                                 firstFocus = if (at == 1) firstCardFocus else null,
-                                onFocused = onItemFocused,
+                                onFocused = onGridFocus,
                                 onClick = open,
                                 modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
                             )
@@ -449,7 +600,7 @@ private fun ListingPageBody(
                                 watched = watched,
                                 uaConfirmed = uaAudio,
                                 firstFocus = if (at == 1) firstCardFocus else null,
-                                onFocused = onItemFocused,
+                                onFocused = onGridFocus,
                                 onClick = open,
                                 modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
                             )
@@ -457,6 +608,16 @@ private fun ListingPageBody(
                     }
                     return@forEachIndexed
                 }
+                // Кіногра — після 3–6-го ряду, не впритул до банера ні згори, ні знизу.
+                val banner = spotlight != null || shown.layout == RowLayout.SPOTLIGHT
+                if (kinogra != null && !kinograDone && index >= kinograAfter && !banner && !afterBanner) {
+                    kinograDone = true
+                    val kinograAt = lazyIndex++
+                    item(key = "kinogra", contentType = "kinogra") {
+                        kinogra(Modifier.onFocusChanged { if (it.hasFocus) focusedItem = kinograAt })
+                    }
+                }
+                afterBanner = banner
                 val at = lazyIndex++
                 item(key = row.id) {
                     // Нумерований список — сітка, а не рядок: у хронології MCU 34 позиції, і
@@ -474,7 +635,9 @@ private fun ListingPageBody(
                                 open(CatalogItem(0, TitleKind.MOVIE, "", year = "", opens = "studio:${genre.key}"))
                             },
                             onFocused = {},
-                            modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
+                            // Плитка у фокусі росте вниз (1.06 від верхнього краю) — запас до назви наступного ряду,
+                            // як проміжок між рядами Кінозалу (24 dp замість 14 dp сторінки).
+                            modifier = Modifier.padding(bottom = 14.dp).onFocusChanged { if (it.hasFocus) focusedItem = at },
                             // Back зі сторінки жанру — на ту саму плитку (досі — на картку перед нею).
                             tileModifier = { genre -> Modifier.remembered("g:${genre.key}") },
                         )
@@ -485,6 +648,8 @@ private fun ListingPageBody(
                                 ua = item.tmdbId in uaAudio,
                                 onClick = { open(item) },
                                 onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
+                                // Банер між рядами — сам слайдер Кінозалу ([BillboardSpot]), як у Кінозалі.
+                                bleed = LikhtarDimens.ScreenPadding,
                                 modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
                             )
                         }
@@ -513,7 +678,9 @@ private fun ListingPageBody(
                                 watched = watched,
                                 uaConfirmed = uaAudio,
                                 numbered = shown.numbered || shown.layout == RowLayout.TOP,
-                                note = { it.note.ifBlank { null } },
+                                note = { channelNote(it.note, addedFmt, untilFmt) },
+                                // Анонси («вийде 25 грудня») — великими картками, як «Анонси» Кінозалу; решта — вітрина.
+                                tall = shown.items.isNotEmpty() && shown.items.count { it.note.startsWith("вийде") } * 2 > shown.items.size,
                                 cardWidth = (maxWidth - LikhtarDimens.CardGap * RAIL_COLUMNS) / (RAIL_COLUMNS + 0.3f),
                                 gap = LikhtarDimens.CardGap - LikhtarDimens.CardSlotX * 2,
                                 anchor = if (index == 0) firstCardFocus else null,
@@ -531,7 +698,7 @@ private fun ListingPageBody(
                             onClick = open,
                             modifier = Modifier.onFocusChanged { if (it.hasFocus) focusedItem = at },
                         )
-                    } else if (shown.numbered || listing.rows.size == 1) {
+                    } else if (shown.numbered || pageRows.size == 1) {
                         ListingGrid(
                             row = shown,
                             watched = watched,
@@ -559,6 +726,9 @@ private fun ListingPageBody(
             }
         }
         }
+        }
+        // Поверх сторінки, але без фокуса й дотику: лише світло вздовж верхнього краю, і в шапці, і в рядах.
+        channel?.let { Box(Modifier.fillMaxSize().channelAmbient(it.glow)) }
     }
 }
 
@@ -576,34 +746,16 @@ private fun ListingGrid(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(text = row.title)
         row.items.chunked(GRID_COLUMNS).forEachIndexed { rowIndex, chunk ->
-            Row(horizontalArrangement = Arrangement.spacedBy(LikhtarDimens.RailGap)) {
-                chunk.forEachIndexed { columnIndex, item ->
-                    val position = rowIndex * GRID_COLUMNS + columnIndex
-                    CatalogPosterCard(
-                        title = item.title,
-                        year = item.year,
-                        posterUrl = TmdbImages.poster(item.posterPath),
-                        overlayTitle = item.logoPath == null && !hasRealPoster(item),
-                        rating = item.rating,
-                        onClick = { onClick(item) },
-                    onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
-                        uaAudio = item.tmdbId in uaConfirmed,
-                        order = if (row.numbered) position + 1 else null,
-                        watched = item.id in watched,
-                        modifier = Modifier
-                            .cardSlot()
-                            .onFocusChanged { if (it.isFocused) onFocused(item) }
-                            .remembered("i:${item.id}")
-                            .then(
-                                if (position == 0 && firstFocus != null) {
-                                    Modifier.focusRequester(firstFocus)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    )
-                }
-            }
+            GridChunk(
+                items = chunk,
+                startPosition = rowIndex * GRID_COLUMNS,
+                numbered = row.numbered,
+                watched = watched,
+                uaConfirmed = uaConfirmed,
+                firstFocus = firstFocus,
+                onFocused = onFocused,
+                onClick = onClick,
+            )
         }
     }
 }
@@ -638,26 +790,26 @@ private fun GridChunk(
     onClick: (CatalogItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(LikhtarDimens.RailGap)) {
-        items.forEachIndexed { column, item ->
-            val position = startPosition + column
-            CatalogPosterCard(
-                title = item.title,
-                year = item.year,
-                posterUrl = TmdbImages.poster(item.posterPath),
-                overlayTitle = item.logoPath == null && !hasRealPoster(item),
-                rating = item.rating,
-                onClick = { onClick(item) },
-                onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
-                uaAudio = item.tmdbId in uaConfirmed,
-                order = if (numbered) position + 1 else null,
-                watched = item.id in watched,
-                modifier = Modifier
-                    .cardSlot()
-                    .onFocusChanged { if (it.isFocused) onFocused(item) }
-                    .remembered("i:${item.id}")
-                    .then(if (position == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
-            )
+    BoxWithConstraints(modifier = modifier) {
+        val gap = (maxWidth - (PosterWidth + LikhtarDimens.CardSlotX * 2) * GRID_COLUMNS) / (GRID_COLUMNS - 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            items.forEachIndexed { column, item ->
+                val position = startPosition + column
+                KinoGridCard(
+                    item = item,
+                    wide = false,
+                    width = PosterWidth,
+                    watched = item.id in watched,
+                    ua = item.tmdbId in uaConfirmed,
+                    order = if (numbered) "${position + 1}" else null,
+                    onClick = { onClick(item) },
+                    onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
+                    modifier = Modifier
+                        .onFocusChanged { if (it.isFocused) onFocused(item) }
+                        .remembered("i:${item.id}")
+                        .then(if (position == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
+                )
+            }
         }
     }
 }
@@ -665,15 +817,32 @@ private fun GridChunk(
 /** Довге OK картки сторінки — без протягування крізь кожен ряд (див. [ListingPage]). */
 internal val LocalLongOpen = staticCompositionLocalOf<((CatalogItem) -> Unit)?> { null }
 
+/** Голова сітки «Відкрити всі»: назва сторінки й опис тайтла у фокусі — інфоблок рядів Кінозалу ([RowDescription]). */
+@Composable
+private fun GridHead(
+    title: String,
+    target: () -> CatalogItem?,
+    ua: (CatalogItem) -> Boolean,
+    extra: (CatalogItem) -> String,
+) {
+    Column(Modifier.padding(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, top = 26.dp)) {
+        SectionTitle(text = title)
+        RowDescription(target = target, rail = null, height = GridDescriptionHeight, ua = ua, extra = extra, lines = 2)
+    }
+}
+
+/** Назва, мета й два рядки опису — сітці лишається місце на ряд карток і край наступного. */
+private val GridDescriptionHeight = 132.dp
+
 /** П'ять, а не шість: шоста картка 150dp не влазила в канву й обрізалась. */
 private const val GRID_COLUMNS = 5
 
 
 /**
- * Тло сторінок добірок — той самий графіт, що на всесвітах. Майже чорне тло каталогу
+ * Тло сторінок добірок — база Кінозалу StageBase (раніше теплий графіт всесвітів). Майже чорне тло каталогу
  * (#0A0D0F) з'їдало темні постери: межі карток зникали.
  */
-internal val ListingBackground = Brush.verticalGradient(0f to LikhtarColors.UniverseTone, 1f to LikhtarColors.UniverseToneLow)
+internal val ListingBackground = Brush.verticalGradient(0f to LikhtarColors.StageBase, 1f to LikhtarColors.StageBase)
 
 /**
  * Голова сторінки франшизи чи всесвіту: кадр на всю ширину з лого по центру, як у Disney+.
@@ -807,9 +976,15 @@ fun TitleSpotlight(
     onLongClick: (() -> Unit)? = null,
     /** Подача Реаліті (.spot прототипу reality): кадр праворуч, текст по центру ліворуч. */
     reality: Boolean = false,
+    /** Сам слайдер Кінозалу ([BillboardSpot]) за поля сторінки на [bleed]; `null` — панель у полях сторінки. */
+    bleed: androidx.compose.ui.unit.Dp? = null,
 ) {
     if (reality) {
         RealitySpot(item, kindLabel, buttonLabel, buttonModifier, onClick, onLongClick, modifier)
+        return
+    }
+    if (bleed != null) {
+        BillboardSpot(item, ua, kicker, kindLabel, buttonLabel, buttonModifier, onClick, onLongClick, bleed, modifier)
         return
     }
     // .spot прототипу: панель 1728×460 px у полях сторінки, скруглення 24 px; кадр
@@ -898,6 +1073,207 @@ fun TitleSpotlight(
 }
 
 /**
+ * Великий банер між рядами — білборд, як у Netflix: у фокусі майже на весь екран, кадр яскравий від
+ * краю до краю, угорі ліворуч причина й знак назви, кнопка посередині внизу, низ кадру переходить у
+ * його ж колір, а наступний ряд визирає знизу. Без фокуса схований — його немає, як слайдера в рядах
+ * ([BannerBeforeRow] показує його лише дорогою вниз). Тло — [SlideBackdrop]
+ * слайдера, знак — [TitleLogoArea], кнопка — [ProtoButton].
+ */
+@Suppress("ModifierParameter")
+@Composable
+private fun BillboardSpot(
+    item: CatalogItem,
+    ua: Boolean,
+    kicker: String?,
+    kindLabel: String?,
+    buttonLabel: String,
+    buttonModifier: Modifier,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    bleed: androidx.compose.ui.unit.Dp,
+    modifier: Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    // Схований (нульової висоти), доки на ньому немає фокуса; розкривається на білборд і згортається
+    // назад, щойно фокус пішов — тим самим рухом, що й прокрутка рядів.
+    val open by androidx.compose.animation.core.animateFloatAsState(if (focused) 1f else 0f, com.likhtar.home.core.designsystem.LikhtarGlide, label = "billboardOpen")
+    val topPad = RailsTopPadding
+    val full = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * BillboardScreenShare
+    // Та сама база й те саме світло кадру, що в слайдера: під рядом нижче вони заходять м'яко й
+    // переходять у тло сторінки — між банером і рядом немає межі.
+    // Схований банер (висота 0, без фокуса) не компонує кадру з 12-секундним рухом і світла — інакше
+    // невидимий банер видавав 60 кадрів/с у статичному каталозі. Кнопка (якір фокуса
+    // для ↓ і повернення з тайтла) лишається в [CinemaHero]. Кадр (у власному розмірі, як його й так декодує слайдер)
+    // і кольори світла прогріваються в кеш наперед: розкритий банер показує їх одразу, як і раніше.
+    // derivedStateOf: композиція бачить лише перемикання «схований ↔ живий», а не кожен кадр `open`.
+    val wanted by remember { androidx.compose.runtime.derivedStateOf { focused || open > 0f } }
+    // Вихід кадру з композиції — із затримкою після згортання: інакше disposal важкого піддерева припадав
+    // на прокрутку колонки, і ↑ з банера гальмував (63 → 96 мс). Вхід — одразу: рух кадру
+    // стартує в момент розкриття.
+    var live by remember { mutableStateOf(false) }
+    LaunchedEffect(wanted) {
+        if (wanted) live = true else { kotlinx.coroutines.delay(BillboardDisposeDelayMs); live = false }
+    }
+    val thumb = TmdbImages.backdropThumb(item.backdropPath)
+    val lights = if (live) com.likhtar.home.core.designsystem.rememberAmbientLights(thumb) else null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(item.id) {
+        val loader = coil3.SingletonImageLoader.get(context)
+        TmdbImages.backdrop(item.backdropPath)?.let { url ->
+            loader.enqueue(coil3.request.ImageRequest.Builder(context).data(url).size(coil3.size.Size.ORIGINAL).build())
+        }
+        thumb?.let { com.likhtar.home.core.designsystem.prefetchAmbientLights(context, it) }
+    }
+    val watchFocus = remember { FocusRequester() }
+    Box(
+        // Власний шар банера: його розкриття й згортання не перезаписують сусідні ряди колонки.
+        modifier = modifier
+            .graphicsLayer()
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val extra = bleed.roundToPx()
+                val height = (full * open).roundToPx()
+                val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(constraints.maxWidth + extra * 2, height))
+                layout(constraints.maxWidth, height) { placeable.place(-extra, 0) }
+            }
+            .drawWithCache {
+                val k = open
+                val blend = BillboardRowBlend.toPx()
+                val fade = Brush.verticalGradient(listOf(LikhtarColors.StageBase.copy(alpha = k), LikhtarColors.StageBase.copy(alpha = 0f)), startY = size.height, endY = size.height + blend)
+                onDrawBehind {
+                    if (k <= 0f) return@onDrawBehind
+                    drawRect(
+                        brush = fade,
+                        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height),
+                        size = androidx.compose.ui.geometry.Size(size.width, blend),
+                    )
+                }
+            }
+            // Ті самі плями, що в кадрі слайдера (його висота — банер + відступ угорі), лише продовжені
+            // нижче краю: світло тече під ряд без шва.
+            .then(
+                if (lights == null) Modifier else Modifier.ambientSpots(
+                    lights,
+                    top = { (full.toPx() + topPad.toPx()) * 0.7f - topPad.toPx() },
+                    height = { (full.toPx() + topPad.toPx()) * 0.5f },
+                    strength = { open },
+                ),
+            )
+            // Кадр у фокусі — до самого верху екрана, через відступ над першим рядом.
+            .drawWithContent {
+                clipRect(top = -topPad.toPx() * if (focused) 1f else 0f) { this@drawWithContent.drawContent() }
+            }
+            .onFocusChanged { focused = it.hasFocus },
+    ) {
+        // Кадр завжди на повну висоту білборда (і на відступ вище); без фокуса з нього не видно нічого.
+        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true).height(full)) {
+            Box(
+                modifier = Modifier.layout { measurable, constraints ->
+                    val up = topPad.roundToPx()
+                    val placeable = measurable.measure(constraints.copy(minHeight = constraints.maxHeight + up, maxHeight = constraints.maxHeight + up))
+                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, -up) }
+                },
+            ) {
+                // Без фокуса рух кадру зупиняється одразу: згортання й прокрутка колонки не ділять конвеєр
+                // з повноекранним рухом.
+                if (live) SlideBackdrop(slide = item, forward = true, moving = focused)
+            }
+        }
+        // Текст і кнопка — сам слайдер ([CinemaHero]) у межах видимої частини: згорнутий банер тримає
+        // кнопку на нульовій висоті вгорі, а не невидимо під рядом (↓ з ряду знаходило її).
+        // Слайдер міряється один раз — у розмір розкритого банера — і під час розкриття/згортання лише
+        // зсувається низом за краєм (колонка тексту прив'язана до низу, тож картинка та сама). Раніше він
+        // перемірювався щокадру під змінну висоту: розкладка до ~30 мс на кадр згортання.
+        Box(
+            modifier = Modifier.matchParentSize().padding(start = bleed, end = bleed).layout { measurable, constraints ->
+                // Повністю згорнутий — як і раніше, у нульову висоту: кнопка лежить на верхньому краї банера,
+                // і ↓ з ряду над ним її знаходить. Перемір — лише на перемиканні «згорнутий ↔ розкривається».
+                if (open <= 0f) {
+                    val placeable = measurable.measure(constraints)
+                    return@layout layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
+                }
+                val heroHeight = (full - BillboardTextBottom).roundToPx().coerceAtLeast(0)
+                val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(constraints.maxWidth, heroHeight))
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    val bottom = (BillboardTextBottom * open).roundToPx()
+                    placeable.place(0, constraints.maxHeight - bottom - heroHeight)
+                }
+            },
+        ) {
+            CinemaHero(
+                item = item,
+                pool = emptyList(),
+                watchFocus = watchFocus,
+                onWatch = { onClick() },
+                onNext = {},
+                onPrev = {},
+                kindLabel = kindLabel,
+                uaAudio = ua,
+                watchLabel = { buttonLabel },
+                onLongWatch = onLongClick,
+                watchModifier = buttonModifier,
+                showOverview = false,
+                heightFraction = 1f,
+            )
+        }
+        // Плашка рекомендації — окремий знак у верхньому правому куті, на рівні верхньої навігації
+        // (поза безпечною зоною екрана), а не частина тексту про фільм.
+        kicker?.let {
+            PickPill(
+                text = it,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = BillboardPillTop, end = bleed)
+                    .graphicsLayer { alpha = open },
+            )
+        }
+    }
+}
+
+/** Затримка виходу кадру схованого банера з композиції — після того, як прокрутка колонки осіла. */
+private const val BillboardDisposeDelayMs = 300L
+
+/** Скільки екрана займає білборд у фокусі: решта — назва й верхівки карток наступного ряду. */
+private const val BillboardScreenShare = 0.82f
+
+/** Плашка «Вибір Ліхтарика» від верху банера: рядок верхньої навігації, у межах безпечної зони. */
+private val BillboardPillTop = 24.dp
+
+/** Від кнопки до низу кадру — повітря перед назвою наступного ряду. */
+private val BillboardTextBottom = 36.dp
+
+/** Як далі під ряд колір кадру переходить у тло сторінки. */
+private val BillboardRowBlend = 220.dp
+
+/**
+ * Елемент колонки «схований банер + ряд»: банер нульової висоти над рядом. Хто приходить згори (↓),
+ * стає на кнопку банера, і той розкривається на весь екран, а ряд визирає під ним; ще ↓ — на ряд,
+ * банер згортається. Одним елементом, а не двома: інакше схований банер лишав подвійний проміжок
+ * між рядами.
+ */
+@Composable
+internal fun BannerBeforeRow(
+    banner: (@Composable (buttonModifier: Modifier) -> Unit)?,
+    row: @Composable () -> Unit,
+) {
+    if (banner == null) {
+        row()
+        return
+    }
+    val button = remember { FocusRequester() }
+    Column(
+        modifier = Modifier
+            .focusProperties {
+                onEnter = {
+                    if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Down) button.requestFocus()
+                }
+            }
+            .focusGroup(),
+    ) {
+        banner(Modifier.focusRequester(button))
+        row()
+    }
+}
+
+/**
  * Широка секція Реаліті (.spot прототипу reality): панель 1728×440 px, кадр 1150 px праворуч
  * тане в --deep, ліворуч «Шоу · канал · рік», назва 60 px, опис у 3 рядки й «Відкрити».
  */
@@ -972,7 +1348,7 @@ private fun RealitySpot(
 }
 
 /** Розтягнути елемент колонки на всю ширину екрана поверх її бічних полів. */
-private fun Modifier.fullBleed(): Modifier = layout { measurable, constraints ->
+internal fun Modifier.fullBleed(): Modifier = layout { measurable, constraints ->
     val extra = (LikhtarDimens.ScreenPadding * 2).roundToPx()
     val width = constraints.maxWidth + extra
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
@@ -981,7 +1357,8 @@ private fun Modifier.fullBleed(): Modifier = layout { measurable, constraints ->
 
 private val TitleSpotlightHeight = 230.dp
 
-private val UniverseTone = LikhtarColors.UniverseTone
+// Голова всесвіту тане в базу Кінозалу, як і вся сторінка.
+private val UniverseTone = LikhtarColors.StageBase
 
 /**
  * Кадр голови тане в тло сторінки знизу — довгим спадом у ТОЙ САМИЙ колір, що й тло.
@@ -996,6 +1373,7 @@ private val HeadFade = Brush.verticalGradient(
 )
 
 private val UniverseBackground = Brush.verticalGradient(0f to UniverseTone, 1f to UniverseTone)
+
 
 /**
  * Банер франшизи дня (подача Disney+): кадр франшизи, ліворуч назва й «Детальніше»,
@@ -1058,17 +1436,18 @@ private fun SpotlightBand(
             }
             LikhtarRail(modifier = Modifier.weight(1f)) {
                 itemsIndexed(row.items, key = { _, item -> item.id }) { index, item ->
-                    CatalogPosterCard(
-                        title = item.title,
-                        year = item.year,
-                        posterUrl = TmdbImages.poster(item.posterPath),
-                        overlayTitle = item.logoPath == null && !hasRealPoster(item),
-                        rating = item.rating,
+                    // Картки Кінозалу ([KinoGridCard]), як у сітках сторінки.
+                    KinoGridCard(
+                        item = item,
+                        wide = false,
+                        width = PosterWidth,
+                        watched = false,
+                        ua = item.tmdbId in uaConfirmed,
+                        order = null,
                         onClick = { onClick(item) },
-                    onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
-                        uaAudio = item.tmdbId in uaConfirmed,
+                        onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
                         modifier = Modifier
-                            .padding(horizontal = 6.dp, vertical = 10.dp)
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
                             .onFocusChanged { if (it.isFocused) onFocused(item) }
                             .remembered("i:${item.id}"),
                     )
@@ -1100,26 +1479,20 @@ private fun BannerGridRow(
         Row(horizontalArrangement = Arrangement.spacedBy(LikhtarDimens.CardGap)) {
             items.forEachIndexed { column, item ->
                 val position = startPosition + column
-                CatalogBannerCard(
-                    item = item,
-                    onClick = { onClick(item) },
-                    onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
-                    width = cardWidth,
-                    watched = item.id in watched,
-                    uaAudio = item.tmdbId in uaConfirmed,
-                    order = if (numbered) position + 1 else null,
-                    note = item.note.ifBlank { null },
-                    modifier = Modifier
-                        .onFocusChanged { if (it.isFocused) onFocused(item) }
+                KinoGridCard(
+                        item = item,
+                        wide = true,
+                        width = cardWidth - LikhtarDimens.CardSlotX * 2,
+                        watched = item.id in watched,
+                        ua = item.tmdbId in uaConfirmed,
+                        order = if (numbered) "${position + 1}" else null,
+                        onClick = { onClick(item) },
+                        onLongClick = LocalLongOpen.current?.takeIf { item.markable() }?.let { f -> { f(item) } },
+                        modifier = Modifier
+                            .onFocusChanged { if (it.isFocused) onFocused(item) }
                             .remembered("i:${item.id}")
-                        .then(
-                            if (position == 0 && firstFocus != null) {
-                                Modifier.focusRequester(firstFocus)
-                            } else {
-                                Modifier
-                            },
-                        ),
-                )
+                            .then(if (position == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier),
+                    )
             }
         }
     }
@@ -1152,14 +1525,18 @@ internal fun collectionPhrases(): List<String> = stringArrayResource(R.array.cin
 
 /** Дії вітрини сторінки стрімінгу. */
 internal class Showcase(
-    val service: com.likhtar.home.core.model.StreamingService,
+    /** Назва каналу — знак і світло (Channel Identity): стрімінг, мовник Реаліті. */
+    val name: String,
+    /** Стрімінг зі своїм застосунком; `null` — канал без застосунку (бренди Реаліті), кнопки «Відкрити» немає. */
+    val service: com.likhtar.home.core.model.StreamingService? = null,
     /** Тайтли вітрини (з описом); у першому ряду їх уже немає. */
     val items: List<CatalogItem>,
     /** Головна кнопка — сторінка тайтлу (там і вибір, де дивитись), а не одразу сервіс. */
     val onOpen: (CatalogItem) -> Unit,
-    val inList: Set<String>,
-    val onOpenService: () -> Unit,
-    val onToggleList: (CatalogItem) -> Unit,
+    val inList: Set<String> = emptySet(),
+    val onOpenService: (() -> Unit)? = null,
+    /** «У список»; `null` — сторінка без закладок, кнопки немає. */
+    val onToggleList: ((CatalogItem) -> Unit)? = null,
 )
 
 /**
@@ -1172,91 +1549,120 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.StreamingShowcase(
     showcase: Showcase,
     firstFocus: FocusRequester,
     downFocus: FocusRequester,
+    uaAudio: Set<Int>,
     modifier: Modifier = Modifier,
 ) {
     val pool = showcase.items
     var index by rememberSaveable { mutableIntStateOf(0) }
     val item = pool[index.mod(pool.size)]
-    val brand = StreamingBrand.fromTitle(showcase.service.title)
     var hint by remember { mutableStateOf<String?>(null) }
+    // Світло кадру — та сама реалізація, що в Кінозалі й Saga: кольори арту, блідий — без кольору.
+    val lights = com.likhtar.home.core.designsystem.rememberAmbientLights(TmdbImages.backdropThumb(item.backdropPath))
     Box(modifier = modifier.fullBleed().height(ShowcaseHeight)) {
         AsyncImage(
+            // Кадр без вбудованого тексту, коли TMDB його має (CatalogListViewModel.loadShowcase): назва — знаком нижче.
             model = TmdbImages.backdrop(item.backdropPath),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
             modifier = Modifier.fillMaxSize(),
         )
-        // Тон сторінки (UniverseTone), а не тло лаунчера: інакше під кадром лишався видимий шов.
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to UniverseTone.copy(alpha = 0.96f), 0.36f to UniverseTone.copy(alpha = 0.8f), 0.68f to Color.Transparent)))
-        Box(Modifier.fillMaxSize().background(HeadFade))
-        Column(
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = LikhtarDimens.ScreenPadding, bottom = 26.dp).width(480.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    text = brand?.wordmark ?: showcase.service.title,
-                    style = TextStyle(fontFamily = LikhtarType.DisplayFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-                    color = brand?.color ?: LikhtarColors.TextPrimary,
+        // Затемнення — у StageBase: знизу спадом у ряди, ліворуч — лише еліпсом під колонкою; кадр праворуч чистий.
+        Box(
+            Modifier.fillMaxSize().drawWithCache {
+                val fade = Brush.verticalGradient(
+                    0.5f to LikhtarColors.StageBase.copy(alpha = 0f),
+                    0.82f to LikhtarColors.StageBase.copy(alpha = 0.62f),
+                    1f to LikhtarColors.StageBase,
                 )
-            }
+                val c = androidx.compose.ui.geometry.Offset(size.width * 0.16f, size.height * 0.72f)
+                val rx = size.width * 0.58f
+                val pool = Brush.radialGradient(
+                    0f to LikhtarColors.StageBase.copy(alpha = 0.85f),
+                    0.5f to LikhtarColors.StageBase.copy(alpha = 0.55f),
+                    1f to Color.Transparent,
+                    center = c,
+                    radius = rx,
+                )
+                onDrawBehind {
+                    drawRect(fade)
+                    scale(1f, 0.8f, pivot = c) {
+                        drawRect(pool, topLeft = androidx.compose.ui.geometry.Offset(c.x - rx, c.y - rx), size = androidx.compose.ui.geometry.Size(rx * 2f, rx * 2f))
+                    }
+                }
+            },
+        )
+        Box(Modifier.matchParentSize().ambientSpots(lights, top = { it.height * 0.82f }, height = { it.height * 0.6f }, strength = { 0.5f }))
+        // Брендова зона — окремо від тайтлу, у лівому верхньому куті: знак платформи стоїть на місці при зміні слайдів.
+        ChannelMark(
+            identity = remember(showcase.name) { channelIdentity(showcase.name) },
+            height = 30.dp,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = LikhtarDimens.ScreenPadding, top = 34.dp),
+        )
+        Column(
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = LikhtarDimens.ScreenPadding, bottom = 22.dp).width(440.dp),
+        ) {
+            // Далі — точно як слайдер Кінозалу: знак із Signature Accent і локальною назвою, Editorial-мета, опис.
             TitleLogoArea(
                 logoPath = item.logoPath,
                 title = item.title,
-                height = 104.dp,
-                widthFraction = 0.9f,
-                modifier = Modifier.width(470.dp),
-                alignment = Alignment.CenterStart,
+                height = HeroLogoHeight,
+                localTitle = true,
+                signature = true,
+                hiRes = true,
+                widthFraction = 0.86f,
+                fallbackStyle = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 38.sp, letterSpacing = (-0.76).sp),
             )
-            Text(
-                text = listOfNotNull(
-                    item.year.takeIf { it.isNotBlank() },
-                    stringResource(if (item.kind == TitleKind.TV) R.string.cinema_kind_series else R.string.cinema_kind_movie),
-                    item.rating.takeIf { it > 0 }?.let { "★ " + String.format(java.util.Locale.US, "%.1f", it) },
-                ).joinToString("  ·  "),
-                style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 14.5.sp),
-                color = LikhtarColors.WarmStone,
-            )
+            EditorialMeta(item = item, kindLabel = null, ua = item.tmdbId in uaAudio, modifier = Modifier.padding(top = 11.dp))
             if (item.overview.isNotBlank()) Text(
-                text = leadSentences(item.overview),
-                style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 14.sp, lineHeight = 20.sp),
-                color = LikhtarColors.TextPrimary,
-                maxLines = 3,
+                text = item.overview,
+                style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 13.sp, lineHeight = 18.5.sp, shadow = OverviewShadow),
+                color = LikhtarColors.TextPrimary.copy(alpha = 0.9f),
+                // Два рядки, а не три: колонка тайтлу не доростає до брендової зони платформи вгорі.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp),
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
+            // «Відкрити застосунок» — лише в стрімінгу; у каналу Реаліті застосунку немає.
+            val openService = showcase.onOpenService?.takeIf { showcase.service != null }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 14.dp)) {
                 ProtoButton(
                     // «Netflix» уже є знаком над назвою — на кнопці його не повторюємо.
                     label = stringResource(R.string.cinema_watch),
                     onClick = { showcase.onOpen(item) },
-                    height = 48.dp,
-                    padding = 24.dp,
-                    fontSize = 16.5.sp,
-                    bold = true,
                     modifier = Modifier
                         .focusRequester(firstFocus)
                         .focusProperties { down = downFocus }
                         .onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft && pool.size > 1) {
-                                index = (index - 1).mod(pool.size); true
-                            } else false
+                            if (e.type != KeyEventType.KeyDown || pool.size <= 1) return@onPreviewKeyEvent false
+                            when {
+                                e.key == Key.DirectionLeft -> { index = (index - 1).mod(pool.size); true }
+                                // Без інших кнопок (канал Реаліті) → гортає з самої «Дивитись».
+                                e.key == Key.DirectionRight && showcase.onToggleList == null && openService == null -> { index = (index + 1).mod(pool.size); true }
+                                else -> false
+                            }
                         },
                 )
                 val listed = item.id in showcase.inList
-                RoundAction(
+                val toggleList = showcase.onToggleList
+                if (toggleList != null) RoundAction(
                     label = stringResource(if (listed) R.string.cinema_in_watchlist else R.string.cinema_add_to_watchlist).removePrefix("✓").removePrefix("＋").trim(),
-                    onClick = { showcase.onToggleList(item) },
+                    onClick = { toggleList(item) },
                     onHint = { hint = it },
-                    modifier = Modifier.focusProperties { down = downFocus },
+                    modifier = Modifier.focusProperties { down = downFocus }.onPreviewKeyEvent { e ->
+                        if (openService == null && e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight && pool.size > 1) {
+                            index = (index + 1).mod(pool.size); true
+                        } else false
+                    },
                 ) { focused ->
                     androidx.tv.material3.Icon(
                         painterResource(if (listed) com.likhtar.home.core.designsystem.R.drawable.ic_solar_check_read else com.likhtar.home.core.designsystem.R.drawable.ic_solar_add_circle),
                         null, tint = if (focused) LikhtarColors.AmberOnPaper else LikhtarColors.Paper, modifier = Modifier.size(20.dp),
                     )
                 }
-                RoundAction(
-                    label = stringResource(R.string.cinema_open_app, showcase.service.title),
-                    onClick = showcase.onOpenService,
+                if (openService != null) RoundAction(
+                    label = stringResource(R.string.cinema_open_app, showcase.name),
+                    onClick = openService,
                     onHint = { hint = it },
                     modifier = Modifier.focusProperties { down = downFocus }.onPreviewKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight && pool.size > 1) {
@@ -1269,14 +1675,9 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.StreamingShowcase(
                         null, tint = if (focused) LikhtarColors.AmberOnPaper else LikhtarColors.Paper, modifier = Modifier.size(20.dp),
                     )
                 }
+                Text(hint.orEmpty(), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp), color = LikhtarColors.WarmStone)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                pool.indices.forEach { i ->
-                    Box(Modifier.height(4.dp).width(if (i == index.mod(pool.size)) 20.dp else 4.dp).clip(RoundedCornerShape(2.dp))
-                        .background(if (i == index.mod(pool.size)) LikhtarColors.Paper else LikhtarColors.Paper.copy(alpha = 0.4f)))
-                }
-                Text(hint.orEmpty(), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp), color = LikhtarColors.WarmStone, modifier = Modifier.padding(start = 10.dp))
-            }
+            if (pool.size > 1) HeroDots(count = pool.size, active = index.mod(pool.size))
         }
     }
 }
@@ -1285,3 +1686,15 @@ private const val SHOWCASE_SIZE = 5
 
 /** Вітрина — майже весь екран: знизу визирає лише перший ряд. */
 private val ShowcaseHeight = 430.dp
+
+/**
+ * Дата з сервера в підпис ряду: голе «15.11» — дата додавання («Додано 15.11»), «до 20.11» — коли тайтл
+ * зникає («Доступно до 20.11»). Інше («вийде 1 грудня», «S01E02») — як є.
+ */
+internal fun channelNote(note: String, added: String, until: String): String? {
+    val n = note.trim()
+    if (n.isEmpty()) return null
+    if (Regex("""\d{1,2}\.\d{1,2}(\.\d{2,4})?""").matches(n)) return added.format(n)
+    if (n.startsWith("до ")) return until.format(n.removePrefix("до ").trim())
+    return n
+}

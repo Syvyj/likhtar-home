@@ -17,6 +17,25 @@ object LikhtarColors {
     // і весь лаунчер виглядав «надто темним».
     val Background = Color(0xFF27231E)
     val BackgroundDeep = Color(0xFF1D1B17)
+
+    /** Глибока база сцени слайдера й банерів Кінозалу (під кадром і світлом кадру): справжній темний, не молочно-сірий. */
+    val StageBase = Color(0xFF0B0D12)
+
+    /** Нейтральне напівпрозоре скло на кадрі: другорядні дії, чипи й плашки сторінки тайтла, без рамки. */
+    val GlassLight = Color(0x1FFFFFFF)
+
+    /** Скло другорядних дій просто на кадрі: темне напівпрозоре (StageBase .55) — читається й на світлому арті. */
+    val GlassOnArt = Color(0x8C0B0D12)
+
+    /** Кіногра: вгадали — приглушений смарагд (іконка, хвиля світла). */
+    val PlayRight = Color(0xFF9DD3A6)
+
+    /** Кіногра: не вгадали — приглушений корал, без агресивного червоного. */
+    val PlayWrong = Color(0xFFE3A39A)
+
+    /** Likhtar Play: світло для блідих і чорно-білих артів — холодний графіт, не золото. */
+    val PlayNeutral = Color(0xFF7D8899)
+
     val Surface = Color(0xFF302C25)
     val SurfaceAlt = Color(0xFF343029)
     val SurfaceTranslucent = Color(0xCC2A2621)

@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.layout.ContentScale
@@ -86,6 +87,8 @@ fun WallpaperBackground(
     attribution: String? = null,
     /** Живий шар замість кадру (відео з висоти) — його малює застосунок, тут лише місце. */
     media: (@Composable () -> Unit)? = null,
+    /** Колір суцільного тла під усім; Кінозал — StageBase (його власна база, без окремої заливки зверху). */
+    fill: Color = LikhtarColors.Background,
     content: @Composable () -> Unit,
 ) {
     // Нова шпалера — лише коли вже завантажилась: інакше між кадрами 3–5 с стояло голе тло
@@ -101,7 +104,7 @@ fun WallpaperBackground(
         if (result is coil3.request.SuccessResult || shown == null) shown = imageUri
     }
     // Графіт і без шпалери: розділ, що малює лише під меню («Ігри»), інакше лишав чорну смугу вгорі.
-    Box(modifier = modifier.fillMaxSize().background(LikhtarColors.Background)) {
+    Box(modifier = modifier.fillMaxSize().background(fill)) {
         if (scrim != null) {
             when {
                 media != null -> media()
@@ -120,14 +123,19 @@ fun WallpaperBackground(
 
             // Вибіркові scrim'и замість одного суцільного: затемнюємо саме ті смуги, де лежить
             // текст, а решту кадру лишаємо видимою — інакше сенс шпалер зникає.
-            if (scrim != WallpaperScrim.NONE || dimPercent > 0) {
+            // Головна: її вінетки теж під повзунком «Затемнення» — 0 означає зовсім без затемнення
+            // (раніше на нулі лишались сталі вінетки, і відеозаставка здавалась яскравішою).
+            val shade = if (scrim == WallpaperScrim.HOME) homeShade(dimPercent) else 1f
+            if (dimPercent > 0) {
+                Box(modifier = Modifier.fillMaxSize().background(LikhtarColors.BackgroundDeep.copy(alpha = dimPercent.coerceIn(0, 60) / 100f)))
+            }
+            if (scrim != WallpaperScrim.NONE && shade > 0f) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .then(if (shade < 1f) Modifier.graphicsLayer { alpha = shade } else Modifier)
                         .cachedScrim(
-                            dim = LikhtarColors.BackgroundDeep.copy(
-                                alpha = (dimPercent.coerceIn(0, 60)) / 100f,
-                            ),
+                            dim = Color.Transparent,
                             // Профіль визначає вміст текстури, тому він і є ключем.
                             scrim,
                         ) { size ->
@@ -164,6 +172,16 @@ fun WallpaperBackground(
 }
 
 /**
+ * Сила сталих вінеток Головної від повзунка «Затемнення»: 0 % — без них, звичні 30 % і більше — повні.
+ */
+fun homeShade(dimPercent: Int): Float = (dimPercent / HomeShadeFullAt).coerceIn(0f, 1f)
+
+private const val HomeShadeFullAt = 30f
+
+/** Та сама сила для власного затемнення Головної поверх шпалер ([homeShade]). */
+val LocalHomeShade = androidx.compose.runtime.compositionLocalOf { 1f }
+
+/**
  * Кадр контенту як фон екрана: постер-бекдроп під тим самим scrim'ом, що й шпалери.
  *
  * Кінозал-каталог показує кадр із фільму, на якому стоїть фокус, і саме він замінює шпалери,
@@ -190,7 +208,8 @@ fun HeroBackdrop(
     /** −1…1: зсув живого фону проти фокуса (див. [LiveStills]). */
     parallax: () -> Float = { 0f },
 ) {
-    Box(modifier = modifier.fillMaxSize().background(LikhtarColors.Background)) {
+    // База — нейтральна глибока StageBase (як у Кінозалі): чорні тіні кадру лишаються чорними, без бурого відтінку.
+    Box(modifier = modifier.fillMaxSize().background(LikhtarColors.StageBase)) {
         if (stills.size > 1) {
             LiveStills(stills, Modifier.fillMaxSize(), parallax)
         } else {
@@ -368,19 +387,20 @@ private val HeroVerticalScrim = Brush.verticalGradient(
  * контраст для дій та опису, але центр і праворуч залишаються власне кадром.
  */
 // .scrim сторінки тайтла (прототип): 90deg rgba(29,27,23) .94 → .78 на 34 % → .15 на 62 % → 0 на 80 %.
+// М'якше, як у слайдера Кінозалу: полиця тримає текст, але кадр під нею видно, а права половина чиста.
 private val HeroDetailSideScrim = Brush.horizontalGradient(
-    0.00f to LikhtarColors.BackgroundDeep.copy(alpha = 0.94f),
-    0.34f to LikhtarColors.BackgroundDeep.copy(alpha = 0.78f),
-    0.62f to LikhtarColors.BackgroundDeep.copy(alpha = 0.15f),
-    0.80f to LikhtarColors.BackgroundDeep.copy(alpha = 0f),
+    // Локально під текстом, нейтральною базою: природні кольори кадру праворуч лишаються як є.
+    0.00f to LikhtarColors.StageBase.copy(alpha = 0.86f),
+    0.32f to LikhtarColors.StageBase.copy(alpha = 0.62f),
+    0.54f to LikhtarColors.StageBase.copy(alpha = 0.18f),
+    0.70f to LikhtarColors.StageBase.copy(alpha = 0f),
 )
 
-/** Верх не потребує окремої чорної плашки, а низ лишається опорою для інформації. */
-// 0deg: .96 знизу → .55 на 22 % → 0 на 45 %.
+/** Низ кадру — у базу StageBase: вкладки й наступна сцена стоять на рівному темному. */
 private val HeroDetailVerticalScrim = Brush.verticalGradient(
-    0.55f to LikhtarColors.BackgroundDeep.copy(alpha = 0f),
-    0.78f to LikhtarColors.BackgroundDeep.copy(alpha = 0.55f),
-    1.00f to LikhtarColors.BackgroundDeep.copy(alpha = 0.96f),
+    0.62f to LikhtarColors.StageBase.copy(alpha = 0f),
+    0.84f to LikhtarColors.StageBase.copy(alpha = 0.45f),
+    1.00f to LikhtarColors.StageBase.copy(alpha = 0.88f),
 )
 
 /** У скільки разів піднімається насиченість кольору кадру. */

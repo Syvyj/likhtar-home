@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,14 +75,14 @@ import com.likhtar.home.core.designsystem.LikhtarType
 import com.likhtar.home.core.designsystem.R as DsR
 import com.likhtar.home.core.designsystem.clockTime
 import com.likhtar.home.core.designsystem.focusGlow
+import com.likhtar.home.core.designsystem.amberFocusFrame
 import com.likhtar.home.core.tv.ChannelLink
 import com.likhtar.home.core.tv.ChannelSchedule
 import com.likhtar.home.core.tv.rolledTo
 
 /*
- * ТБ Ефір у двох сценах (site/livetv/variants/flow.html; px прототипу ÷ 2 = dp):
- * сцена 1 — банер і ряди з карткою «канал попереду», у кінці кожного ряду «Усі канали»;
- * сцена 2 — список каналів ліворуч і прев'ю праворуч, групи — ще лівіше, розкриваються на ←.
+ * ТБ Ефір — одна сцена (site/livetv/variants/flow.html; px прототипу ÷ 2 = dp): список каналів
+ * ліворуч і прев'ю праворуч, групи — ще лівіше, розкриваються на ←. Вітрину з рядами прибрано.
  * Знак каналу — на світлій плашці: логотипи мовників різнокольорові й часто темні, і на графіті
  * половина губилась, а кольорові плашки з хеша назви вибивались із палітри.
  */
@@ -89,13 +90,14 @@ import com.likhtar.home.core.tv.rolledTo
 /** Знак каналу: логотип на світлій плашці, без логотипа — назва на ній же. */
 @Composable
 internal fun ChannelMark(link: ChannelLink, width: Dp, height: Dp, modifier: Modifier = Modifier) {
-    // Прозорий знак — на графіті (під нього й намальований), кольоровий логотип — на світлій плашці.
+    // Прозорий знак — на нейтральній StageBase (на сцені її не видно, на кремовому фокусі тримає контраст;
+    // теплий графіт давав коричневі плашки), кольоровий логотип — на світлій плашці.
     val mark = link.mark.isNotBlank()
     // Світлий прозорий логотип провайдера (білий «Інтер+») — теж на графіті: на світлій
     // плашці він зникав.
     val lightLogo = !mark && link.logo.isNotBlank() && com.likhtar.home.core.designsystem.rememberLogoIsLight(link.logo)
     Box(
-        modifier.size(width, height).clip(RoundedCornerShape(5.dp)).background(if (mark || lightLogo) LikhtarColors.Background else LikhtarColors.Paper),
+        modifier.size(width, height).clip(RoundedCornerShape(5.dp)).background(if (mark || lightLogo) LikhtarColors.StageBase else LikhtarColors.Paper),
         contentAlignment = Alignment.Center,
     ) {
         if (mark) {
@@ -109,7 +111,7 @@ internal fun ChannelMark(link: ChannelLink, width: Dp, height: Dp, modifier: Mod
                 // Три рядки дрібніше: назви провайдерів довгі («Joker: Південний Парк»), і у
                 // два великі рядки вони обривались на середині слова.
                 style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = (height.value * 0.22f).sp, lineHeight = (height.value * 0.26f).sp),
-                color = LikhtarColors.Background,
+                color = LikhtarColors.StageBase,
                 textAlign = TextAlign.Center,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -119,80 +121,10 @@ internal fun ChannelMark(link: ChannelLink, width: Dp, height: Dp, modifier: Mod
     }
 }
 
-/**
- * Картка сцени 1 (.a .card): 456 px, кадр 230 px, знак 104×64 px заходить на кадр знизу;
- * праворуч від знака — назва каналу 20 px, далі передача 26 px і рядок стану 20 px.
- */
-@Composable
-internal fun LiveChannelCard(
-    card: LiveCard,
-    now: Long,
-    onFocused: () -> Unit,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val res = androidx.compose.ui.platform.LocalResources.current
-    val image = cardImage(card)
-    FocusableSurface(
-        onClick = onClick,
-        onLongClick = onLongClick,
-        modifier = modifier.width(228.dp).onFocusChanged { if (it.hasFocus) onFocused() }.focusGlow(12.dp),
-        shape = RoundedCornerShape(12.dp),
-        background = LikhtarColors.Surface,
-        focusedBackground = LikhtarColors.Border,
-        borderColor = LikhtarColors.GlassDivider,
-        focusLighten = 0f,
-        focusedScale = LikhtarDimens.CardFocusScale,
-    ) { focused ->
-        Column {
-            Box(Modifier.fillMaxWidth().height(115.dp).background(LikhtarColors.BackgroundDeep)) {
-                FrameOrMark(image, card.link, 80.dp, 48.dp)
-                ChannelMark(card.link, 52.dp, 32.dp, Modifier.align(Alignment.BottomStart).offset(x = 8.dp, y = 14.dp))
-            }
-            Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 3.dp, bottom = 9.dp)) {
-                Text(
-                    channelLabel(card.link.name),
-                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
-                    color = LikhtarColors.TextDim,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 56.dp).height(14.dp),
-                )
-                Text(
-                    programmeTitle(res, card),
-                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 13.sp),
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    modifier = Modifier.padding(top = 5.dp).height(14.dp),
-                ) {
-                    val small = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp)
-                    if (card.bare) {
-                        Text(if (card.link.packageName.isBlank()) res.getString(R.string.cinema_live_bare_hint) else res.getString(R.string.cinema_live_youtube_hint), style = small, color = LikhtarColors.TextDim, maxLines = 1)
-                    } else if (card.startMillis > now) {
-                        Text(clockTime(card.startMillis), style = small, color = LikhtarColors.Glow)
-                        Text(res.getString(R.string.cinema_live_starts_in, ((card.startMillis - now) / 60_000L).coerceAtLeast(1).toInt()), style = small, color = LikhtarColors.TextDim, maxLines = 1)
-                    } else {
-                        Text(clockTime(card.startMillis), style = small, color = LikhtarColors.TextDim)
-                        ProgressLine(card, now, Modifier.weight(1f), focused)
-                        Text(shortLeft(res, card.endMillis, now), style = small, color = LikhtarColors.Glow, maxLines = 1)
-                    }
-                }
-            }
-        }
-        if (focused) Box(Modifier.matchParentSize().border(2.5.dp, LikhtarColors.Paper, RoundedCornerShape(8.dp)))
-    }
-}
-
 @Composable
 private fun ProgressLine(card: LiveCard, now: Long, modifier: Modifier, focused: Boolean = true) {
-    if (card.bare) return
+    // Без справжньої телепрограми (і на заглушці провайдера) — без смужки.
+    if (!hasEpg(card)) return
     val span = (card.endMillis - card.startMillis).coerceAtLeast(1)
     val done = ((now - card.startMillis).toFloat() / span).coerceIn(0f, 1f)
     Box(modifier.height(2.5.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.16f))) {
@@ -202,6 +134,9 @@ private fun ProgressLine(card: LiveCard, now: Long, modifier: Modifier, focused:
 
 /** Група «усі канали» сцени 2 — не назва з сервера, тож своїм ключем. */
 internal const val GuideAll = ""
+
+/** «Мої канали» — обрані й нещодавні; перша група навігатора, з неї розділ і відкривається. */
+internal const val GuideMine = "\u0000mine"
 
 /** Не група, а результати пошуку каналу за назвою. */
 internal const val GuideSearch = "\u0000search"
@@ -218,7 +153,7 @@ internal fun searchChannels(channels: List<LiveCard>, query: String): List<LiveC
  *
  * Пульт: ↑↓ — канали, прев'ю за фокусом; ← — розкрити групи, ↑↓ у них одразу фільтрують
  * список; → чи OK — назад у список; OK на каналі — дивитись; Back — згорнути групи, далі —
- * назад у сцену 1.
+ * у верхнє меню ([onClose]), як і ↑ з першого каналу.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -232,6 +167,12 @@ internal fun LiveGuide(
     onOpen: (LiveCard) -> Unit,
     onLong: (LiveCard) -> Unit,
     onClose: () -> Unit,
+    /** Канали групи [GuideMine]; порожньо — групи немає. */
+    mine: List<LiveCard> = emptyList(),
+    /** Список каналів — ззовні: ↓ із верхнього меню веде сюди. */
+    listFocus: FocusRequester = remember { FocusRequester() },
+    /** Back перехоплюємо, лише поки фокус у навігаторі: з меню Back — далі, на Головну. */
+    backEnabled: Boolean = true,
     /** «Вся програма» під кадром — уся програма каналу з нагадуваннями. */
     onSchedule: (LiveCard) -> Unit = {},
     /** «Картка в Кінозалі» під кадром — коли передачу впізнано як твір TMDB. */
@@ -257,9 +198,10 @@ internal fun LiveGuide(
     var renaming by remember { mutableStateOf<String?>(null) }
     // Після меню групи фокус — на саму групу: «Нижче» зсуває її, а фокус лишався на старому місці.
     var refocusGroup by remember { mutableIntStateOf(0) }
-    val list = remember(channels, group, query) {
+    val list = remember(channels, mine, group, query) {
         when (group) {
             GuideAll -> channels
+            GuideMine -> mine
             GuideSearch -> searchChannels(channels, query)
             else -> channels.filter { liveGroup(it) == group }
         }
@@ -268,7 +210,6 @@ internal fun LiveGuide(
     // усю сцену й усі видимі рядки (половина кадрів довша за 16,7 мс).
     // Saveable — разом зі станом списку: після сторінки тайтла фокус на тому самому каналі.
     val focusedIndex = androidx.compose.runtime.saveable.rememberSaveable(group, query) { mutableIntStateOf(0) }
-    val listFocus = remember { FocusRequester() }
     val buttonsFocus = remember { FocusRequester() }
     val groupFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
@@ -283,7 +224,7 @@ internal fun LiveGuide(
 
     var listHasFocus by remember { mutableStateOf(false) }
     var groupsHaveFocus by remember { mutableStateOf(false) }
-    BackHandler { if (groupsOpen) groupsOpen = false else onClose() }
+    BackHandler(enabled = backEnabled) { if (groupsOpen) groupsOpen = false else onClose() }
     groupMenu?.let { g ->
         GroupMenu(
             group = g,
@@ -339,10 +280,17 @@ internal fun LiveGuide(
     // Фокус — туди, де людина: у групи, коли вони відкриті, інакше в список. Перевіряємо, чи
     // фокус справді там: requestFocus мовчить, коли вузол ще не фокусабельний (групи стають
     // фокусабельними лише після перекомпонування), і перша «вдала» спроба нічого не значила.
+    var focusStarted by remember { mutableStateOf(false) }
+    var lastRefocus by remember { mutableIntStateOf(refocus) }
     LaunchedEffect(groupsOpen, list, refocus) {
+        // Список оновився («Мої канали» доїхали після відкриття), а людина вже в меню — фокус не забираємо.
+        val listOnly = focusStarted && refocus == lastRefocus && !backEnabled
+        focusStarted = true
+        lastRefocus = refocus
+        if (listOnly) return@LaunchedEffect
         // За часом, а не за 30 кадрами: з двома тисячами каналів (портал) головний потік зайнятий
         // перебудовою списку, кадри йдуть повільно, і 30 спроб скінчувались раніше, ніж рядок
-        // ставав фокусабельним, — фокус лишався на сцені 1 під списком, пульт «нічого не робив».
+        // ставав фокусабельним, — фокус лишався поза списком, пульт «нічого не робив».
         val until = android.os.SystemClock.uptimeMillis() + FOCUS_WAIT_MS
         var attempt = 0
         while (android.os.SystemClock.uptimeMillis() < until) {
@@ -359,25 +307,20 @@ internal fun LiveGuide(
     val groupCounts = remember(channels) { channels.groupingBy { liveGroup(it) }.eachCount() }
     val railWidth by animateDpAsState(if (groupsOpen) 200.dp else 56.dp, move, label = "groups")
     val shift by animateDpAsState(if (groupsOpen) 144.dp else 0.dp, move, label = "shift")
-    val listAlpha by animateFloatAsState(if (groupsOpen) 0.55f else 1f, tween(250), label = "dim")
+    val listAlpha by animateFloatAsState(if (groupsOpen) 0.8f else 1f, tween(250), label = "dim")
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(LikhtarColors.Background)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(LikhtarColors.HeroGlowCalendar, Color.Transparent),
-                    center = androidx.compose.ui.geometry.Offset(1520f, 180f),
-                    radius = 760f,
-                ),
-            ),
+            // Своя непрозора StageBase; світло — від прев'ю (GuidePreview).
+            .background(LikhtarColors.StageBase),
     ) {
         // Список і заголовок.
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((89.dp + shift).roundToPx(), 44.dp.roundToPx()) }) {
             Text(
                 when (group) {
                     GuideAll -> res.getString(R.string.cinema_live_all_channels)
+                    GuideMine -> res.getString(R.string.cinema_live_row_mine)
                     GuideSearch -> res.getString(R.string.cinema_live_search_results, query.trim())
                     else -> liveGroupTitle(res, group)
                 },
@@ -413,7 +356,7 @@ internal fun LiveGuide(
                     onLeft = { groupsOpen = true },
                     // → — на кнопки під кадром (той самий канал лишається в прев'ю).
                     onRight = { runCatching { buttonsFocus.requestFocus() } },
-                    // ↑ з першого каналу — назад у сцену 1.
+                    // ↑ з першого каналу — у верхнє меню.
                     onUp = if (i == 0) onClose else null,
                     modifier = if (anchor) Modifier.focusRequester(listFocus) else Modifier,
                 )
@@ -434,7 +377,11 @@ internal fun LiveGuide(
             Modifier
                 .width(railWidth)
                 .fillMaxHeight()
-                .background(LikhtarColors.BackgroundDeep)
+                // Шухляда — ледь світліша за сцену, без рамок; кути з боку списку заокруглені: під
+                // верхнім меню навігатор з'їжджає вниз, і прямий кут шухляди стирчав під меню.
+                .clip(RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp))
+                .background(LikhtarColors.StageBase)
+                .background(LikhtarColors.Paper.copy(alpha = 0.035f))
                 .padding(top = 75.dp)
                 .onFocusChanged { groupsHaveFocus = it.hasFocus }
                 .onPreviewKeyEvent { e ->
@@ -465,10 +412,10 @@ internal fun LiveGuide(
                 onClick = { searchMiss = false; searchOpen = true },
                 modifier = if (group == GuideSearch) Modifier.focusRequester(groupFocus) else Modifier,
             )
-            (listOf(GuideAll) + groups).forEach { g ->
-                val count = if (g == GuideAll) channels.size else groupCounts[g] ?: 0
+            (listOfNotNull(GuideMine.takeIf { mine.isNotEmpty() }, GuideAll) + groups).forEach { g ->
+                val count = when (g) { GuideAll -> channels.size; GuideMine -> mine.size; else -> groupCounts[g] ?: 0 }
                 GroupItem(
-                    title = if (g == GuideAll) res.getString(R.string.cinema_live_group_all) else liveGroupTitle(res, g),
+                    title = when (g) { GuideAll -> res.getString(R.string.cinema_live_group_all); GuideMine -> res.getString(R.string.cinema_live_row_mine); else -> liveGroupTitle(res, g) },
                     icon = groupIcon(originalGroup(g) ?: g),
                     count = count,
                     open = groupsOpen,
@@ -476,7 +423,7 @@ internal fun LiveGuide(
                     focusable = groupsOpen,
                     onFocused = { if (g != group) onGroup(g) },
                     onClick = { groupsOpen = false },
-                    onLongClick = { if (g != GuideAll || hiddenGroups > 0) groupMenu = g },
+                    onLongClick = { if (g != GuideMine && (g != GuideAll || hiddenGroups > 0)) groupMenu = g },
                     modifier = if (g == group) Modifier.focusRequester(groupFocus) else Modifier,
                 )
             }
@@ -511,45 +458,97 @@ private fun GuidePreview(
 ) {
     val res = androidx.compose.ui.platform.LocalResources.current
     val c = list.getOrNull(focused.intValue) ?: list.firstOrNull() ?: return
-    Column(Modifier.offset(x = 425.dp + shift, y = 75.dp).width(463.dp - shift)) {
-        Box(Modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(11.dp)).background(LikhtarColors.BackgroundDeep)) {
-            FrameOrMark(cardImage(c), c.link, 120.dp, 72.dp)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Black.copy(alpha = 0f), 1f to com.likhtar.home.core.designsystem.ChannelCardScrim)))
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
+    val image = cardImage(c)
+    // Світло передачі (кадр, без нього — знак каналу) — локально за прев'ю, не на всю сцену.
+    val lights = com.likhtar.home.core.designsystem.rememberAmbientLights(image ?: c.link.logo.ifBlank { null })
+    Column(
+        Modifier
+            .offset(x = 425.dp + shift, y = 50.dp)
+            .width(463.dp - shift)
+            .ambientSpots(lights, top = { 0f }, height = { it.width * 9f / 16f }, strength = { 0.45f }),
+    ) {
+        // Прев'ю — 16:9, без тексту поверх кадру: назва й час — під ним.
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(11.dp))) {
+            FrameOrMark(image, c.link)
+        }
+        // Статус під кадром: «● ЗАРАЗ В ЕФІРІ · канал», праворуч — час ефіру (лише з телепрограми).
+        val span = airSpan(c)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
+            Box(Modifier.size(5.dp).background(LikhtarColors.LanternAmber, androidx.compose.foundation.shape.CircleShape))
+            Text(
+                res.getString(R.string.cinema_live_eyebrow),
+                style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.4.sp),
+                color = LikhtarColors.LanternAmber,
+                maxLines = 1,
+            )
+            Text(
+                "· " + channelLabel(c.link.name),
+                style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
+                color = LikhtarColors.TextPrimary.copy(alpha = 0.8f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            // Ще не почалась (пауза в ефірі) — «о 03:40»; без телепрограми — нічого.
+            val time = if (c.startMillis > now) res.getString(R.string.cinema_live_at, clockTime(c.startMillis)) else span
+            if (time != null) Text(
+                time,
+                style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 11.sp, fontFeatureSettings = "tnum"),
+                color = LikhtarColors.TextPrimary.copy(alpha = 0.8f),
+                maxLines = 1,
+            )
+        }
+        // Назва — до двох рядків; висота двох рядків зарезервована, щоб розклад не стрибав.
+        AirTitle(programmeTitle(res, c), fontSize = 19.sp, maxLines = 2, minLines = 2, modifier = Modifier.padding(top = 5.dp))
+        // Рядок прогресу — сталої висоти й без телепрограми (тоді порожній).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 3.dp).fillMaxWidth().height(14.dp)) {
+            airShare(c, now)?.let { share ->
+                AirProgress(share, Modifier.weight(1f))
                 Text(
-                    // Передача ще не почалась (пауза в ефірі каналу) — «на X · о 03:40», а не «зараз на X».
-                    if (c.startMillis > now) res.getString(R.string.cinema_live_on, channelLabel(c.link.name)) + " · " + res.getString(R.string.cinema_live_at, clockTime(c.startMillis))
-                    else res.getString(R.string.cinema_live_now_on, channelLabel(c.link.name)) + if (c.bare) "" else " · " + shortLeft(res, c.endMillis, now),
-                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
+                    shortLeft(res, c.endMillis, now),
+                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
                     color = LikhtarColors.Glow,
                     maxLines = 1,
                 )
-                Text(
-                    programmeTitle(res, c),
-                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 24.sp),
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 3.dp),
-                )
             }
         }
-        val next = schedules[c.link.url]?.upcoming.orEmpty().filter { it.startMillis >= c.endMillis - 60_000 }.take(2)
+        // Далі в ефірі — компактний вертикальний розклад: час і назва в рядок, перша — золотим часом.
+        val next = if (!hasEpg(c)) emptyList() else schedules[c.link.url]?.upcoming.orEmpty().filter { it.startMillis >= c.endMillis - 60_000 && !isPlaceholderProgramme(it.title) }.take(3)
+        // Місце під розклад — завжди: без телепрограми кнопки не підскакують при перемиканні каналів.
+        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(UpNextHeight)) {
         if (next.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp).fillMaxWidth().graphicsLayer { alpha = 1f - (shift.value / 144f) }) {
-                next.forEach { p ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(LikhtarColors.Paper.copy(alpha = 0.06f)).padding(horizontal = 10.dp, vertical = 9.dp)) {
-                        Text(res.getString(R.string.cinema_live_at, clockTime(p.startMillis)), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 9.sp), color = LikhtarColors.TextDim)
-                        Text(cleanProgramme(c.link, p.title), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp), color = LikhtarColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+            Column(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - (shift.value / 144f) }) {
+                Text(
+                    res.getString(R.string.live_up_next).uppercase(),
+                    style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 9.sp, letterSpacing = 1.4.sp),
+                    color = LikhtarColors.TextDim,
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+                next.forEachIndexed { i, p ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.5.dp)) {
+                        Text(
+                            clockTime(p.startMillis),
+                            style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, fontFeatureSettings = "tnum"),
+                            color = if (i == 0) LikhtarColors.Glow else LikhtarColors.TextDim,
+                            modifier = Modifier.width(44.dp),
+                        )
+                        Text(
+                            cleanProgramme(c.link, p.title),
+                            style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 11.5.sp),
+                            color = LikhtarColors.TextPrimary.copy(alpha = if (i == 0) 0.92f else 0.66f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
+        }
         }
         // Кнопки під кадром: → зі списку стає на першу, ← з першої — назад у список.
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
-                .padding(top = 12.dp)
+                .padding(top = 8.dp)
                 .graphicsLayer { alpha = 1f - (shift.value / 144f) }
                 .focusProperties { exit = { d -> if (d.isArrow()) FocusRequester.Cancel else FocusRequester.Default } }
                 .focusGroup(),
@@ -561,6 +560,9 @@ private fun GuidePreview(
         }
     }
 }
+
+/** Висота блоку «Далі в ефірі»: підпис і три рядки. */
+private val UpNextHeight = 80.dp
 
 /** Рядок списку (.it): 92 px, знак 96×56 px, назва каналу 19 px, передача 24 px, смужка 4 px. */
 @Composable
@@ -586,14 +588,17 @@ private fun GuideRow(card: LiveCard, now: Long, onFocused: () -> Unit, onClick: 
         background = Color.Transparent,
         focusedBackground = LikhtarColors.Paper,
         borderColor = Color.Transparent,
+        // Активний — лише кремова заливка, без рамки й тіні поверх неї.
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
         focusedScale = LikhtarDimens.PanelFocusScale,
         instantFill = true,
     ) { focused ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 9.dp).fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 9.dp).fillMaxSize()) {
             ChannelMark(card.link, 48.dp, 28.dp)
             Column(Modifier.weight(1f)) {
-                Text(channelLabel(card.link.name), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp), color = if (focused) LikhtarColors.Background.copy(alpha = 0.7f) else LikhtarColors.TextDim, maxLines = 1)
-                Text(programmeTitle(res, card), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 12.sp), color = if (focused) LikhtarColors.Background else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(channelLabel(card.link.name), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 9.5.sp), color = if (focused) LikhtarColors.Background.copy(alpha = 0.7f) else LikhtarColors.TextPrimary.copy(alpha = 0.6f), maxLines = 1)
+                Text(programmeTitle(res, card), style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 12.sp), color = if (focused) LikhtarColors.Background else Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 ProgressLine(card, now, Modifier.padding(top = 4.dp).fillMaxWidth())
             }
         }
@@ -602,9 +607,10 @@ private fun GuideRow(card: LiveCard, now: Long, onFocused: () -> Unit, onClick: 
 
 /** Група (.g): 64 px, значок 30 px; розкрита — назва 22 px і кількість моно 18 px. */
 @Composable
-private fun GroupItem(
+internal fun GroupItem(
     title: String,
-    icon: Int,
+    /** `null` — без значка (місяці календаря). */
+    icon: Int?,
     /** `null` — без числа (пункт пошуку, доки нічого не шукали). */
     count: Int?,
     open: Boolean,
@@ -624,15 +630,17 @@ private fun GroupItem(
             .height(32.dp)
             .focusProperties { canFocus = focusable }
             .onFocusChanged { if (it.isFocused) onFocused() },
-        shape = RoundedCornerShape(7.dp),
-        background = if (selected) LikhtarColors.Paper.copy(alpha = 0.10f) else Color.Transparent,
+        shape = RoundedCornerShape(8.dp),
+        background = if (selected) LikhtarColors.Paper.copy(alpha = 0.08f) else Color.Transparent,
         focusedBackground = LikhtarColors.Paper,
         borderColor = Color.Transparent,
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
         focusedScale = 1f,
         instantFill = true,
     ) { focused ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 8.dp).fillMaxSize()) {
-            Icon(
+            if (icon != null) Icon(
                 painterResource(icon),
                 null,
                 tint = when {
@@ -644,19 +652,20 @@ private fun GroupItem(
             )
             if (open) {
                 Text(title, style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp), color = if (focused) LikhtarColors.Background else if (selected) Color.White else LikhtarColors.TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (count != null) Text("$count", style = TextStyle(fontFamily = LikhtarType.Mono, fontSize = 9.sp), color = if (focused) LikhtarColors.Background else LikhtarColors.TextDim)
+                if (count != null) Text("$count", style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 10.sp, fontFeatureSettings = "tnum"), color = if (focused) LikhtarColors.Background.copy(alpha = 0.7f) else LikhtarColors.TextDim)
             }
         }
     }
 }
 
-private fun androidx.compose.ui.focus.FocusDirection.isArrow(): Boolean =
+internal fun androidx.compose.ui.focus.FocusDirection.isArrow(): Boolean =
     this == androidx.compose.ui.focus.FocusDirection.Up || this == androidx.compose.ui.focus.FocusDirection.Down ||
         this == androidx.compose.ui.focus.FocusDirection.Left || this == androidx.compose.ui.focus.FocusDirection.Right
 
 /** Значок групи: те, що є в дизайн-системі; решта — тека. */
 private fun groupIcon(group: String): Int = when {
     group == GuideAll -> DsR.drawable.ic_solar_tv
+    group == GuideMine -> DsR.drawable.ic_solar_heart
     group.contains("Україн") -> DsR.drawable.ic_solar_star
     group.contains("Кіно", ignoreCase = true) || group.contains("Film", ignoreCase = true) -> DsR.drawable.ic_solar_clapper
     group.contains("Серіал") || group.contains("Serial", ignoreCase = true) -> DsR.drawable.ic_solar_play_circle
@@ -722,38 +731,6 @@ internal fun LiveChannelMenu(
             MarkOption(MarkOptionSpec(MarkIcon.HIDE, res.getString(R.string.cinema_live_menu_hide), res.getString(R.string.cinema_live_menu_hide_hint)) { onHide(); onDismiss() }, Modifier)
             MarkOption(MarkOptionSpec(MarkIcon.PHONE, res.getString(R.string.cinema_live_menu_edit), res.getString(R.string.cinema_live_menu_edit_hint)) { onDismiss(); onEdit() }, Modifier)
         }
-    }
-}
-
-/**
- * Сцена 2 визирає з-під сцени 1 — як друга сцена сторінки тайтла (вкладки й лінія, TitleHero):
- * групи пігулками .tabs (13 sp / 600, перша біла з рискою), нефокусовані; ↓ відкриває сцену.
- */
-@Composable
-internal fun GuidePeek(groups: List<String>, modifier: Modifier = Modifier) {
-    val res = androidx.compose.ui.platform.LocalResources.current
-    Column(modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.offset(x = (-11).dp)) {
-            (listOf(GuideAll) + groups).take(8).forEachIndexed { i, g ->
-                Box(Modifier.padding(start = 11.dp, end = 11.dp, top = 6.dp, bottom = 8.dp)) {
-                    Text(
-                        if (g == GuideAll) res.getString(R.string.cinema_live_all_channels) else liveGroupTitle(res, g),
-                        style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
-                        color = if (i == 0) Color.White else LikhtarColors.TextDim,
-                        maxLines = 1,
-                        modifier = if (i == 0) {
-                            Modifier.drawBehind {
-                                val h = 1.5.dp.toPx()
-                                drawRoundRect(LikhtarColors.Paper, topLeft = androidx.compose.ui.geometry.Offset(0f, size.height + 6.dp.toPx() - h), size = androidx.compose.ui.geometry.Size(size.width, h), cornerRadius = androidx.compose.ui.geometry.CornerRadius(h))
-                            }
-                        } else {
-                            Modifier
-                        },
-                    )
-                }
-            }
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(LikhtarColors.Paper.copy(alpha = 0.2f)))
     }
 }
 
@@ -913,14 +890,15 @@ private fun GroupMenu(
     }
 }
 
-/** Кадр картки; немає або сервер його не дав (кадр каналу є не в усіх) — знак каналу по центру. */
+/** Кадр прев'ю; немає або сервер його не дав (кадр каналу є не в усіх) — Broadcast Identity. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.FrameOrMark(image: String?, link: ChannelLink, markWidth: Dp, markHeight: Dp) {
+internal fun androidx.compose.foundation.layout.BoxScope.FrameOrMark(image: String?, link: ChannelLink) {
     var failed by remember(image) { mutableStateOf(false) }
     if (image != null && !failed) {
         AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.fillMaxSize())
     } else {
-        ChannelMark(link, markWidth, markHeight, Modifier.align(Alignment.Center))
+        // Кадру немає чи не завантажився — Broadcast Identity каналу, а не знак на порожньому.
+        BroadcastIdentity(link, Modifier.fillMaxSize())
     }
 }
 

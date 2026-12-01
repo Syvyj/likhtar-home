@@ -5,6 +5,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.graphicsLayer
 import java.util.Locale
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -223,13 +225,18 @@ fun TitleScreen(
             stills = if (state.liveStills && !viewingEpisodes) details?.stills.orEmpty().mapNotNull(TmdbImages::backdrop) else emptyList(),
             parallax = { parallax },
         )
+        // Адаптивне світло кадру внизу сцени (як у слайдера Кінозалу): кольори арту, сірий кадр — без плям.
+        val heroLights = com.likhtar.home.core.designsystem.rememberAmbientLights(TmdbImages.backdropThumb(details?.item?.backdropPath))
+        Box(Modifier.fillMaxSize().graphicsLayer().ambientSpots(heroLights, top = { it.height * 0.72f }, height = { it.height * 0.5f }))
         val reduceMotion = LocalReduceMotion.current
         val dim by animateFloatAsState(
             if (viewingEpisodes) 1f else 0f,
-            tween(if (reduceMotion) 0 else 400),
+            if (reduceMotion) tween(0) else com.likhtar.home.core.designsystem.LikhtarMotion.scene(),
             label = "dim",
         )
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim }.background(LikhtarColors.BackgroundDeep.copy(alpha = 0.9f)))
+        // Друга сцена — на нейтральній глибокій базі StageBase (без бурого графіту); кадр серії й її світло
+        // кладе сама сцена серій.
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim }.background(LikhtarColors.StageBase.copy(alpha = 0.92f)))
 
         if (details == null) {
             if (state.loading) {
@@ -259,24 +266,31 @@ fun TitleScreen(
             }
         }
 
+        // Одна сцена — один простір: знак і вкладки переїжджають спільними елементами ([titleSceneShared]),
+        // опис, мета й кнопки гаснуть, наступна сцена проступає з легким зсувом; назад — дзеркально.
+        androidx.compose.animation.SharedTransitionLayout {
         AnimatedContent(
             targetState = viewingEpisodes,
             transitionSpec = {
                 if (reduceMotion) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    val enter = fadeIn(tween(260)) + slideInVertically(tween(280, easing = FastOutSlowInEasing)) {
-                        if (targetState) it / 18 else -it / 18
+                    val motion = com.likhtar.home.core.designsystem.LikhtarMotion
+                    val enter = fadeIn(motion.scene(delayMs = motion.SceneMs / 5)) + slideInVertically(motion.scene()) {
+                        if (targetState) it / 24 else -it / 24
                     }
-                    val exit = fadeOut(tween(160)) + slideOutVertically(tween(180, easing = FastOutSlowInEasing)) {
-                        if (targetState) -it / 24 else it / 24
+                    val exit = fadeOut(tween(motion.SceneMs / 2, easing = motion.StepEasing)) + slideOutVertically(motion.scene()) {
+                        if (targetState) -it / 32 else it / 32
                     }
                     enter togetherWith exit
                 }
             },
             label = "titleScene",
         ) { isEpisodes ->
-            CompositionLocalProvider(LocalFocusBlocked provides (sceneBlocked || isEpisodes != viewingEpisodes)) {
+            CompositionLocalProvider(
+                LocalFocusBlocked provides (sceneBlocked || isEpisodes != viewingEpisodes),
+                LocalTitleScene provides TitleSceneScope(this@SharedTransitionLayout, this@AnimatedContent),
+            ) {
                 if (!isEpisodes) {
                     // Перша сцена — тільки загальна інформація й дії. ↓ з будь-якої її дії
                     // відкриває самостійний екран серій, без частково видимого hero зверху.
@@ -364,7 +378,13 @@ fun TitleScreen(
                 if (trailer != null && state.trailerOnUp) {
                     // .hint: «˄ Трейлер ˄» — 22 px / 600, .8, 40 px від верху.
                     Row(
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = 20.dp),
+                        // Темна напівпрозора плашка: підказку видно і на світлому кадрі.
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 16.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(LikhtarColors.StageBase.copy(alpha = 0.5f))
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -400,6 +420,7 @@ fun TitleScreen(
                     )
                 }
             }
+        }
         }
 
         if (state.markPanel) details?.let { d ->

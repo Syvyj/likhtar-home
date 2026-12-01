@@ -41,6 +41,7 @@
     <string name="cinema_tab_videos">Трейлери</string>
     <string name="cinema_tab_similar">Подібне</string>
     <string name="cinema_tab_franchise">Франшиза</string>
+    <string name="cinema_likhtar_pick">Вибір Ліхтарика</string>
     <string name="cinema_episode_airs_on">вийде %1$s</string>
     <string name="cinema_minutes_short">%1$d хв</string>
     <string name="cinema_recap_what_happened">Що було в %1$d сезоні</string>
@@ -232,8 +233,9 @@
     <string name="cinema_kids_not">✕ не для дітей</string>
     <string name="cinema_worth_for_whom">Кому підійде</string>
     <string name="cinema_worth_not_for_whom">Кому не підійде</string>
+    <string name="cinema_worth_take">Погляд Ліхтарика</string>
+    <string name="cinema_spoilers">Спойлери</string>
     <string name="cinema_worth_facts">Цікаві факти</string>
-    <string name="cinema_worth_ending_spoiler">Пояснення фіналу · спойлер</string>
     <string name="cinema_worth_ending">Пояснення фіналу</string>
     <string name="cinema_unknown_movie">Невідомий фільм</string>
     <string name="cinema_voices_other">Інші</string>
@@ -424,6 +426,13 @@
     <string name="tracker_dropped_hint">Довге OK — «Зняти позначку», і серіал повернеться</string>
     <string name="tracker_dropped_show">Показати</string>
     <string name="tracker_dropped_hide">Сховати</string>
+    <string name="kinogra_brand">КІНОГРА</string>
+    <string name="kinogra_kind">Правда чи брехня?</string>
+    <string name="kinogra_mark">ЛІХТАРИК</string>
+    <string name="kinogra_right">Саме так!</string>
+    <string name="kinogra_wrong">Цього разу ні</string>
+    <string name="kinogra_right_sub">Правильна відповідь</string>
+    <string name="kinogra_wrong_sub">Цікавий факт, правда?</string>
     <string name="trivia_kicker">Правда чи брехня</string>
     <string name="trivia_round">Раунд дня · %1$d / %2$d</string>
     <string name="trivia_true">Правда</string>
@@ -449,4 +458,42 @@
     <string name="cinema_franchise_next">Далі: %1$s</string>
     <string name="cinema_open_app">Відкрити %1$s</string>
     <string name="cinema_badge_ukr">УКР</string>
+    <string name="cinema_meta_rating">Рейтинг</string>
+    <string name="cinema_meta_ukrainian">Українська</string>
+    <string name="cinema_meta_full_hd">Full HD</string>
+    <string name="cinema_meta_hd">HD</string>
+    <string name="cinema_meta_dolby_vision">Dolby Vision</string>
+    <string name="cinema_badge_collection">Колекція</string>
+    <string name="saga_kind_franchise">ФРАНШИЗА</string>
+    <string name="saga_kind_universe">КІНОВСЕСВІТ</string>
+    <string name="saga_kind_collection">КОЛЕКЦІЯ</string>
+    <string name="saga_tab_overview">Огляд</string>
+    <string name="saga_tab_movies">Фільми</string>
+    <string name="saga_tab_series">Серіали</string>
+    <string name="saga_tab_chronology">Хронологія</string>
+    <string name="saga_more">Ще</string>
+    <plurals name="saga_movies"><item quantity="one">%1$d фільм</item><item quantity="few">%1$d фільми</item><item quantity="many">%1$d фільмів</item><item quantity="other">%1$d фільму</item></plurals>
+    <plurals name="saga_series"><item quantity="one">%1$d серіал</item><item quantity="few">%1$d серіали</item><item quantity="many">%1$d серіалів</item><item quantity="other">%1$d серіалу</item></plurals>
+    <string name="channels_added">Додано %1$s</string>
+    <string name="channels_until">Доступно до %1$s</string>
+    <string name="live_next_at">Далі о %1$s · %2$s</string>
+    <string name="live_up_next">Далі в ефірі</string>
+    <string name="cal_title">Календар релізів</string>
+    <string name="cal_sub">Прем’єри, нові серії та повернення у вашому розкладі</string>
+    <string name="cal_month">Місяць</string>
+    <string name="cal_today">Сьогодні</string>
+    <string name="cal_status_new">Нова серія</string>
+    <string name="cal_status_premiere">Прем’єра</string>
+    <string name="cal_status_return">Повернення</string>
+    <string name="cal_status_cinema">У кіно</string>
+    <string name="cal_status_waiting">Очікується</string>
+    <string name="cal_day_empty">На цей день немає релізів</string>
+    <string name="cal_month_empty">У цьому місяці релізів немає</string>
+    <string name="cal_watch">Дивитись</string>
+    <string name="cal_watch_ep">Дивитись S%1$dE%2$d</string>
+    <string name="cal_details">Детальніше</string>
+    <string name="cal_bookmark">У закладки</string>
+    <string name="cal_bookmarked">У закладках</string>
+    <string name="cal_note_waiting">Очікується · %1$s</string>
+    <string name="cal_meta_ep">Сезон %1$d · Серія %2$d</string>
 </resources>

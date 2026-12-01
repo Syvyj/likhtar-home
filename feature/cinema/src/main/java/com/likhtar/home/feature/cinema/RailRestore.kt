@@ -72,11 +72,19 @@ internal fun androidx.compose.foundation.layout.ColumnScope.RailsColumn(
             state = rails,
             // Знизу лише .shelf padding-bottom (60 px; було 34 — після +20 % карток): останні ряди вгору не дотягуються й
             // стоять біля низу — під плитками стрімінгів не зяє порожнеча (0d2c41e).
+            // Поле екрана — відступом вмісту, а не модифікатором: колонка на всю ширину й обрізає
+            // по краю екрана, тож підсвітка ряду доходить до самого краю.
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = com.likhtar.home.core.designsystem.LikhtarDimens.ScreenPadding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 30.dp),
+                .weight(1f),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = com.likhtar.home.core.designsystem.LikhtarDimens.ScreenPadding,
+                end = com.likhtar.home.core.designsystem.LikhtarDimens.ScreenPadding,
+                // Над назвою ряду, що став першим, стільки ж повітря, скільки між назвою й рамкою
+                // (виміряно на приставці: ~40 px).
+                top = RailsTopPadding,
+                bottom = 30.dp,
+            ),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
             content = content,
         )
@@ -102,3 +110,6 @@ internal fun SectionBackHandler(
         if (inRails) onCollapseRails() else runCatching { menuFocus.requestFocus() }
     }
 }
+
+/** Відступ над рядом, що став першим у колонці; банер у фокусі дотягує кадр через нього до краю екрана. */
+internal val RailsTopPadding = 11.dp

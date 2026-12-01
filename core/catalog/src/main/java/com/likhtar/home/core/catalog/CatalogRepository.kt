@@ -1048,6 +1048,11 @@ class CatalogRepository @Inject constructor(
     }
 
     /** Повні дані сторінки фільму: TMDB, картка Ліхтаря і варіанти відкриття — паралельно. */
+    /** Кадри без вбудованого тексту для шапки-вітрини (паралельно); де TMDB такого не має — звичайний кадр. */
+    suspend fun withTextlessBackdrops(items: List<CatalogItem>): List<CatalogItem> = coroutineScope {
+        items.map { item -> async { tmdb.textlessBackdrop(item)?.let { item.copy(backdropPath = it) } ?: item } }.map { it.await() }
+    }
+
     /** Серії сезону — прямий проброс до TMDB, кеш живе в клієнта сторінки. */
     suspend fun seasonEpisodes(item: CatalogItem, season: Int): List<Episode> =
         tmdb.seasonEpisodes(item, season)

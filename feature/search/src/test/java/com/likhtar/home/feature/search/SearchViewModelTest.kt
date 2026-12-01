@@ -159,6 +159,20 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `ua mark does not reorder search relevance`() = runTest {
+        // Новинка без позначки (TMDB №1) не падає під старий тайтл з UA.
+        val ua = UaLookup { ids -> ids.filter { it == 2 }.associateWith { com.likhtar.home.core.catalog.UaAudio(ua = true) } }
+        val viewModel = SearchViewModel(RecordingSearch(listOf(item(1, "Дюна: Частина третя"), item(2, "Дюна"))), ShowSearch { emptyList() }, SearchHistory { }, ua)
+        val collector = collectState(viewModel)
+        viewModel.setQuery("Дюна")
+        testScheduler.advanceTimeBy(275)
+        testScheduler.runCurrent()
+        assertEquals(listOf("Дюна: Частина третя", "Дюна"), viewModel.uiState.value.results.map { it.title })
+        assertEquals(setOf(2), viewModel.uiState.value.uaAudio)
+        collector.cancel()
+    }
+
+    @Test
     fun `results give the best match`() = runTest {
         val viewModel = SearchViewModel(RecordingSearch(listOf(item(1, "Мавка"))), ShowSearch { emptyList() }, SearchHistory { }, UaLookup { emptyMap() })
         val collector = collectState(viewModel)

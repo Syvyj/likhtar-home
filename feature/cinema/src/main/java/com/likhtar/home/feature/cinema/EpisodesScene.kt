@@ -4,6 +4,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.wrapContentHeight
+import com.likhtar.home.core.designsystem.amberFocusFrame
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.size
@@ -179,6 +182,11 @@ internal fun EpisodesScene(
         pageAlpha.animateTo(1f, androidx.compose.animation.core.tween(260))
     }
 
+    // Кадр активної серії — тлом сцени (через м'які градієнти в базу StageBase) зі світлом його кольорів.
+    // Змінюється з невеликою затримкою: поки гортають серії, кадри не декодуються на кожному кроці.
+    var activeStill by remember(details.item.tmdbId) { mutableStateOf<String?>(null) }
+    Box(modifier = Modifier.fillMaxSize()) {
+    EpisodeStage(stillPath = activeStill)
     Column(modifier = Modifier.fillMaxSize()) {
         // .mini: знак тайтла 104 px заввишки, 56 px від верху, по центру.
         Box(
@@ -194,6 +202,9 @@ internal fun EpisodesScene(
                 height = 52.dp,
                 widthFraction = titleWidth,
                 alignment = Alignment.Center,
+                hiRes = true,
+                // Той самий знак, що в першій сцені: переїжджає сюди, зменшуючись, від лівої колонки до центру.
+                markModifier = Modifier.titleSceneShared(TitleLogoKey),
             )
         }
         // .tabs: 200 px від верху на сцені серій; ліворуч −22 px, щоб текст стояв по полю.
@@ -202,6 +213,7 @@ internal fun EpisodesScene(
                 tabs = tabs,
                 active = tab,
                 modifier = Modifier
+                    .titleSceneShared(TitleTabsKey)
                     .offset(x = (-11).dp)
                     .focusProperties { enter = { tabFocus[tab] ?: FocusRequester.Default } }
                     .focusGroup(),
@@ -228,8 +240,27 @@ internal fun EpisodesScene(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(top = 12.dp)
-                .graphicsLayer { alpha = pageAlpha.value }
+                // Під закріпленими вкладками вміст м'яко гасне у фон кадру, а не обрізається різкою межею.
+                // Маска, а не темна смуга поверх: над панеллю видно сам кадр, і смуга StageBase лягала б швом.
+                .graphicsLayer {
+                    alpha = pageAlpha.value
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                }
+                .drawWithContent {
+                    drawContent()
+                    val fade = PanelTopFade.toPx()
+                    drawRect(
+                        // Спад на всі 26 dp; у спокої перший рядок стоїть нижче за [PanelGap] і майже не тьмяніє.
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0f to Color.Black,
+                            0.46f to Color.Black.copy(alpha = 0.3f),
+                            1f to Color.Transparent,
+                            endY = fade,
+                        ),
+                        size = androidx.compose.ui.geometry.Size(size.width, fade),
+                        blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
+                    )
+                }
                 .onKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                     val dir = when (event.key) {
@@ -255,6 +286,11 @@ internal fun EpisodesScene(
                         .takeIf { it >= 0 && state.season == state.resumeSeason }?.plus(lead)
                         ?: if (state.episodes.isNotEmpty()) lead else 0
                     var cursor by remember(state.season, rows, resumeRow) { mutableStateOf(resumeRow) }
+                    LaunchedEffect(cursor, state.episodes) {
+                        val episode = state.episodes.getOrNull(cursor - lead) ?: state.episodes.getOrNull(resumeRow - lead) ?: state.episodes.firstOrNull()
+                        if (activeStill != null) kotlinx.coroutines.delay(EpisodeStageSettleMs)
+                        activeStill = episode?.stillPath
+                    }
                     val reduceMotion = LocalReduceMotion.current
                     val anchorPx = with(androidx.compose.ui.platform.LocalDensity.current) { 30.dp.roundToPx() }
                     LaunchedEffect(cursor, state.episodes.size, state.recap == null, refocus) {
@@ -292,7 +328,7 @@ internal fun EpisodesScene(
                     CompositionLocalProvider(LocalBringIntoViewSpec provides NoBringIntoView) {
                     LazyColumn(
                         state = episodeRail,
-                        contentPadding = PaddingValues(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, bottom = 300.dp),
+                        contentPadding = PaddingValues(start = LikhtarDimens.ScreenPadding, end = LikhtarDimens.ScreenPadding, top = PanelGap, bottom = 300.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         item(key = "seasons") {
@@ -307,11 +343,21 @@ internal fun EpisodesScene(
                                 items(details.seasonNumbers, key = { it }) { season ->
                                     SeasonPill(
                                         label = seasonLabel?.invoke(season) ?: stringResource(R.string.cinema_season_n, season),
-                                        count = if (state.season == season) state.episodes.size else 0,
+                                        count = 0,
                                         active = state.season == season,
                                         onClick = { onSeason(season) },
                                         modifier = if (state.season == season && cursor == 0) Modifier.focusRequester(cursorFocus) else Modifier,
                                         onFocused = { cursor = 0 },
+                                    )
+                                }
+                                // Кількість серій — окремим другорядним текстом, звичайним шрифтом, не в кнопці.
+                                if (state.episodes.isNotEmpty()) item(key = "count") {
+                                    Text(
+                                        pluralStringResource(R.plurals.cinema_episodes_count, state.episodes.size, state.episodes.size),
+                                        style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 12.sp),
+                                        color = LikhtarColors.TextDim,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(start = 8.dp).height(30.dp).wrapContentHeight(Alignment.CenterVertically),
                                     )
                                 }
                             }
@@ -365,13 +411,13 @@ internal fun EpisodesScene(
                     )
                 }
 
-                TitleTab.VIDEOS -> LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding), gap = 14.dp) {
+                TitleTab.VIDEOS -> LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding, top = PanelGap), gap = 14.dp) {
                     items(details.videos, key = { it.key }) { video ->
                         VideoCard(video = video, onClick = { onVideo(video) })
                     }
                 }
 
-                TitleTab.SIMILAR -> LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding, top = 4.dp), gap = 14.dp) {
+                TitleTab.SIMILAR -> LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding, top = PanelGap + 4.dp), gap = 14.dp) {
                     items(details.similar, key = { it.id }) { similar ->
                         CatalogPosterCard(
                             title = similar.title,
@@ -386,7 +432,7 @@ internal fun EpisodesScene(
 
                 TitleTab.FRANCHISE -> details.franchise?.let { franchise ->
                     LaunchedEffect(franchise.id) { onFranchiseParts(franchise.id) }
-                    LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding, top = 4.dp), gap = 14.dp) {
+                    LikhtarRail(modifier = Modifier.padding(start = LikhtarDimens.ScreenPadding, top = PanelGap + 4.dp), gap = 14.dp) {
                         items(state.franchise, key = { it.id }) { part ->
                             CatalogPosterCard(
                                 title = part.title,
@@ -401,6 +447,7 @@ internal fun EpisodesScene(
                 }
             }
         }
+    }
     }
 }
 
@@ -443,6 +490,30 @@ internal fun ProtoTabsRow(
     onExitUp: () -> Unit = {},
     /** Лише дотик, без фокуса: ряд, що визирає з першої сцени, — тап відкриває вкладку. */
     onTap: ((TitleTab) -> Unit)? = null,
+) = LikhtarTabsRow(
+    tabs = tabs,
+    active = active,
+    label = { stringResource(it.title) },
+    lamp = { it == TitleTab.WORTH },
+    modifier = modifier,
+    tabModifier = tabModifier,
+    onClick = onClick,
+    onExitUp = onExitUp,
+    onTap = onTap,
+)
+
+/** Той самий ряд вкладок для будь-якого набору (сторінка тайтла, Likhtar Saga). */
+@Composable
+internal fun <T> LikhtarTabsRow(
+    tabs: List<T>,
+    active: T?,
+    label: @Composable (T) -> String,
+    lamp: (T) -> Boolean = { false },
+    modifier: Modifier = Modifier,
+    tabModifier: (T) -> Modifier = { Modifier },
+    onClick: ((T) -> Unit)? = null,
+    onExitUp: () -> Unit = {},
+    onTap: ((T) -> Unit)? = null,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier) {
         tabs.forEach { entry ->
@@ -480,7 +551,7 @@ internal fun ProtoTabsRow(
                     .padding(start = 11.dp, end = 11.dp, top = 6.dp, bottom = 8.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (entry == TitleTab.WORTH) {
+                    if (lamp(entry)) {
                         // .lamp: 9 px бурштину з теплим ореолом.
                         Box(
                             Modifier
@@ -501,7 +572,7 @@ internal fun ProtoTabsRow(
                         )
                     }
                     Text(
-                        text = stringResource(entry.title),
+                        text = label(entry),
                         style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
                         color = when {
                             focused -> LikhtarColors.Background
@@ -520,7 +591,8 @@ internal fun ProtoTabsRow(
                                 val h = 1.5.dp.toPx()
                                 val y = size.height + 8.dp.toPx() - 2.dp.toPx() - h
                                 drawRoundRect(
-                                    if (focused) LikhtarColors.Background else LikhtarColors.Paper,
+                                    // Тонкий золотий індикатор активної вкладки (фірмовий акцент).
+                                    if (focused) LikhtarColors.Background else LikhtarColors.Accent,
                                     topLeft = androidx.compose.ui.geometry.Offset(0f, y),
                                     size = androidx.compose.ui.geometry.Size(size.width, h),
                                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(h),
@@ -550,9 +622,10 @@ private fun SeasonPill(
             .height(30.dp)
             .onFocusChanged { if (it.isFocused) onFocused() },
         shape = RoundedCornerShape(LikhtarDimens.CornerPill),
-        background = LikhtarColors.Surface.copy(alpha = 0.85f),
+        // Компактна округла кнопка без обведення: обраний сезон — щільніше скло, інші — ледь помітне.
+        background = if (active) LikhtarColors.GlassLight else LikhtarColors.GlassLight.copy(alpha = 0.06f),
         focusedBackground = LikhtarColors.Paper,
-        borderColor = if (active) LikhtarColors.Paper.copy(alpha = 0.5f) else Color.Transparent,
+        borderColor = Color.Transparent,
         focusedScale = LikhtarDimens.ControlFocusScale,
         instantFill = true,
     ) { focused ->
@@ -564,7 +637,11 @@ private fun SeasonPill(
             Text(
                 label,
                 style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
-                color = if (focused) LikhtarColors.Background else LikhtarColors.TextPrimary,
+                color = when {
+                    focused -> LikhtarColors.Background
+                    active -> LikhtarColors.TextPrimary
+                    else -> LikhtarColors.TextDim
+                },
                 maxLines = 1,
             )
             if (count > 0) {
@@ -627,6 +704,8 @@ private fun EpisodeRow(
             modifier = Modifier
                 .offset(x = (-6).dp)
                 .fillMaxWidth()
+                // Фокус серії — одна тонка золота рамка навколо всього рядка з делікатним світінням.
+                .amberFocusFrame(12.dp, 1f, width = 1.4.dp, glowAlpha = 0.064f)
                 .onFocusChanged { focused = it.isFocused }
                 .onKeyEvent { event ->
                     if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -640,8 +719,10 @@ private fun EpisodeRow(
                 .then(focus?.let { Modifier.focusRequester(it) } ?: Modifier),
             shape = RoundedCornerShape(12.dp),
             background = Color.Transparent,
-            focusedBackground = LikhtarColors.Faint,
+            focusedBackground = LikhtarColors.Paper.copy(alpha = 0.05f),
             borderColor = Color.Transparent,
+            focusRingColor = Color.Transparent,
+            focusShadow = false,
             focusedScale = 1f,
             focusLighten = 0f,
             instantFill = true,
@@ -655,10 +736,8 @@ private fun EpisodeRow(
                     modifier = Modifier
                         .width(EpisodeStillWidth)
                         .aspectRatio(16f / 9f)
-                        .focusGlowWhen(focused, 8.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(LikhtarColors.Surface)
-                        .then(if (next && !focused) Modifier.border(1.dp, LikhtarColors.Glow.copy(alpha = 0.7f), RoundedCornerShape(8.dp)) else Modifier),
+                        .background(LikhtarColors.GlassLight),
                 ) {
                     AsyncImage(
                         model = TmdbImages.still(episode.stillPath),
@@ -675,7 +754,24 @@ private fun EpisodeRow(
                                 .background(LikhtarColors.Amber),
                         )
                     }
-                    if (focused) Box(Modifier.matchParentSize().border(2.5.dp, LikhtarColors.Paper, RoundedCornerShape(8.dp)))
+                    // На активному прев'ю — невелика напівпрозора кнопка Play (без окремої рамки кадру).
+                    if (focused && !episode.upcoming) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(36.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(LikhtarColors.StageBase.copy(alpha = 0.55f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            androidx.tv.material3.Icon(
+                                androidx.compose.ui.res.painterResource(com.likhtar.home.core.designsystem.R.drawable.ic_solar_play),
+                                contentDescription = null,
+                                tint = LikhtarColors.Paper,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
                 }
                 Column(modifier = Modifier.weight(1f).padding(top = 3.dp)) {
                     Row(
@@ -691,15 +787,17 @@ private fun EpisodeRow(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        if (translated) VoiceBadge()
+                        // УКР — компактна плашка без рамки; дати й тривалість — звичайним другорядним текстом.
+                        if (translated) VoiceBadge(onCard = true)
                         val day = humanDate(episode.airDate).substringBeforeLast(' ')
+                        val meta = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 11.sp)
                         when {
-                            episode.upcoming -> ProtoChip(stringResource(R.string.cinema_episode_airs_on, day), amber = true, height = 19.dp, fontSize = 9.5.sp)
-                            next && episode.airDate.isNotBlank() -> ProtoChip(stringResource(R.string.cinema_episode_new_on, day), amber = true, height = 19.dp, fontSize = 9.5.sp)
-                            showDate && episode.airDate.isNotBlank() -> ProtoChip(humanDate(episode.airDate), mono = true, height = 19.dp, fontSize = 9.5.sp)
+                            episode.upcoming -> Text(stringResource(R.string.cinema_episode_airs_on, day), style = meta, color = LikhtarColors.Glow, maxLines = 1)
+                            next && episode.airDate.isNotBlank() -> Text(stringResource(R.string.cinema_episode_new_on, day), style = meta, color = LikhtarColors.Glow, maxLines = 1)
+                            showDate && episode.airDate.isNotBlank() -> Text(humanDate(episode.airDate), style = meta, color = LikhtarColors.TextDim, maxLines = 1)
                         }
                         if (episode.runtimeMinutes > 0) {
-                            ProtoChip(stringResource(R.string.cinema_minutes_short, episode.runtimeMinutes), mono = true, height = 19.dp, fontSize = 9.5.sp)
+                            Text(stringResource(R.string.cinema_minutes_short, episode.runtimeMinutes), style = meta, color = LikhtarColors.TextDim, maxLines = 1)
                         }
                     }
                     if (episode.overview.isNotBlank()) {
@@ -717,6 +815,53 @@ private fun EpisodeRow(
         }
     }
 }
+
+/**
+ * Тло сцени серій: кадр активної серії праворуч, зведений у базу StageBase м'якими градієнтами (зліва під
+ * текстом і знизу), і світло його кольорів. Природна яскравість кадру лишається в правій частині.
+ */
+@Composable
+private fun EpisodeStage(stillPath: String?) {
+    val url = TmdbImages.still(stillPath)
+    val lights = com.likhtar.home.core.designsystem.rememberAmbientLights(url)
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.animation.Crossfade(targetState = url, animationSpec = com.likhtar.home.core.designsystem.LikhtarMotion.ambient(), label = "episodeStage") { shown ->
+            if (shown != null) {
+                AsyncImage(
+                    model = shown,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().alpha(EpisodeStageAlpha),
+                )
+            }
+        }
+        Box(Modifier.fillMaxSize().background(EpisodeStageSideScrim))
+        Box(Modifier.fillMaxSize().background(EpisodeStageVerticalScrim))
+        Box(Modifier.fillMaxSize().graphicsLayer().ambientSpots(lights, top = { it.height * 0.68f }, height = { it.height * 0.5f }))
+    }
+}
+
+private const val EpisodeStageAlpha = 0.36f
+
+private val PanelTopFade = 26.dp
+
+/**
+ * Відступ від лінійки вкладок до вмісту — всередині прокрутки, а не над нею: прокручений вміст
+ * проходить крізь цю смугу й гасне маскою [PanelTopFade], а в спокої перший рядок стоїть, як і був.
+ */
+internal val PanelGap = 12.dp
+private const val EpisodeStageSettleMs = 160L
+private val EpisodeStageSideScrim = androidx.compose.ui.graphics.Brush.horizontalGradient(
+    0.00f to LikhtarColors.StageBase.copy(alpha = 0.92f),
+    0.45f to LikhtarColors.StageBase.copy(alpha = 0.6f),
+    0.80f to LikhtarColors.StageBase.copy(alpha = 0.15f),
+)
+private val EpisodeStageVerticalScrim = androidx.compose.ui.graphics.Brush.verticalGradient(
+    0.00f to LikhtarColors.StageBase.copy(alpha = 0.55f),
+    0.25f to LikhtarColors.StageBase.copy(alpha = 0.1f),
+    0.70f to LikhtarColors.StageBase.copy(alpha = 0.3f),
+    1.00f to LikhtarColors.StageBase.copy(alpha = 0.85f),
+)
 
 /** Тепла тінь під кадром серії у фокусі — той самий focusGlow, але від стану рядка. */
 @Composable
@@ -761,7 +906,7 @@ private fun RecapRow(
             }
             .then(cursorFocus?.let { Modifier.focusRequester(it) } ?: Modifier),
         shape = RoundedCornerShape(12.dp),
-        background = LikhtarColors.Surface.copy(alpha = 0.6f),
+        background = LikhtarColors.GlassLight,
         focusedBackground = LikhtarColors.Paper.copy(alpha = 0.14f),
         borderColor = Color.Transparent,
         focusedScale = 1f,
@@ -804,11 +949,14 @@ private fun VideoCard(video: TitleVideo, onClick: () -> Unit) {
             .padding(vertical = 6.dp)
             .width(com.likhtar.home.feature.cinema.CatalogBannerWidth)
             .aspectRatio(16f / 9f)
-            .focusGlow(ProtoCardCorner),
+            .amberFocusFrame(ProtoCardCorner, LikhtarDimens.CardFocusScale),
         shape = RoundedCornerShape(ProtoCardCorner),
         background = LikhtarColors.CardBlack,
         focusedBackground = LikhtarColors.CardBlack,
         focusedScale = LikhtarDimens.CardFocusScale,
+        // Фокус — тонка золота рамка зі світінням, як у рядка серії: без білого кільця й розмитої тіні.
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
     ) { focused ->
         AsyncImage(
             model = "https://i.ytimg.com/vi/${video.key}/hqdefault.jpg",
@@ -859,7 +1007,7 @@ private fun DetailsTab(
     channel: String = "",
     onOpenStudio: ((com.likhtar.home.core.catalog.StudioRef) -> Unit)? = null,
 ) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(end = LikhtarDimens.ScreenPadding)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = PanelGap, end = LikhtarDimens.ScreenPadding)) {
         Text(
             text = details.item.overview.ifBlank { details.card.summary },
             style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontSize = 13.sp, lineHeight = 19.5.sp),
@@ -914,33 +1062,45 @@ private fun StudioCard(studio: com.likhtar.home.core.catalog.StudioRef, onClick:
             .padding(vertical = 6.dp)
             .width(130.dp)
             .aspectRatio(2f)
-            .focusGlow(ProtoCardCorner),
+            .amberFocusFrame(ProtoCardCorner, LikhtarDimens.CardFocusScale),
         shape = RoundedCornerShape(ProtoCardCorner),
-        background = LikhtarColors.Paper,
-        focusedBackground = LikhtarColors.Paper,
+        // Темна нейтральна поверхня без канта; кольорові лого — на трохи світлішій.
+        background = StudioSurface,
+        focusedBackground = StudioSurfaceFocused,
+        borderColor = Color.Transparent,
         focusedScale = LikhtarDimens.CardFocusScale,
-    ) { focused ->
-        if (studio.logoPath != null) {
+        focusLighten = 0f,
+        // Фокус — тонка золота рамка зі світінням, як у рядка серії: без білого кільця й розмитої тіні.
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
+    ) { _ ->
+        val logo = studio.logoPath?.let(TmdbImages::logo)?.let { rememberPreparedLogo(it) }
+        if (logo != null) {
             AsyncImage(
-                model = TmdbImages.logo(studio.logoPath),
+                model = logo.bitmap,
                 contentDescription = studio.name,
                 contentScale = ContentScale.Fit,
+                // Темний монохромний знак (SYNCOPY) на темному не читається — світлимо; кольорові лишаємо.
+                colorFilter = if (logo.isDarkMonochrome) androidx.compose.ui.graphics.ColorFilter.tint(Color.White.copy(alpha = 0.88f)) else null,
                 modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
             )
         } else {
             Text(
                 studio.name,
                 style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 13.sp),
-                color = LikhtarColors.BackgroundDeep,
+                color = LikhtarColors.TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.align(Alignment.Center).padding(horizontal = 10.dp),
             )
         }
-        FocusRing(focused, ProtoCardCorner)
     }
 }
+
+/** Біле 10 % над StageBase — темна нейтральна поверхня картки студії; у фокусі трохи світліша. */
+private val StudioSurface = Color.White.copy(alpha = 0.1f)
+private val StudioSurfaceFocused = Color.White.copy(alpha = 0.16f)
 
 @Composable
 private fun DetailFact(label: String, value: String) {
@@ -965,11 +1125,14 @@ private fun PersonCard(person: com.likhtar.home.core.catalog.CastMember) {
             .padding(vertical = 6.dp)
             .width(100.dp)
             .aspectRatio(2f / 3f)
-            .focusGlow(ProtoCardCorner),
+            .amberFocusFrame(ProtoCardCorner, LikhtarDimens.CardFocusScale),
         shape = RoundedCornerShape(ProtoCardCorner),
-        background = LikhtarColors.Surface,
-        focusedBackground = LikhtarColors.Surface,
+        background = LikhtarColors.GlassLight,
+        focusedBackground = LikhtarColors.GlassLight,
         focusedScale = LikhtarDimens.CardFocusScale,
+        // Фокус — тонка золота рамка зі світінням, як у рядка серії: без білого кільця й розмитої тіні.
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
     ) { focused ->
         person.photoPath?.let {
             AsyncImage(model = TmdbImages.poster(it), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

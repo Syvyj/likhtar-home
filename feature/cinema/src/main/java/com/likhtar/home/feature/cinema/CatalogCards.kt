@@ -1,5 +1,8 @@
 package com.likhtar.home.feature.cinema
 
+import coil3.request.allowHardware
+import coil3.toBitmap
+
 import androidx.compose.ui.res.stringResource
 import com.likhtar.home.core.designsystem.LocalTitleUnderLogo
 import com.likhtar.home.core.designsystem.BrandColors
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -79,6 +83,7 @@ import com.likhtar.home.core.designsystem.StackOrigin
 import com.likhtar.home.core.designsystem.FocusableSurface
 import com.likhtar.home.core.designsystem.FocusRing
 import com.likhtar.home.core.designsystem.ProtoCardCorner
+import com.likhtar.home.core.designsystem.amberFocusFrame
 import com.likhtar.home.core.designsystem.focusGlow
 import com.likhtar.home.core.designsystem.FaceSafeCrop
 import com.likhtar.home.core.designsystem.LikhtarColors
@@ -113,11 +118,16 @@ fun CatalogTileCard(
             // Більші плитки 16:9 — під оригінальні банери сервісів.
             .width(160.dp)
             .height(90.dp)
-            .focusGlow(ProtoCardCorner),
+            // Фокус — бурштинова рамка Кінозалу, тло лишається темним: знаки каналів кольорові й з білим текстом,
+            // на кремовій заливці вони пропадали.
+            .amberFocusFrame(ProtoCardCorner, LikhtarDimens.CardFocusScale),
         shape = RoundedCornerShape(ProtoCardCorner),
         background = LikhtarColors.TileFloor,
-        focusedBackground = LikhtarColors.Paper,
+        focusedBackground = LikhtarColors.TileFloor,
         borderColor = LikhtarColors.Faint,
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
+        focusLighten = 0f,
         focusedScale = LikhtarDimens.CardFocusScale,
         instantFill = true,
     ) { focused ->
@@ -127,6 +137,17 @@ fun CatalogTileCard(
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
+            )
+        } else if (brand != null && channelIdentity(brand.title).logo != null) {
+            // Застосунку не встановлено — знак Likhtar Channels (той самий, що в шапці сторінки стрімінгу),
+            // а не набраний шрифтом wordmark.
+            val identity = channelIdentity(brand.title)
+            ChannelMark(
+                identity = identity,
+                height = 30.dp,
+                alignment = Alignment.Center,
+                // Поля з боків: широкі знаки (sweet.tv, YouTube) впиралися в рамку плитки.
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 16.dp),
             )
         } else if (brand != null) {
             StreamingBrandMark(
@@ -145,7 +166,7 @@ fun CatalogTileCard(
                 Text(
                     text = title,
                     style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, lineHeight = 12.5.sp, letterSpacing = (-0.22).sp),
-                    color = if (focused) LikhtarColors.Background else Color.White,
+                    color = Color.White,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -154,7 +175,7 @@ fun CatalogTileCard(
                     Text(
                         text = subtitle,
                         style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 11.5.sp),
-                        color = if (focused) LikhtarColors.InkOnPaper else LikhtarColors.TextDim,
+                        color = LikhtarColors.TextDim,
                         maxLines = 1,
                         modifier = Modifier.padding(top = 3.dp),
                     )
@@ -192,6 +213,7 @@ enum class StreamingBrand(
     BBC("BBC", "BBC", Color.White, 22),
     HISTORY("History", "HISTORY", BrandColors.History, 18),
     TLC("TLC", "TLC", BrandColors.Tlc, 22),
+    SUSPILNE("Суспільне", "СУСПІЛЬНЕ", Color.White, 16),
     ;
 
     companion object {
@@ -219,6 +241,7 @@ enum class StreamingBrand(
                 normalized == "bbc" -> BBC
                 normalized == "history" -> HISTORY
                 normalized == "tlc" -> TLC
+                normalized.startsWith("суспільне") -> SUSPILNE
                 else -> null
             }
         }
@@ -247,7 +270,7 @@ private fun StreamingBrandMark(
                 letterSpacing = (-0.02f * brand.fontSize * 0.75f).sp,
             ),
             // На білому focus-стані світлі wordmark-и губляться, тому інвертуємо лише їх.
-            color = if (focused && brand.color == Color.White) LikhtarColors.Background else brand.color,
+            color = brand.color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -255,11 +278,50 @@ private fun StreamingBrandMark(
             Text(
                 text = subtitle,
                 style = LikhtarType.MonoSmall,
-                color = if (focused) LikhtarColors.OnGlassActiveMuted else LikhtarColors.TextMuted,
+                color = LikhtarColors.TextMuted,
                 maxLines = 1,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
+    }
+}
+
+/** Кадр широкої картки ряду постерів — той самий, що в банерної картки; `null` — кадру немає. */
+internal fun wideCardUrl(item: CatalogItem): String? = TmdbImages.backdropCard(item.backdropPath)
+
+/** Банер порталу — чистий кадр із людьми праворуч; решта — обличчя у верхній третині. */
+internal fun wideCardAlignment(item: CatalogItem): Alignment =
+    if (item.backdropPath?.let { "portal-img" in it } == true) Alignment.CenterEnd else FaceSafeCrop
+
+
+/**
+ * Signature Accent: бурштинова риска 3×19 dp і назва Body Medium, один рядок. Підпис під іноземним
+ * знаком у слайдері й заголовок інфоблоку під рядом — той самий компонент, [fontSize] — кегль.
+ */
+@Composable
+internal fun SignatureTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+    fontSize: androidx.compose.ui.unit.TextUnit = 19.sp,
+    /** Шапки дають два рядки: довга локальна назва («Убивства на кладовищі домашніх тварин…») не ріжеться. */
+    maxLines: Int = 1,
+) {
+    Row(modifier = modifier, verticalAlignment = if (maxLines > 1) Alignment.Top else Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .padding(top = if (maxLines > 1) 4.dp else 0.dp)
+                .size(width = 3.dp, height = 19.dp)
+                .clip(RoundedCornerShape(50))
+                .background(LikhtarColors.Accent),
+        )
+        Text(
+            text = title,
+            style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = fontSize),
+            color = Color.White.copy(alpha = 0.9f),
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 9.dp),
+        )
     }
 }
 
@@ -396,7 +458,7 @@ fun CatalogBannerCard(
                         .then(if (order != null) Modifier else Modifier.fillMaxWidth())
                         .padding(6.dp),
                 ) {
-                    if (uaAudio == true) VoiceBadge(label = audioLabel)
+                    if (uaAudio == true) VoiceBadge(label = audioLabel, onCard = true)
                     if (quality.isNotEmpty()) QualityBadge(quality)
                     if (topNote != null) {
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopEnd) {
@@ -448,13 +510,35 @@ fun TitleLogoArea(
     localTitle: Boolean = false,
     /** Без логотипа — фірмовий знак; `false` — простий текст (ТВ Ефір: там назви програм, а не шоу). */
     mark: Boolean = true,
+    /**
+     * Українська назва під чужим знаком — «підписом» (слайдер і банери Кінозалу): бурштинова риска
+     * й назва звичайним шрифтом ліворуч, без плашки, а не плашкою по центру знака.
+     */
+    signature: Boolean = false,
+    /** Знак у повній якості (великі шапки); у рядах — менший, щоб D-pad не декодував оригінали. */
+    hiRes: Boolean = false,
+    /** На сам знак (зображення чи назву), а не на зону: межі облягають знак — так його переносить перехід сцен. */
+    markModifier: Modifier = Modifier,
 ) {
+    val logoUrl = if (hiRes) TmdbImages.logoLarge(logoPath) else TmdbImages.logo(logoPath)
     val subtitle = localTitle && TmdbImages.needsLocalTitle(logoPath, title)
+    if (subtitle && signature) {
+        val prepared = logoUrl?.let { rememberPreparedLogo(it, hiRes) }
+        Column(modifier = modifier.fillMaxWidth(widthFraction)) {
+            // signature — далі: поки знак не декодувався (чи не декодується), назва-заміна росте на другий рядок.
+            TitleLogoArea(logoPath = logoPath, title = title, height = height, fallbackStyle = fallbackStyle, widthFraction = 1f, alignment = alignment, hiRes = hiRes, markModifier = markModifier, signature = true)
+            // Поки знак вантажиться, зона показує назву текстом — підпис повторив би її вдруге.
+            if (prepared != null) {
+                SignatureTitle(title, modifier = Modifier.padding(top = 9.dp), maxLines = 2)
+            }
+        }
+        return
+    }
     if (subtitle) {
         // Оригінальний знак — як є, під ним назва нашою мовою плашкою, по центру САМОГО
         // знака. По центру зони було б не те: знак вписується в
         // неї по висоті й буває вдвічі вужчий, і плашка висіла б збоку від нього.
-        val prepared = TmdbImages.logo(logoPath)?.let { rememberPreparedLogo(it) }
+        val prepared = logoUrl?.let { rememberPreparedLogo(it, hiRes) }
         val aspect = prepared?.let { it.bitmap.width.toFloat() / it.bitmap.height }
         val boost = if (aspect != null && aspect < TallLogoAspect) TallLogoBoost else 1f
         BoxWithConstraints(
@@ -489,7 +573,7 @@ fun TitleLogoArea(
                 Box(Modifier.width(logoWidth)) {
                     TitleLogoArea(
                         logoPath = logoPath, title = title, height = height,
-                        fallbackStyle = fallbackStyle, widthFraction = 1f, alignment = Alignment.Center,
+                        fallbackStyle = fallbackStyle, widthFraction = 1f, alignment = Alignment.Center, hiRes = hiRes,
                     )
                 }
             }
@@ -526,8 +610,8 @@ fun TitleLogoArea(
         }
         return
     }
-    val logo = TmdbImages.logo(logoPath)
-    val artwork = logo?.let { rememberPreparedLogo(it) }
+    val logo = logoUrl
+    val artwork = logo?.let { rememberPreparedLogo(it, hiRes) }
     // Вертикальні знаки («ВОЛОДАР ПЕРСНІВ / ПЕРСНІ ВЛАДИ») вписуються в зону по висоті й
     // виходять помітно дрібнішими за горизонтальні: та сама смуга, а знака в ній удвічі
     // менше. Тому вузьким даємо більшу смугу й ставимо їх по центру, а не на дно.
@@ -540,7 +624,12 @@ fun TitleLogoArea(
         else -> alignment
     }
     Box(
-        modifier = modifier.height(bandHeight).fillMaxWidth(widthFraction),
+        // Великі шапки (signature) без знака: назва фірмовим знаком переноситься на другий рядок, а не ріжеться
+        // трикрапкою в смузі знака (Oswald із високими полями двома рядками в неї не вміщався:
+        // «МИСЛИТИ ЯК ЗЛОЧИ…»). Колонка героя прив'язана до низу — зона росте вгору, кнопки на місці.
+        modifier = modifier
+            .then(if (signature && artwork == null) Modifier.heightIn(min = bandHeight) else Modifier.height(bandHeight))
+            .fillMaxWidth(widthFraction),
         contentAlignment = bandAlignment,
     ) {
         if (logo != null) {
@@ -562,26 +651,27 @@ fun TitleLogoArea(
                     } else {
                         null
                     },
-                    modifier = Modifier.fillMaxHeight(),
+                    modifier = markModifier.fillMaxHeight(),
                 )
             } else {
                 // Поки Coil підготує PNG або якщо TMDB поверне битий файл, зона не порожня.
-                FallbackTitle(title, fallbackStyle, mark)
+                FallbackTitle(title, fallbackStyle, mark, markModifier)
             }
         } else {
-            FallbackTitle(title, fallbackStyle, mark)
+            FallbackTitle(title, fallbackStyle, mark, markModifier)
         }
     }
 }
 
 @Composable
-private fun FallbackTitle(title: String, style: TextStyle, mark: Boolean = true) {
+private fun FallbackTitle(title: String, style: TextStyle, mark: Boolean = true, modifier: Modifier = Modifier) {
     Text(
         text = if (mark) titleMarkText(title) else title,
         style = if (mark) titleMarkStyle(style) else style,
         color = LikhtarColors.TextPrimary,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
     )
 }
 
@@ -772,11 +862,12 @@ private const val LogoWidthFraction = 0.82f
  * Підготовлений TMDB logo: без зовнішніх прозорих полів і з чесною характеристикою кольору.
  */
 @Composable
-private fun rememberPreparedLogo(url: String): PreparedLogo? {
+internal fun rememberPreparedLogo(url: String, hiRes: Boolean = false): PreparedLogo? {
     val context = LocalContext.current
-    var artwork by remember(url) { mutableStateOf(LogoArtworkCache[url]) }
+    val cache = if (hiRes) HiResLogoCache else LogoArtworkCache
+    var artwork by remember(url) { mutableStateOf(cache[url]) }
     LaunchedEffect(url) {
-        LogoArtworkCache[url]?.let { artwork = it; return@LaunchedEffect }
+        cache[url]?.let { artwork = it; return@LaunchedEffect }
         val computed = withContext(Dispatchers.IO) {
             runCatching {
                 val result = context.imageLoader.execute(
@@ -784,7 +875,7 @@ private fun rememberPreparedLogo(url: String): PreparedLogo? {
                         .data(url)
                         // Для logo-зони на 1080p цього досить, а D-pad не декодує
                         // оригінальний PNG на кожній новій картці.
-                        .size(Size(640, 320))
+                        .size(if (hiRes) Size(1000, 500) else Size(640, 320))
                         .allowHardware(false)
                         // Сирий software-бітмап після обрізки не потрібен, а в пам'яті Coil
                         // він лежав би поруч із нашою копією — двічі на кожен логотип.
@@ -794,13 +885,13 @@ private fun rememberPreparedLogo(url: String): PreparedLogo? {
                 (result.image as? coil3.BitmapImage)?.bitmap?.let(::prepareLogo)
             }.getOrNull()
         }
-        computed?.let { LogoArtworkCache[url] = it }
+        computed?.let { cache[url] = it }
         artwork = computed
     }
     return artwork
 }
 
-private data class PreparedLogo(
+internal data class PreparedLogo(
     val bitmap: Bitmap,
     val isDarkMonochrome: Boolean,
 )
@@ -859,6 +950,11 @@ private val LogoArtworkCache = object : LinkedHashMap<String, PreparedLogo>(32, 
     override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, PreparedLogo>?) = size > 48
 }
 
+/** Знаки великих шапок (до ~1,5 МБ кожен): слайди й банери одного екрана, не більше. */
+private val HiResLogoCache = object : LinkedHashMap<String, PreparedLogo>(16, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, PreparedLogo>?) = size > 16
+}
+
 /**
  * Велика картка між рядами, як в Apple TV («Family Business»): високий кадр, знак назви,
  * що це й коли. Для анонсів у Кінозалі — їх небагато, і звичайний ряд їх губив.
@@ -896,7 +992,7 @@ fun CatalogTallCard(
                     .fillMaxSize()
                     .background(TallScrim),
             )
-            if (uaAudio == true) VoiceBadge(label = "UA", modifier = Modifier.align(Alignment.TopStart).padding(7.dp))
+            if (uaAudio == true) VoiceBadge(label = "UA", onCard = true, modifier = Modifier.align(Alignment.TopStart).padding(7.dp))
             // .when: «вийде» 14 px, число моно 44 px, місяць 16 px бурштином.
             val ticket = note?.let { TicketNote.find(it.trim()) }
             if (ticket != null) {
@@ -955,6 +1051,7 @@ val TallCardHeight = 290.dp
 // Підкладки під підпис на кадрі — один Brush на процес, а не новий на кожну картку ряду
 // при кожній композиції.
 // .card .shade прототипу: 0deg, rgba(10,9,8,.85) → 0 на 58 %.
-private val BannerScrim = Brush.verticalGradient(0.42f to Color.Transparent, 1.00f to LikhtarColors.Shade.copy(alpha = 0.85f))
-private val WideScrim = Brush.verticalGradient(0.45f to Color.Transparent, 1.00f to LikhtarColors.Background.copy(alpha = 0.9f))
-private val TallScrim = Brush.verticalGradient(0.45f to Color.Transparent, 1f to LikhtarColors.Background.copy(alpha = 0.96f))
+// М'якше, як у банера: темніє лише смуга під написом і не до чорного — кадр лишається видимим.
+private val BannerScrim = Brush.verticalGradient(0.55f to Color.Transparent, 0.80f to LikhtarColors.Shade.copy(alpha = 0.35f), 1.00f to LikhtarColors.Shade.copy(alpha = 0.7f))
+private val WideScrim = Brush.verticalGradient(0.55f to Color.Transparent, 0.80f to LikhtarColors.Background.copy(alpha = 0.38f), 1.00f to LikhtarColors.Background.copy(alpha = 0.72f))
+private val TallScrim = Brush.verticalGradient(0.55f to Color.Transparent, 0.80f to LikhtarColors.Background.copy(alpha = 0.4f), 1f to LikhtarColors.Background.copy(alpha = 0.78f))

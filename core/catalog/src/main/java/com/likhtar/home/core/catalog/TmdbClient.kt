@@ -376,6 +376,15 @@ class TmdbClient @Inject constructor(
         }.getOrNull()
     }
 
+    /** Кадр тайтлу без вбудованого тексту (мова «null»); немає — `null`, лишається звичайний кадр. */
+    suspend fun textlessBackdrop(item: CatalogItem): String? {
+        val key = config.tmdbKey() ?: return null
+        val body = get("${config.tmdbApi()}/${item.kind.tmdbPath}/${item.tmdbId}/images?api_key=$key&include_image_language=null") ?: return null
+        return runCatching {
+            JSONObject(body).optJSONArray("backdrops")?.optJSONObject(0)?.optString("file_path")?.takeIf(String::isNotBlank)
+        }.getOrNull()
+    }
+
     private val logoCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     /** Пошук логотипу фільму/серіалу: пріоритет UA -> EN -> без мови -> перше доступне. */

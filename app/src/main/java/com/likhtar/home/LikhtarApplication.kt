@@ -105,8 +105,26 @@ class LikhtarApplication : Application(), SingletonImageLoader.Factory {
             // Заголовки кешу сервера Coil 3 і так не читає (це окремий модуль) — як і було
             // з respectCacheHeaders(false) у Coil 2.
             .crossfade(CrossfadeMs)
+            // Свій User-Agent: Wikimedia (знаки каналів iptv-org — ABC News Live, Newsmax) відповідає 403 на
+            // «okhttp/…», і на плашці ТВ Ефіру лишався порожній прямокутник замість знака.
+            .components {
+                add(
+                    coil3.network.okhttp.OkHttpNetworkFetcherFactory(
+                        callFactory = {
+                            okhttp3.OkHttpClient.Builder()
+                                .addInterceptor { chain ->
+                                    chain.proceed(chain.request().newBuilder().header("User-Agent", ImageUserAgent).build())
+                                }
+                                .build()
+                        },
+                    ),
+                )
+            }
             .build()
 }
+
+/** Нейтральна назва клієнта для картинок — без даних користувача. */
+private const val ImageUserAgent = "LikhtarHome/1.0 (Android TV launcher)"
 
 /** Скільки проявляється картинка картки. */
 private const val CrossfadeMs = 200

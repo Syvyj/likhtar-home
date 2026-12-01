@@ -44,15 +44,23 @@ fun ProtoButton(
     /** .btn.svc — 700 з −.01em; звичайна кнопка — 600. */
     bold: Boolean = false,
     enabled: Boolean = true,
+    /** Головна дія: кремова й без фокуса, темний текст, бурштиновий знак (сторінка тайтла). */
+    primary: Boolean = false,
+    /** Тло без фокуса; другорядні дії на кадрі — напівпрозоре скло без рамки. */
+    background: Color = LikhtarColors.Surface.copy(alpha = 0.85f),
 ) {
     FocusableSurface(
         onClick = { if (enabled) onClick() },
         onLongClick = onLongClick,
         modifier = modifier.height(height),
         shape = RoundedCornerShape(LikhtarDimens.CornerPill),
-        background = LikhtarColors.Surface.copy(alpha = 0.85f),
+        background = if (primary) LikhtarColors.Paper.copy(alpha = 0.9f) else background,
         focusedBackground = LikhtarColors.Paper,
         borderColor = Color.Transparent,
+        // Сучасний TV-фокус: чиста світла заливка, темний текст, легке збільшення — без подвійної
+        // обводки (кільце з проміжком) і без тіні.
+        focusRingColor = Color.Transparent,
+        focusShadow = false,
         focusedScale = 1.05f,
         instantFill = true,
     ) { focused ->
@@ -61,13 +69,14 @@ fun ProtoButton(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             modifier = Modifier.align(Alignment.Center).padding(horizontal = padding),
         ) {
+            val onLight = focused || primary
             if (leading != null) {
-                leading(focused)
+                leading(onLight)
             } else if (icon != null) {
                 Icon(
                     painterResource(icon),
                     contentDescription = null,
-                    tint = if (focused) LikhtarColors.AmberOnPaper else LikhtarColors.Glow,
+                    tint = if (onLight) LikhtarColors.AmberOnPaper else LikhtarColors.Glow,
                     modifier = Modifier.size(iconSize),
                 )
             }
@@ -79,7 +88,7 @@ fun ProtoButton(
                     fontSize = fontSize,
                     letterSpacing = if (bold) (-0.01f * fontSize.value).sp else 0.sp,
                 ),
-                color = if (focused) LikhtarColors.Background else LikhtarColors.TextPrimary.copy(alpha = if (enabled) 1f else 0.45f),
+                color = if (onLight) LikhtarColors.Background else LikhtarColors.TextPrimary.copy(alpha = if (enabled) 1f else 0.45f),
                 maxLines = 1,
             )
             trailing?.invoke()
