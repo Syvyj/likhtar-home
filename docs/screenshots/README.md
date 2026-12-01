@@ -12,14 +12,17 @@ only; it belongs to its respective owners.
 | 00 | [00-stock-google-tv.png](1920x1080/00-stock-google-tv.png) | For comparison: the stock Google TV home (US region) opening on a sponsored banner. Account avatar masked. |
 | 01 | [01-home.png](1920x1080/01-home.png) | A calm home screen: clock, weather and your sections — Cinema, Live TV, Likhtaryk and Games — one press away. |
 | 02 | [02-cinema-hero.png](1920x1080/02-cinema-hero.png) | Cinema opens with a full-screen spotlight on what's new and trending this week. |
-| 03 | [03-cinema-rows.png](1920x1080/03-cinema-rows.png) | Popular movies and series in your country, in rows built for the remote. |
+| 03 | [03-cinema-rows.png](1920x1080/03-cinema-rows.png) | Rows work like a showcase: a wide frame first, the next posters slide into it, the description sits under the row. |
+| 03b | [03b-streaming-tiles.png](1920x1080/03b-streaming-tiles.png) | Streaming services and channels, each with its own logo and page. |
 | 04 | [04-cinema-genres.png](1920x1080/04-cinema-genres.png) | Mood rows: based on true stories, hidden gems, under 100 minutes and a new theme every day. |
 | 05 | [05-cinema-service.png](1920x1080/05-cinema-service.png) | Every streaming service gets its own page with new movies and series. |
 | 05b | [05b-cinema-service-netflix.png](1920x1080/05b-cinema-service-netflix.png) | Service pages open with an edge-to-edge banner from the newest release. |
 | 06 | [06-likhtaryk.png](1920x1080/06-likhtaryk.png) | Likhtaryk: a pick for tonight, your shows with their next episode, and the week ahead. |
 | 07 | [07-likhtaryk-row.png](1920x1080/07-likhtaryk-row.png) | Your shows, and this week's episodes and premieres day by day, with a full calendar one press away. |
-| 08 | [08-title.png](1920x1080/08-title.png) | Title page: where to watch it, your list, episodes, trailers and similar titles. |
-| 09 | [09-live-tv.png](1920x1080/09-live-tv.png) | Live TV from your own M3U playlist: all channels with logos, what's on now and the full schedule. |
+| 07b | [07b-calendar.png](1920x1080/07b-calendar.png) | Release calendar: premieres, new episodes and returns day by day. |
+| 08 | [08-title.png](1920x1080/08-title.png) | Title page, first scene: where to watch it, your list, genres and the trailer. |
+| 08b | [08b-title-episodes.png](1920x1080/08b-title-episodes.png) | Second scene: episodes by season, details, trailers and similar titles. |
+| 09 | [09-live-tv.png](1920x1080/09-live-tv.png) | Live TV from your own M3U playlist: groups, channels with logos, what's on now and up next. |
 | 10 | [10-reality.png](1920x1080/10-reality.png) | Reality: the shows worth watching right now, in one place. |
 | 11 | [11-apps.png](1920x1080/11-apps.png) | Your apps, grouped automatically. |
 | 12 | [12-settings-home.png](1920x1080/12-settings-home.png) | Settings for the home screen: weather, rows, wallpapers and idle mode. |
