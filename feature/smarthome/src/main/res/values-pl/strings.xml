@@ -44,4 +44,14 @@
     <string name="fsmarthome_tv_volume_on">Głośność pilota: przez HDMI-CEC ✓</string>
     <string name="fsmarthome_tv_volume_off">Głośność pilota: stała (OK — przez HDMI-CEC)</string>
     <string name="fsmarthome_tv_volume_note">Przyciski głośności pilota przystawki sterują telewizorem lub soundbarem przez HDMI-CEC.</string>
+    <string name="fsmarthome_more">Jeszcze %1$d</string>
+    <string name="fsmarthome_hide">Ukryj w Likhtar</string>
+    <string name="fsmarthome_hide_hint">W Home Assistant nic się nie zmieni. Przywróć przez „Pokaż ukryte” lub z telefonu.</string>
+    <string name="fsmarthome_show_hidden">Pokaż ukryte (%1$d)</string>
+    <string name="fsmarthome_show_hidden_hint">Przywróć ukryte urządzenia i odczyty na ekran</string>
+    <string name="fsmarthome_hidden_title">Ukryte</string>
+    <string name="fsmarthome_unhide_all">Przywróć wszystko</string>
+    <string name="fsmarthome_unhide_hint">OK przywraca na ekran</string>
+    <string name="fsmarthome_hidden_done">Ukryto: %1$s</string>
+    <string name="fsmarthome_all_hidden">Wszystko jest ukryte w Likhtar.</string>
 </resources>

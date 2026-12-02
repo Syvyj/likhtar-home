@@ -1,5 +1,8 @@
 package com.likhtar.home.feature.cinema
 
+import com.likhtar.home.core.designsystem.MarkIcon
+import com.likhtar.home.core.designsystem.MarkOption
+import com.likhtar.home.core.designsystem.MarkOptionSpec
 import com.likhtar.home.core.tv.channelLabel
 import com.likhtar.home.core.designsystem.LikhtarDimens
 import androidx.activity.compose.BackHandler

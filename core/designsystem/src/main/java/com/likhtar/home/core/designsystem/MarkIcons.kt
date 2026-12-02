@@ -1,4 +1,4 @@
-package com.likhtar.home.feature.cinema
+package com.likhtar.home.core.designsystem
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size

@@ -106,6 +106,7 @@ font-size:17px;border-radius:12px;border:1px solid #6b5a3a;background:#27231E;co
 .sw input{width:24px;height:24px;margin:0;flex:none;accent-color:#E8C27A}
 button,.btn{display:block;text-align:center;text-decoration:none;margin-top:16px;width:100%;box-sizing:border-box;padding:14px;font-size:17px;
 border:0;border-radius:12px;background:#FFFAF2;color:#1C1A17;font-weight:600}.btn{background:#3a3226;color:#F2EDE4}
+h3{font-size:15px;color:#BFB6A8;margin:18px 0 0;font-weight:600}.v{margin-left:auto;font-size:14px;color:#BFB6A8;white-space:nowrap}
 .note{font-size:14px;color:#BFB6A8;margin:4px 0}.ok{color:#E8C27A}.err{color:#ff8a7a}
 textarea{display:block;margin-top:8px;width:100%;box-sizing:border-box;padding:14px;font:17px system-ui,sans-serif;border-radius:12px;border:1px solid #6b5a3a;background:#27231E;color:#F2EDE4}
 .ord{list-style:none;margin:8px 0 0;padding:0}.ord li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #3a3226}

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import androidx.core.content.edit
@@ -92,7 +93,11 @@ data class TriviaDay(
 @Singleton
 class TriviaRepository @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val settings: com.likhtar.home.core.data.SettingsRepository,
 ) {
+    /** Людина вимкнула Кіногру в Налаштуваннях — питань не показуємо ніде. */
+    suspend fun enabled(): Boolean = settings.settings.first().kinogra
+
     private val prefs get() = context.getSharedPreferences("trivia", Context.MODE_PRIVATE)
     @Volatile private var all: List<TriviaStatement>? = null
 

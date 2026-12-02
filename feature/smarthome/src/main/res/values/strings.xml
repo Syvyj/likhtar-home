@@ -44,4 +44,14 @@
     <string name="fsmarthome_tv_volume_on">Remote volume: through HDMI-CEC ✓</string>
     <string name="fsmarthome_tv_volume_off">Remote volume: fixed (tap to send via HDMI-CEC)</string>
     <string name="fsmarthome_tv_volume_note">The box remote\u2019s volume buttons go to the TV or soundbar over HDMI-CEC.</string>
+    <string name="fsmarthome_more">%1$d more</string>
+    <string name="fsmarthome_hide">Hide from Likhtar</string>
+    <string name="fsmarthome_hide_hint">Nothing changes in Home Assistant. Bring it back with “Show hidden” or from your phone.</string>
+    <string name="fsmarthome_show_hidden">Show hidden (%1$d)</string>
+    <string name="fsmarthome_show_hidden_hint">Put hidden devices and readings back on screen</string>
+    <string name="fsmarthome_hidden_title">Hidden</string>
+    <string name="fsmarthome_unhide_all">Bring everything back</string>
+    <string name="fsmarthome_unhide_hint">OK puts it back on screen</string>
+    <string name="fsmarthome_hidden_done">%1$s hidden</string>
+    <string name="fsmarthome_all_hidden">Everything is hidden from Likhtar.</string>
 </resources>

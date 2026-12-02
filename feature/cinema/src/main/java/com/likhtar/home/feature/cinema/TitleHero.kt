@@ -1,5 +1,7 @@
 package com.likhtar.home.feature.cinema
 
+import com.likhtar.home.core.designsystem.MarkGlyph
+import com.likhtar.home.core.designsystem.MarkIcon
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.wrapContentWidth
 import java.util.Locale

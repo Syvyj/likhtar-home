@@ -142,6 +142,8 @@ data class LikhtarSettings(
      * інсталяції без власних джерел, щоб не обіцяти зайвого.
      */
     val showWithoutUaAudio: Boolean = true,
+    /** Кіногра («правда чи ні») у Кінозалі, на сторінках стрімінгів і в Ліхтарику. */
+    val kinogra: Boolean = true,
     val showWallpaperAttribution: Boolean = true,
     /** URL JSON-маніфесту для віддаленого набору шпалер; порожній — джерело вимкнене. */
     val wallpaperManifestUrl: String = "",
@@ -239,6 +241,8 @@ data class LikhtarSettings(
     val cinemaRowOrder: List<String> = emptyList(),
     /** Ряди Кінозалу, які людина сховала (ключі SectionRow.key). */
     val hiddenCinemaRows: Set<String> = emptySet(),
+    /** Сутності Home Assistant, які людина сховала з Ліхтаря (entity_id). */
+    val hiddenSmartDevices: Set<String> = emptySet(),
     /** Українська назва під чужомовним знаком окремим рядком, а не плашкою на його низу. */
     val titleUnderLogo: Boolean = false,
 
@@ -312,6 +316,7 @@ class SettingsRepository @Inject constructor(
             contentLanguage = prefs[KEY_CONTENT_LANGUAGE].orEmpty(),
             contentCountry = prefs[KEY_CONTENT_COUNTRY].orEmpty(),
             showWithoutUaAudio = prefs[KEY_SHOW_WITHOUT_UA] ?: true,
+            kinogra = prefs[KEY_KINOGRA] ?: true,
             showWallpaperAttribution = prefs[KEY_WALLPAPER_ATTRIBUTION] ?: true,
             wallpaperManifestUrl = prefs[KEY_WALLPAPER_MANIFEST] ?: "",
             wallpaperTheme = prefs[KEY_WALLPAPER_THEME] ?: "mix",
@@ -337,6 +342,7 @@ class SettingsRepository @Inject constructor(
             sectionOrder = prefs[KEY_SECTION_ORDER].orEmpty().split(',').filter { it.isNotBlank() },
             cinemaRowOrder = prefs[KEY_CINEMA_ROW_ORDER].orEmpty().split('\n').filter { it.isNotBlank() },
             hiddenCinemaRows = prefs[KEY_HIDDEN_CINEMA_ROWS].orEmpty(),
+            hiddenSmartDevices = prefs[KEY_HIDDEN_SMART].orEmpty(),
             titleUnderLogo = prefs[KEY_TITLE_UNDER_LOGO] ?: false,
             ambientTimeoutSeconds = prefs[KEY_AMBIENT_TIMEOUT] ?: 60,
             screensaverMinutes = prefs[KEY_SCREENSAVER_MINUTES] ?: 5,
@@ -516,6 +522,17 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun setHiddenSmartDevices(ids: Set<String>) {
+        context.settingsDataStore.edit { it[KEY_HIDDEN_SMART] = ids }
+    }
+
+    suspend fun setSmartDeviceHidden(id: String, hidden: Boolean) {
+        context.settingsDataStore.edit {
+            val now = it[KEY_HIDDEN_SMART].orEmpty()
+            it[KEY_HIDDEN_SMART] = if (hidden) now + id else now - id
+        }
+    }
+
     suspend fun setTitleUnderLogo(on: Boolean) {
         context.settingsDataStore.edit { it[KEY_TITLE_UNDER_LOGO] = on }
     }
@@ -531,6 +548,10 @@ class SettingsRepository @Inject constructor(
     /** Перебір 3 → 5 → 7 по колу: проміжні значення на цьому ряду нічого не міняють. */
     suspend fun setActiveProfile(id: String) {
         context.settingsDataStore.edit { prefs -> prefs[KEY_ACTIVE_PROFILE] = id }
+    }
+
+    suspend fun setKinogra(on: Boolean) {
+        context.settingsDataStore.edit { prefs -> prefs[KEY_KINOGRA] = on }
     }
 
     suspend fun setShowWithoutUaAudio(show: Boolean) {
@@ -740,6 +761,8 @@ class SettingsRepository @Inject constructor(
         val KEY_SECTION_ORDER = stringPreferencesKey("section_order")
         val KEY_CINEMA_ROW_ORDER = stringPreferencesKey("cinema_row_order")
         val KEY_HIDDEN_CINEMA_ROWS = stringSetPreferencesKey("hidden_cinema_rows")
+        val KEY_HIDDEN_SMART = stringSetPreferencesKey("hidden_smart_devices")
+        val KEY_KINOGRA = booleanPreferencesKey("kinogra")
         val KEY_TITLE_UNDER_LOGO = booleanPreferencesKey("title_under_logo")
         val KEY_AMBIENT_TIMEOUT = intPreferencesKey("ambient_timeout_seconds")
         val KEY_SCREENSAVER_MINUTES = intPreferencesKey("screensaver_minutes")

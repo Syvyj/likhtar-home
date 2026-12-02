@@ -44,4 +44,14 @@
     <string name="fsmarthome_tv_volume_on">Гучність пульта: через HDMI-CEC ✓</string>
     <string name="fsmarthome_tv_volume_off">Гучність пульта: фіксована (OK — через HDMI-CEC)</string>
     <string name="fsmarthome_tv_volume_note">Кнопки гучності пульта приставки керують телевізором чи саундбаром через HDMI-CEC.</string>
+    <string name="fsmarthome_more">Ще %1$d</string>
+    <string name="fsmarthome_hide">Сховати з Ліхтаря</string>
+    <string name="fsmarthome_hide_hint">У Home Assistant нічого не зміниться. Повернути — «Показати сховане» або з телефона.</string>
+    <string name="fsmarthome_show_hidden">Показати сховане (%1$d)</string>
+    <string name="fsmarthome_show_hidden_hint">Повернути на екран сховані пристрої й показники</string>
+    <string name="fsmarthome_hidden_title">Сховане</string>
+    <string name="fsmarthome_unhide_all">Повернути все</string>
+    <string name="fsmarthome_unhide_hint">OK повертає на екран</string>
+    <string name="fsmarthome_hidden_done">%1$s сховано</string>
+    <string name="fsmarthome_all_hidden">Усе сховано з Ліхтаря.</string>
 </resources>

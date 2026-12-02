@@ -38,6 +38,7 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import com.likhtar.home.core.designsystem.fadingEdges
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,14 +198,21 @@ fun SettingsScreen(
                 }
             }
 
+            // Запас від країв обох колонок: фокусований пункт не впирається в низ (рамку зрізало),
+            // а з боку, куди гортаємо, визирає сусідній — видно, що далі ще щось є.
+            val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
+            val bring = remember(margin) { com.likhtar.home.core.designsystem.edgeMarginBringIntoView(margin) }
+            CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides bring) {
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(38.dp),
             ) {
+                val railScroll = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .width(264.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .fadingEdges(railScroll)
+                        .verticalScroll(railScroll),
                 ) {
                     Text(
                         text = stringResource(LikhtarSection.SETTINGS.titleRes),
@@ -298,6 +306,7 @@ fun SettingsScreen(
                         backFocusRequester = activeSectionFocusRequester,
                     )
                 }
+            }
             }
         }
 
@@ -544,12 +553,14 @@ private fun SectionDetail(
     detailFocusRequester: FocusRequester,
     backFocusRequester: FocusRequester,
 ) {
+    val scroll = androidx.compose.runtime.key(state.section) { rememberScrollState() }
     CompositionLocalProvider(LocalDetailExit provides backFocusRequester) {
     Column(
         modifier = Modifier
             .focusRequester(detailFocusRequester)
             .focusGroup()
-            .verticalScroll(androidx.compose.runtime.key(state.section) { rememberScrollState() })
+            .fadingEdges(scroll)
+            .verticalScroll(scroll)
             .padding(horizontal = 4.dp, vertical = 4.dp),
     ) {
         Text(

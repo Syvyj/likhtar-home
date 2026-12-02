@@ -312,6 +312,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun toggleKinogra() {
+        viewModelScope.launch { settingsRepository.setKinogra(!settingsRepository.settings.first().kinogra) }
+    }
+
     fun toggleOnlyMyApps() {
         viewModelScope.launch {
             val only = !settingsRepository.settings.first().onlyMyApps

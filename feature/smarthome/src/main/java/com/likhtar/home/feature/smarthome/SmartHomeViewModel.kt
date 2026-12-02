@@ -27,6 +27,7 @@ data class SmartHomeUiState(
 ) {
     val status: SmartHomeStatus get() = home.status
     val devices: List<SmartDevice> get() = home.devices
+    val hidden: List<SmartDevice> get() = home.hidden
 }
 
 @HiltViewModel
@@ -110,6 +111,20 @@ class SmartHomeViewModel @Inject constructor(
                 .onSuccess { message.value = context.getString(R.string.fsmarthome_command_sent, device.name) }
                 .onFailure { message.value = it.message ?: context.getString(R.string.fsmarthome_command_send_failed) }
         }
+    }
+
+    /** «Сховати з Ліхтаря»: лише на приставці, у HA нічого не змінюється. */
+    fun hide(device: SmartDevice) {
+        viewModelScope.launch { repository.setHidden(device, true) }
+        message.value = context.getString(R.string.fsmarthome_hidden_done, device.name)
+    }
+
+    fun unhide(device: SmartDevice) {
+        viewModelScope.launch { repository.setHidden(device, false) }
+    }
+
+    fun unhideAll() {
+        viewModelScope.launch { repository.setHidden(emptySet()) }
     }
 
     /** Фраза вже розпізнана системою; сюди приходить текст. Порожній — нічого не почули. */

@@ -50,7 +50,8 @@ class LikhtarAppViewModel @Inject constructor(
 
     /** Пристрої «Мого дому» для бічної панелі поверх будь-якого розділу. */
     val smartDevices: StateFlow<List<SmartDevice>> = smartHomeRepository.state
-        .map { it.devices }
+        // Енергетика й діагностика — лише на екрані «Смарт дім», панель — для керування.
+        .map { state -> state.devices.filterNot { it.secondary } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val smartHomeEnabled: StateFlow<Boolean> = settingsRepository.settings

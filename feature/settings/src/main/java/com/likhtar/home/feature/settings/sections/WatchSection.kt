@@ -54,6 +54,12 @@ internal fun WatchSection(
         onToggle = viewModel::toggleHideWatched,
     )
     ToggleRow(
+        text = stringResource(R.string.settings_watch_kinogra),
+        subtitle = stringResource(R.string.settings_watch_kinogra_subtitle),
+        checked = state.settings.kinogra,
+        onToggle = viewModel::toggleKinogra,
+    )
+    ToggleRow(
         text = stringResource(R.string.settings_watch_only_my_apps),
         subtitle = stringResource(R.string.settings_watch_only_my_apps_subtitle),
         checked = state.settings.onlyMyApps,

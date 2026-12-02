@@ -74,6 +74,12 @@ class SmartHomeRepository @Inject constructor(
     }
         .distinctUntilChanged()
         .flatMapLatest { params -> poll(params) }
+        // Сховане людиною зникає для всіх (Головна, панель, Ліхтарик); екран бере його з hidden.
+        .combine(settingsRepository.settings.map { it.hiddenSmartDevices }.distinctUntilChanged()) { state, hiddenIds ->
+            val (hidden, visible) = state.devices.partition { it.entityId in hiddenIds }
+            val status = state.status.let { if (it is SmartHomeStatus.Connected) SmartHomeStatus.Connected(visible.size) else it }
+            state.copy(status = status, devices = visible, hidden = hidden)
+        }
         // Один полер на всіх: стан збирають Головна, Смарт дім і Ліхтарик, і кожен запускав
         // власне опитування HA кожні 15 с. 5 с запасу — на перехід
         // між екранами, щоб опитування не рвалось і не стартувало заново.
@@ -140,6 +146,14 @@ class SmartHomeRepository @Inject constructor(
     }
 
     suspend fun ping(): Result<String> = client.ping(config())
+
+    suspend fun setHidden(device: SmartDevice, hidden: Boolean) = settingsRepository.setSmartDeviceHidden(device.entityId, hidden)
+
+    suspend fun setHidden(ids: Set<String>) = settingsRepository.setHiddenSmartDevices(ids)
+
+    /** Усе з HA зараз, разом зі схованим, — для сторінки на телефоні; не налаштовано — порожньо. */
+    suspend fun allDevices(): List<SmartDevice> =
+        config().takeIf { it.isComplete }?.let { client.states(it).getOrNull() }.orEmpty()
 
     /**
      * Голосова команда цілком віддається Assist у Home Assistant: розпізнавання мовлення робить

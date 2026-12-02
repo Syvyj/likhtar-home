@@ -301,7 +301,7 @@ class HomeViewModel @Inject constructor(
             searches = searches.take(CONTEXT_PILLS),
             // «Дім зараз» — спершу застереження (фільтр, збій друку), далі друк і те, що
             // увімкнене, потім решта.
-            devices = smartHome.devices.sortedBy {
+            devices = smartHome.devices.filterNot { it.secondary }.sortedBy {
                 when {
                     it.warning -> 0
                     it.isOn -> 1

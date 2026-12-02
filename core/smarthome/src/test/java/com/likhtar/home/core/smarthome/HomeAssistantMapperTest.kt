@@ -27,6 +27,7 @@ class HomeAssistantMapperTest {
     """.trimIndent()
 
     private val devices = HomeAssistantMapper.parseStates(body, texts = UkTexts)
+    private val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
 
     @Test
     fun `unsupported domains are skipped`() {
@@ -55,7 +56,7 @@ class HomeAssistantMapperTest {
     @Test
     fun `sensor shows value with unit and is not controllable`() {
         val sensor = devices.first { it.entityId == "sensor.living_temp" }
-        assertEquals("22.5 °C", sensor.readableState)
+        assertEquals("22${sep}5°C", sensor.readableState)
         assertFalse(sensor.isControllable)
         assertNull(HomeAssistantMapper.toggleService(sensor))
     }
@@ -126,8 +127,10 @@ class HomeAssistantMapperTest {
                ["light.kid","Дитяча",false,null,3]]""",
         )
         val list = HomeAssistantMapper.parseStates(states, meta, texts = UkTexts)
-        assertEquals(listOf("Очисник", "Підсвітка в спальні", "Люстра", "Нічний режим"), list.map { it.name })
-        assertEquals(listOf("Спальня", "Спальня", "Дитяча", null), list.map { it.room })
+        // Напруга — тепер теж є (усе, що дає HA; зайве людина ховає сама), але не «з дивана».
+        assertEquals(listOf("Очисник", "Підсвітка в спальні", "Люстра", "Нічний режим", "Підсвітка Напруга"), list.map { it.name })
+        assertEquals(listOf("Спальня", "Спальня", "Дитяча", null, null), list.map { it.room })
+        assertTrue(list.last().secondary)
     }
 
     @Test
@@ -169,5 +172,27 @@ class HomeAssistantMapperTest {
         val meta = HomeAssistantMapper.parseMeta("""[["sensor.t","Кухня",false,"Датчик кухня",1],["sensor.p_filter_life_level","Кухня",false,"Очисник",1]]""")
         val names = HomeAssistantMapper.parseStates(states, meta, texts = UkTexts).map { it.name }.toSet()
         assertEquals(setOf("Вечір", "Кухня", "Датчик кухня Температура", "Очисник Filter life"), names)
+    }
+
+    @Test
+    fun `енергетика теплового насоса видна, службове час і сигнал — ні`() {
+        val states = """
+            [
+              {"entity_id":"sensor.phase_a_power","state":"2205.0","attributes":{"friendly_name":"Фаза A потужність","device_class":"power","unit_of_measurement":"W"}},
+              {"entity_id":"sensor.cop","state":"1.9234","attributes":{"friendly_name":"COP"}},
+              {"entity_id":"sensor.dt","state":"-0.5","attributes":{"friendly_name":"ΔT","unit_of_measurement":"°C","device_class":"temperature"}},
+              {"entity_id":"binary_sensor.defrost","state":"off","attributes":{"friendly_name":"Відтайка"}},
+              {"entity_id":"sensor.last_boot","state":"2026-12-01T10:00:00+00:00","attributes":{"friendly_name":"Запуск","device_class":"timestamp"}},
+              {"entity_id":"sensor.rssi","state":"-61","attributes":{"friendly_name":"Wi-Fi","device_class":"signal_strength","unit_of_measurement":"dBm"}}
+            ]
+        """.trimIndent()
+        val list = HomeAssistantMapper.parseStates(states, texts = UkTexts).associateBy { it.name }
+        assertEquals(setOf("Фаза A потужність", "COP", "ΔT", "Відтайка"), list.keys)
+        assertEquals("2205 W", list.getValue("Фаза A потужність").readableState)
+        assertEquals("1${sep}92", list.getValue("COP").readableState)
+        assertEquals("-0${sep}5°C", list.getValue("ΔT").readableState)
+        assertNull(list.getValue("Відтайка").readableState)
+        assertTrue(list.getValue("COP").secondary)
+        assertFalse(list.getValue("ΔT").secondary)
     }
 }

@@ -28,6 +28,8 @@ data class SmartDevice(
     val warning: Boolean = false,
     /** Значок, який людина дала пристрою в HA (`mdi:ceiling-light`); null — не задано. */
     val icon: String? = null,
+    /** Показник не «з дивана» (енергія, фази, COP): лише на екрані «Смарт дім». */
+    val secondary: Boolean = false,
 ) {
     val domain: String get() = entityId.substringBefore('.')
 
@@ -37,11 +39,26 @@ data class SmartDevice(
      */
     val readableState: String?
         get() = detail ?: when (kind) {
-            SmartDeviceKind.SENSOR -> listOfNotNull(state, unit).joinToString(" ")
+            // binary_sensor — «Увімкнено/Вимкнено» з ресурсів, а не сире on/off.
+            SmartDeviceKind.SENSOR -> if (domain == "binary_sensor") null else value(state, unit)
             else -> null
         }
 
     val isControllable: Boolean get() = kind != SmartDeviceKind.SENSOR && kind != SmartDeviceKind.PRINTER
+}
+
+/** «2205.0» W → «2205 W», «1.9234» → «1,92», «21.5» °C → «21,5°C»; не число — як є. */
+internal fun value(state: String, unit: String?): String {
+    val number = state.toDoubleOrNull()?.let {
+        java.math.BigDecimal(it).setScale(if (kotlin.math.abs(it) >= 100) 0 else 2, java.math.RoundingMode.HALF_UP)
+            .stripTrailingZeros().toPlainString()
+            .replace('.', java.text.DecimalFormatSymbols.getInstance().decimalSeparator)
+    } ?: state
+    return when {
+        unit == null -> number
+        unit.startsWith("°") || unit == "%" -> number + unit
+        else -> "$number $unit"
+    }
 }
 
 enum class SmartDeviceKind { LIGHT, SWITCH, SCENE, CLIMATE, COVER, SENSOR, PRINTER }
@@ -78,6 +95,8 @@ fun interface SmartHomeTexts {
 data class SmartHomeState(
     val status: SmartHomeStatus = SmartHomeStatus.NotConfigured,
     val devices: List<SmartDevice> = emptyList(),
+    /** Сховане людиною — для «Показати сховане» і телефона. */
+    val hidden: List<SmartDevice> = emptyList(),
 )
 
 /** Куди підключатися. Токен — це секрет користувача, тому лаунчер його лише читає. */

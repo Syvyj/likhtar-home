@@ -84,6 +84,7 @@ class SettingsPhoneLink @Inject constructor(
         Toggle("voice", R.string.settings_home_voice, { it.voiceSearchOnTv }, settings::setVoiceSearchOnTv),
         Toggle("apps_pinned", R.string.settings_phone_apps_pinned, { it.homeAppsPinned }, settings::setHomeAppsPinned),
         Toggle("attribution", R.string.settings_wallpaper_attribution, { it.showWallpaperAttribution }, settings::setWallpaperAttribution),
+        Toggle("kinogra", R.string.settings_watch_kinogra, { it.kinogra }, settings::setKinogra),
         Toggle("without_ua", R.string.settings_watch_without_ua, { it.showWithoutUaAudio }, settings::setShowWithoutUaAudio, { it.locale.language == "uk" }),
         Toggle("hide_watched", R.string.settings_watch_hide_watched, { it.hideWatched }, settings::setHideWatched),
         Toggle("only_my_apps", R.string.settings_watch_only_my_apps, { it.onlyMyApps }, settings::setOnlyMyApps),
@@ -285,6 +286,12 @@ class SettingsPhoneLink @Inject constructor(
                 }
             }
         }
+        // Пристрої HA: як ряди — у списку лише те, що HA дав зараз; решта схованого лишається.
+        if (f["ha_dev"] == "1") {
+            val all = f["ha_all"].orEmpty().split('\n').filter { it.isNotBlank() }
+            val hidden = current.hiddenSmartDevices - all.toSet() + all.filterIndexed { i, _ -> f["ha_$i"] != "on" }
+            if (hidden != current.hiddenSmartDevices) { smartHome.setHidden(hidden); saved += str(R.string.settings_phone_ha_devices) }
+        }
         // Перемикачі приходять лише позначеними; «toggles» каже, що блок справді був на сторінці.
         if (f["toggles"] == "1") {
             toggles.filter { it.shown(current) }.forEach { t ->
@@ -367,6 +374,17 @@ class SettingsPhoneLink @Inject constructor(
             "<ul class=\"ord\" data-out=\"row_order\">" + rows.withIndex().joinToString("") { (i, row) ->
                 "<li data-k=\"$i\"><label>${check("row_$i", row.key !in s.hiddenCinemaRows)}${escape(row.title)}</label>${moves()}</li>"
             } + "</ul>"
+        // Усе з HA, кімнатами; HA мовчить чи не налаштований — блоку немає.
+        val haDevices = withTimeoutOrNull(ROWS_TIMEOUT_MS) { runCatching { smartHome.allDevices() }.getOrNull() }.orEmpty()
+        val haList = if (haDevices.isEmpty()) "" else "<h2>${str(R.string.settings_phone_ha_devices)}</h2><p class=\"note\">${str(R.string.settings_phone_ha_devices_hint)}</p>" +
+            "<input type=\"hidden\" name=\"ha_dev\" value=\"1\">" +
+            "<input type=\"hidden\" name=\"ha_all\" value=\"${escape(haDevices.joinToString("\n") { it.entityId })}\">" +
+            haDevices.withIndex().groupBy { it.value.room }.entries.joinToString("") { (room, list) ->
+                (room?.let { "<h3>${escape(it)}</h3>" } ?: "<h3>—</h3>") + list.joinToString("") { (i, d) ->
+                    "<label class=\"sw\">${check("ha_$i", d.entityId !in s.hiddenSmartDevices)}${escape(d.name)}" +
+                        (d.readableState?.let { " <span class=\"v\">${escape(it)}</span>" } ?: "") + "</label>"
+                }
+            }
         val layout = "<input type=\"hidden\" name=\"layout\" value=\"1\">" +
             "<h2>${str(R.string.settings_phone_section_order)}</h2><p class=\"note\">${str(R.string.settings_phone_order_hint)}</p>" + sectionList +
             rowList + "<h2>${str(R.string.settings_phone_services)}</h2>" + services
@@ -397,6 +415,7 @@ class SettingsPhoneLink @Inject constructor(
                 "<a class=\"btn\" href=\"ha\">${str(R.string.settings_phone_ha_login)}</a>" +
                 field("ha_url", str(R.string.settings_address), s.smartHomeUrl, " inputmode=\"url\"") +
                 field("ha_token", str(R.string.settings_ha_token), extra = keep(s.smartHomeToken.isNotBlank()), type = "password") +
+                haList +
                 personal +
                 "<button>${str(R.string.settings_phone_save)}</button></form>",
         )
@@ -422,7 +441,7 @@ class SettingsPhoneLink @Inject constructor(
 
     private companion object {
         const val TAG = "LikhtarPhoneSetup"
-        const val MAX_BODY = 16_384
+        const val MAX_BODY = 262_144
         const val NONCE_TTL_MS = 30 * 60_000L
         const val ROWS_TIMEOUT_MS = 5_000L
         /** Перший ряд сервера — пул слайдера, не ряд постерів (CinemaViewModel). */

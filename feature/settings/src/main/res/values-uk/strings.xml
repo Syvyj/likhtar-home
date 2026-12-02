@@ -441,4 +441,8 @@
     <string name="settings_home_notifications_muted">Сховані застосунки</string>
     <string name="settings_home_notifications_muted_subtitle">OK — знову показувати всі</string>
     <string name="settings_home_layout_group">ВИГЛЯД ГОЛОВНОЇ</string>
+    <string name="settings_phone_ha_devices">Home Assistant: що показувати</string>
+    <string name="settings_phone_ha_devices_hint">Зніміть позначку, щоб сховати з Ліхтаря. У Home Assistant нічого не зміниться.</string>
+    <string name="settings_watch_kinogra">Кіногра: правда чи ні</string>
+    <string name="settings_watch_kinogra_subtitle">Питання про кіно між рядами Кінозалу, на сторінках стрімінгів і в Ліхтарику</string>
 </resources>

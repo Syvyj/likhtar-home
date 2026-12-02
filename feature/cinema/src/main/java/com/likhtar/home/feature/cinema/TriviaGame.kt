@@ -33,6 +33,11 @@ class TriviaGame(
     /** Перечитати (вхід на екран): опівночі раунд новий. Питання, на яке не відповіли, лишається. */
     fun load() = scope.launch {
         val day = repo.load()
+        // Вимкнено в Налаштуваннях — і питання, що вже висіло, зникає.
+        if (!repo.enabled()) {
+            ui.value = TriviaUi(day = day)
+            return@launch
+        }
         val cur = ui.value
         if (cur.shown != null && cur.answered == null && (!cur.inRound || cur.day.date == day.date)) {
             ui.update { it.copy(day = day) }
@@ -52,6 +57,10 @@ class TriviaGame(
     fun next() = scope.launch { show(repo.day.value) }
 
     private suspend fun show(day: TriviaDay) {
+        if (!repo.enabled()) {
+            ui.value = TriviaUi(day = day)
+            return
+        }
         val round = withRound && !day.done && day.current != null
         val s = if (round) day.current else repo.random()
         ui.value = TriviaUi(day = day, shown = s, answered = null, inRound = round)

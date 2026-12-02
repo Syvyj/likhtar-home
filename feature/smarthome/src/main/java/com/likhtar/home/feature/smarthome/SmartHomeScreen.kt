@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -66,6 +67,9 @@ import com.likhtar.home.core.designsystem.LikhtarScreenScaffold
 import com.likhtar.home.core.designsystem.LikhtarType
 import com.likhtar.home.core.designsystem.DeviceIcons
 import com.likhtar.home.core.designsystem.MicrophoneIcon
+import com.likhtar.home.core.designsystem.MarkIcon
+import com.likhtar.home.core.designsystem.MarkOption
+import com.likhtar.home.core.designsystem.MarkOptionSpec
 import com.likhtar.home.core.designsystem.Notice
 import com.likhtar.home.core.designsystem.PageHeader
 import com.likhtar.home.core.designsystem.PhoneQrDialog
@@ -82,11 +86,9 @@ import java.util.Locale
 private const val GRID_COLUMNS = 4
 
 /**
- * «Смарт дім»: кімнати з HA, у кожній — картки пристроїв, OK перемикає.
- *
- * Сенсори (повітря, температура) стоять у рядку назви кімнати, а не окремими картками:
- * дивитись на них — не дія, і одинока картка «Якість повітря» розривала сітку. Карткою
- * лишається лише те, що потребує уваги (фільтр), і принтер.
+ * «Смарт дім»: кімнати з HA, у кожній — усе, що в ній є: спершу те, чим керують, далі показники
+ * (температура, фази, COP…) такими самими плитками. Довге OK — «Сховати з Ліхтаря»; повертає
+ * «Показати сховане» тут або сторінка на телефоні. Велика кімната згорнута за «Ще N».
  */
 @Composable
 fun SmartHomeScreen(
@@ -104,6 +106,10 @@ fun SmartHomeScreen(
     val googleHome = remember { googleHomeIntent().takeIf { it.resolveActivity(context.packageManager) != null } }
     val tv by viewModel.tv.collectAsStateWithLifecycle()
     var tvOpen by remember { mutableStateOf(false) }
+    var menuFor by remember { mutableStateOf<SmartDevice?>(null) }
+    var hiddenOpen by remember { mutableStateOf(false) }
+    // Сховали плитку під фокусом — фокус на сусідню в тій самій кімнаті, а не в меню.
+    var focusAfterHide by remember { mutableStateOf<String?>(null) }
     // ↑ з першого ряду карток веде на кнопку голосу чи Google Home, якщо вони є, і лише потім у меню.
     val gridUpFocusRequester = when {
         state.voiceEnabled -> voiceFocusRequester
@@ -205,10 +211,10 @@ fun SmartHomeScreen(
                         )
                     } else {
                         // Короткий збій опитування: останні стани лишаються, у шапці — помилка.
-                        DeviceGrid(state.devices, firstDeviceFocusRequester, gridUpFocusRequester, viewModel::toggle)
+                        DeviceGrid(state.devices, state.hidden.size, firstDeviceFocusRequester, gridUpFocusRequester, viewModel::toggle, { menuFor = it }, { hiddenOpen = true }, focusAfterHide, { focusAfterHide = null })
                     }
 
-                    else -> DeviceGrid(state.devices, firstDeviceFocusRequester, gridUpFocusRequester, viewModel::toggle)
+                    else -> DeviceGrid(state.devices, state.hidden.size, firstDeviceFocusRequester, gridUpFocusRequester, viewModel::toggle, { menuFor = it }, { hiddenOpen = true }, focusAfterHide, { focusAfterHide = null })
                 }
             }
         }
@@ -217,6 +223,24 @@ fun SmartHomeScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
             onShown = viewModel::clearMessage,
         )
+        menuFor?.let { device ->
+            DeviceMenu(
+                device = device,
+                hiddenCount = state.hidden.size,
+                onHide = {
+                    val room = state.devices.filter { it.room == device.room }
+                    val i = room.indexOf(device)
+                    focusAfterHide = (room.getOrNull(i + 1) ?: room.getOrNull(i - 1) ?: state.devices.firstOrNull { it != device })?.entityId
+                    menuFor = null
+                    viewModel.hide(device)
+                },
+                onShowHidden = { menuFor = null; hiddenOpen = true },
+                onDismiss = { menuFor = null },
+            )
+        }
+        if (hiddenOpen && state.hidden.isNotEmpty()) {
+            HiddenPanel(state.hidden, onShow = viewModel::unhide, onShowAll = { hiddenOpen = false; viewModel.unhideAll() }, onDismiss = { hiddenOpen = false })
+        }
         tv?.takeIf { tvOpen }?.let { state -> TvPanel(state, onWake = { viewModel.wakeTv(); tvOpen = false }, onVolume = viewModel::toggleTvVolume, onDismiss = { tvOpen = false }) }
         val link by viewModel.link.collectAsStateWithLifecycle()
         val linkStatus by viewModel.linkStatus.collectAsStateWithLifecycle()
@@ -355,46 +379,89 @@ private fun Note(text: String) {
 @Composable
 private fun DeviceGrid(
     devices: List<SmartDevice>,
+    hiddenCount: Int,
     firstDeviceFocusRequester: FocusRequester,
     upFocusRequester: FocusRequester,
     onToggle: (SmartDevice) -> Unit,
+    onMenu: (SmartDevice) -> Unit,
+    onShowHidden: () -> Unit,
+    focusTo: String?,
+    onFocused: () -> Unit,
 ) {
-    // Сенсор без застереження — показник кімнати, а не картка.
-    val (readings, cards) = devices.partition { it.kind == SmartDeviceKind.SENSOR && !it.warning }
-    if (cards.isEmpty()) {
-        Note(stringResource(R.string.fsmarthome_no_devices))
+    if (devices.isEmpty()) {
+        Note(stringResource(if (hiddenCount > 0) R.string.fsmarthome_all_hidden else R.string.fsmarthome_no_devices))
+        if (hiddenCount > 0) {
+            LikhtarButton(
+                label = stringResource(R.string.fsmarthome_show_hidden, hiddenCount),
+                onClick = onShowHidden,
+                primary = true,
+                modifier = Modifier.padding(top = 10.dp).focusRequester(firstDeviceFocusRequester).focusDirections { up = upFocusRequester },
+            )
+        }
         return
     }
     // Кімнатами, як у HA; без кімнати — «Інше» в кінці (мапер уже так відсортував).
     // Прототип: кожна кімната — темне «приміщення» колонкою, у якому горить справжнє
     // світло: люстра — пляма зі стелі, підсвітка — тепло знизу, стрічка — смуга по низу.
-    val rooms = cards.groupBy { it.room }.toList()
-    val first = cards.first()
+    val rooms = devices.groupBy { it.room }.toList()
+    val first = devices.first()
+    val target = remember { FocusRequester() }
+    LaunchedEffect(focusTo, devices) {
+        if (focusTo == null || devices.none { it.entityId == focusTo }) return@LaunchedEffect
+        // Діалог ще закривається — його вікно забрало б запит фокуса.
+        kotlinx.coroutines.delay(200)
+        runCatching { target.requestFocus() }
+        onFocused()
+    }
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
     ) {
         items(rooms, key = { it.first ?: "" }) { (room, inRoom) ->
+            var expanded by androidx.compose.runtime.saveable.rememberSaveable(room) { mutableStateOf(false) }
+            var justExpanded by remember { mutableStateOf(false) }
+            val folded = !expanded && inRoom.size > ROOM_LIMIT + 1
+            val shown = if (folded) inRoom.take(ROOM_LIMIT) else inRoom
+            val afterMore = remember { FocusRequester() }
             Room(
                 title = room ?: stringResource(if (rooms.size > 1) R.string.fsmarthome_room_other else R.string.fsmarthome_room_devices),
-                readings = readings.filter { it.room == room },
                 lamps = inRoom.filter { it.kind == SmartDeviceKind.LIGHT || (it.lamp() == Lamp.STRIP && it.isControllable) },
                 width = if (rooms.size <= 3) ((864 - 36) / 3).dp else 276.dp,
+                modifier = Modifier.fillParentMaxHeight(),
             ) {
-                inRoom.forEachIndexed { i, device ->
+                itemsIndexed(shown, key = { _, d -> d.entityId }) { i, device ->
                     DeviceCard(
                         device = device,
                         onClick = { onToggle(device) },
+                        onLongClick = { onMenu(device) },
                         modifier = Modifier
                             .then(if (device === first) Modifier.focusRequester(firstDeviceFocusRequester) else Modifier)
-                            .then(if (i == 0) Modifier.focusDirections { up = upFocusRequester } else Modifier),
+                            .then(if (i == 0) Modifier.focusDirections { up = upFocusRequester } else Modifier)
+                            .then(if (i == ROOM_LIMIT) Modifier.focusRequester(afterMore) else Modifier)
+                            .then(if (device.entityId == focusTo) Modifier.focusRequester(target) else Modifier),
                     )
+                }
+                if (folded) {
+                    item(key = "more") {
+                        MoreCard(inRoom.size - ROOM_LIMIT) { expanded = true; justExpanded = true }
+                    }
+                }
+            }
+            // «Ще N» зник з-під фокуса — фокус на першу з розгорнутих плиток, а не в нікуди.
+            LaunchedEffect(justExpanded) {
+                if (justExpanded) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    runCatching { afterMore.requestFocus() }
+                    justExpanded = false
                 }
             }
         }
     }
 }
+
+/** Скільки плиток кімната показує одразу; більше — за «Ще N» (великий HA — сотні сенсорів). */
+private const val ROOM_LIMIT = 8
 
 /** Як світить пристрій у кімнаті: люстра — зі стелі, стрічка — смугою, решта — знизу. */
 private enum class Lamp { CEILING, FLOOR, STRIP }
@@ -424,16 +491,15 @@ private fun SmartDevice.lamp(): Lamp {
 @Composable
 private fun Room(
     title: String,
-    readings: List<SmartDevice>,
     lamps: List<SmartDevice>,
     width: androidx.compose.ui.unit.Dp,
-    content: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
     Box(
-        Modifier
+        modifier
             .width(width)
-            .heightIn(min = 360.dp)
             .clip(shape)
             .background(LikhtarColors.BackgroundDeep)
             .border(0.75.dp, LikhtarColors.Faint, shape),
@@ -498,40 +564,15 @@ private fun Room(
                     color = Color.White,
                     maxLines = 1,
                 )
-                readings.forEach {
-                    Text(
-                        readingLabel(it),
-                        style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Mono, fontSize = 11.5.sp),
-                        color = LikhtarColors.TextDim,
-                        maxLines = 1,
-                    )
-                }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(11.dp), modifier = Modifier.padding(bottom = 15.dp)) {
-                content()
-            }
+            // Своя прокрутка в кімнаті: показників буває більше, ніж влазить у висоту екрана.
+            androidx.compose.foundation.lazy.LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(11.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 3.dp, bottom = 15.dp),
+                content = content,
+            )
         }
     }
-}
-
-/** «Якість повітря у спальні» → «повітря 10 мкг/м³»: кімната вже в заголовку. */
-@Composable
-private fun readingLabel(device: SmartDevice): String {
-    val name = device.name.lowercase()
-    val label = when {
-        "повітр" in name || "pm" in name || "air" in name -> stringResource(R.string.fsmarthome_reading_air)
-        "волог" in name || "humid" in name -> stringResource(R.string.fsmarthome_reading_humidity)
-        "температур" in name -> name.substringBefore(" у ").substringBefore(" в ")
-        else -> device.name
-    }
-    val value = device.state.toDoubleOrNull()?.let { if (it % 1.0 == 0.0) it.toInt().toString() else "%.1f".format(it) }
-        ?: device.state
-    val unit = when (device.unit) {
-        "µg/m³", "μg/m³" -> stringResource(R.string.fsmarthome_unit_ugm3)
-        else -> device.unit
-    }
-    return listOfNotNull(label, value + (unit?.let { if (it.startsWith("°") || it == "%") it else " $it" } ?: ""))
-        .joinToString(" ")
 }
 
 /**
@@ -542,6 +583,7 @@ private fun readingLabel(device: SmartDevice): String {
 private fun DeviceCard(
     device: SmartDevice,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val warn = device.warning
@@ -549,6 +591,7 @@ private fun DeviceCard(
     val shape = RoundedCornerShape(10.dp)
     FocusableSurface(
         onClick = onClick,
+        onLongClick = onLongClick,
         modifier = modifier
             .padding(horizontal = 12.dp)
             .fillMaxWidth()
@@ -600,7 +643,7 @@ private fun DeviceCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = device.readableState ?: stringResource(
+                        text = device.readableState?.replace("µg/m³", stringResource(R.string.fsmarthome_unit_ugm3))?.replace("μg/m³", stringResource(R.string.fsmarthome_unit_ugm3)) ?: stringResource(
                             when {
                                 device.kind == SmartDeviceKind.SCENE -> CoreR.string.smarthome_scene
                                 device.isOn -> CoreR.string.smarthome_on
@@ -641,10 +684,91 @@ private fun DeviceIcon(device: SmartDevice, tint: Color) {
         device.lamp() == Lamp.STRIP -> DsR.drawable.ic_solar_bulb_bolt
         device.kind == SmartDeviceKind.LIGHT -> DsR.drawable.ic_solar_bulb
         device.kind == SmartDeviceKind.PRINTER -> DsR.drawable.ic_solar_printer
+        device.kind == SmartDeviceKind.SENSOR -> DsR.drawable.ic_solar_widget
         device.domain == "fan" || "очисн" in device.name.lowercase() || "purif" in device.name.lowercase() -> DsR.drawable.ic_solar_wind
         else -> DsR.drawable.ic_solar_power
     }
     androidx.tv.material3.Icon(androidx.compose.ui.res.painterResource(icon), null, tint = tint, modifier = Modifier.size(22.dp))
+}
+
+/** «Ще N» — у тій самій формі, що плитка, щоб кімната не ламалась. */
+@Composable
+private fun MoreCard(count: Int, onClick: () -> Unit) {
+    FocusableSurface(
+        onClick = onClick,
+        modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(44.dp).focusGlow(10.dp),
+        shape = RoundedCornerShape(10.dp),
+        focusedScale = 1.03f,
+        background = LikhtarColors.ShadeWarm.copy(alpha = 0.4f),
+        focusedBackground = LikhtarColors.Paper,
+        borderColor = LikhtarColors.Paper.copy(alpha = 0.06f),
+        instantFill = true,
+    ) { focused ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                stringResource(R.string.fsmarthome_more, count),
+                style = androidx.compose.ui.text.TextStyle(fontFamily = LikhtarType.Body, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontSize = 13.sp),
+                color = if (focused) LikhtarColors.Background else LikhtarColors.TextDim,
+            )
+            FocusRing(focused, 10.dp)
+        }
+    }
+}
+
+/** Довге OK на плитці: сховати з Ліхтаря; є сховане — і повернути його. Як меню групи ТВ Ефіру. */
+@Composable
+private fun DeviceMenu(
+    device: SmartDevice,
+    hiddenCount: Int,
+    onHide: () -> Unit,
+    onShowHidden: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val res = androidx.compose.ui.platform.LocalResources.current
+    val top = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { top.requestFocus() }
+    }
+    com.likhtar.home.core.designsystem.LikhtarDialog(onDismiss = onDismiss, width = 460.dp, side = true) {
+        Text(device.name, style = LikhtarType.SectionTitle, color = LikhtarColors.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(24.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            MarkOption(MarkOptionSpec(MarkIcon.HIDE, res.getString(R.string.fsmarthome_hide), res.getString(R.string.fsmarthome_hide_hint), onHide), Modifier.focusRequester(top))
+            if (hiddenCount > 0) {
+                MarkOption(MarkOptionSpec(MarkIcon.OK, res.getString(R.string.fsmarthome_show_hidden, hiddenCount), res.getString(R.string.fsmarthome_show_hidden_hint), onShowHidden), Modifier)
+            }
+        }
+    }
+}
+
+/** «Показати сховане»: OK повертає одне, перший пункт — усе разом. */
+@Composable
+private fun HiddenPanel(
+    hidden: List<SmartDevice>,
+    onShow: (SmartDevice) -> Unit,
+    onShowAll: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val res = androidx.compose.ui.platform.LocalResources.current
+    val top = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { top.requestFocus() }
+    }
+    com.likhtar.home.core.designsystem.LikhtarDialog(onDismiss = onDismiss, width = 460.dp, side = true) {
+        Text(stringResource(R.string.fsmarthome_hidden_title), style = LikhtarType.SectionTitle, color = LikhtarColors.TextPrimary)
+        Spacer(Modifier.height(24.dp))
+        androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+            item(key = "all") {
+                MarkOption(MarkOptionSpec(MarkIcon.OK, res.getString(R.string.fsmarthome_unhide_all), res.getString(R.string.fsmarthome_unhide_hint), onShowAll), Modifier.focusRequester(top))
+            }
+            items(hidden, key = { it.entityId }) { device ->
+                val hint = listOfNotNull(device.room, device.readableState).joinToString(" · ").ifEmpty { res.getString(R.string.fsmarthome_unhide_hint) }
+                MarkOption(MarkOptionSpec(null, device.name, hint) { onShow(device) }, Modifier)
+            }
+        }
+    }
 }
 
 /** Панель розумного дому Google TV (компонент заставки dreamx): улюблені пристрої з Google Home. */

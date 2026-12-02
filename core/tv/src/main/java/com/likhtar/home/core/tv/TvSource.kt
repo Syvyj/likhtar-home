@@ -94,7 +94,21 @@ class PlaylistTvSource @Inject constructor(
             lastModified?.let { put("If-Modified-Since", it) }
         }
         failure = null
-        return http(url, TIMEOUT_MS, READ_TIMEOUT_MS, headers = conditional) { connection ->
+        // Cloudflare перед частиною провайдерів відмовляє деяким приставкам 403, хоча
+        // з іншого пристрою та сама адреса відкривається. Тоді — ще раз як IPTV-плеєр, далі як браузер.
+        PLAYLIST_AGENTS.forEachIndexed { i, agent ->
+            try {
+                return fetch(url, if (agent == null) conditional else conditional + ("User-Agent" to agent))
+            } catch (e: PlaylistException) {
+                if (e.reason != PlaylistFailure.Http(HttpURLConnection.HTTP_FORBIDDEN) || i == PLAYLIST_AGENTS.lastIndex) throw e
+                Log.i("LikhtarTv", "Плейлист: 403, пробую інший User-Agent (${i + 1})")
+            }
+        }
+        error("unreachable")
+    }
+
+    private fun fetch(url: String, headers: Map<String, String>): ConditionalCache.Fetched<List<ChannelLink>>? {
+        return http(url, TIMEOUT_MS, READ_TIMEOUT_MS, headers = headers) { connection ->
             val code = connection.responseCode
             if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return null
             if (code >= 400) throw PlaylistException(PlaylistFailure.Http(code))
@@ -150,6 +164,13 @@ class PlaylistTvSource @Inject constructor(
 
     private companion object {
         const val TIMEOUT_MS = 15_000
+
+        /** Свій системний (null), далі VLC — його провайдери пропускають завжди, — і браузер. */
+        val PLAYLIST_AGENTS = listOf(
+            null,
+            "VLC/3.0.21 LibVLC/3.0.21",
+            "Mozilla/5.0 (Linux; Android 11; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        )
 
         /** Плейлисти провайдерів бувають на кілька мегабайтів — читання довше за з'єднання. */
         const val READ_TIMEOUT_MS = 60_000

@@ -1,5 +1,8 @@
 package com.likhtar.home.feature.cinema
 
+import com.likhtar.home.core.designsystem.MarkIcon
+import com.likhtar.home.core.designsystem.MarkOption
+import com.likhtar.home.core.designsystem.MarkOptionSpec
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -207,40 +210,3 @@ fun MarkPanel(
     }
 }
 
-internal class MarkOptionSpec(val icon: MarkIcon?, val label: String, val hint: String, val onClick: () -> Unit)
-
-@Composable
-internal fun MarkOption(o: MarkOptionSpec, modifier: Modifier) {
-    FocusableSurface(
-        onClick = o.onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(LikhtarDimens.CornerMedium),
-        background = LikhtarColors.Glass,
-        focusedBackground = LikhtarColors.GlassActive,
-        focusedScale = 1f,
-    ) { focused ->
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-        ) {
-            if (o.icon != null) {
-                MarkGlyph(o.icon, if (focused) LikhtarColors.LanternAmberDeep else LikhtarColors.LanternAmber, size = 26.dp)
-                Spacer(Modifier.width(16.dp))
-            }
-            Column {
-                Text(
-                    text = o.label,
-                    style = LikhtarType.Label,
-                    color = if (focused) LikhtarColors.OnGlassActive else LikhtarColors.TextPrimary,
-                )
-                Text(
-                    text = o.hint,
-                    style = LikhtarType.HintText.copy(fontWeight = FontWeight.Medium),
-                    color = if (focused) LikhtarColors.OnGlassActive else LikhtarColors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}

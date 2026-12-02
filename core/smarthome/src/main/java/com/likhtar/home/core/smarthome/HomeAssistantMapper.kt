@@ -27,14 +27,16 @@ object HomeAssistantMapper {
     private val UNAVAILABLE_STATES = setOf("unavailable", "unknown")
 
     /**
-     * Сенсори, які має сенс бачити з дивана. Решта — струм, напруга, сигнал Wi-Fi, ресурс
-     * фільтра, схід сонця — діагностика: у HA її позначено не всюди (Xiaomi, принтер), тож
-     * беремо білий список класів, а не чорний.
+     * Показники «з дивана»: вони йдуть і на Головну та в бічну панель. Решта сенсорів (фази,
+     * енергія, COP теплового насоса…) — лише на екрані «Смарт дім», де людина ховає зайве сама.
      */
-    private val SENSOR_CLASSES = setOf(
+    private val COMFORT_CLASSES = setOf(
         "temperature", "humidity", "pm25", "pm10", "carbon_dioxide",
         "door", "window", "opening", "moisture", "smoke", "gas",
     )
+
+    /** Час і дата сирим ISO-рядком та сигнал Wi-Fi — службове без жодного сенсу на ТБ. */
+    private val NOISE_CLASSES = setOf("timestamp", "date", "signal_strength")
 
     /** Кімната, прихованість і пристрій сутності — з [META_TEMPLATE]. */
     data class Meta(val room: String?, val hidden: Boolean, val device: String?, val roomOrder: Int = 999)
@@ -68,7 +70,8 @@ object HomeAssistantMapper {
     fun parseStates(
         body: String,
         meta: Map<String, Meta> = emptyMap(),
-        limit: Int = 60,
+        // Захист від HA на тисячі сутностей; екран сам згортає кімнату за «Ще N».
+        limit: Int = 500,
         texts: SmartHomeTexts,
     ): List<SmartDevice> {
         val array = runCatching { JSONArray(body) }.getOrNull() ?: return emptyList()
@@ -88,7 +91,7 @@ object HomeAssistantMapper {
         val printers = byId.keys.mapNotNull { PRINT_STATUS.matchEntire(it)?.groupValues?.get(1) }
         return items
             .filter { it.optString("entity_id") !in members }
-            .filterNot { item -> printers.any { item.optString("entity_id").startsWith("sensor.${it}_") } }
+            .filterNot { item -> printers.any { val id = item.optString("entity_id"); id.startsWith("sensor.${it}_") || id.startsWith("binary_sensor.${it}_") } }
             .mapNotNull { toDevice(it, meta, texts) }
             .plus(printers.mapNotNull { printer(it, byId, meta, texts) })
             // Кімнатами в порядку HA (без кімнати — у кінці); у кімнаті спершу те, чим керують.
@@ -123,10 +126,11 @@ object HomeAssistantMapper {
                 room = meta?.room, detail = texts.get(R.string.smarthome_filter_replace, left.toInt()), warning = true,
             )
         }
-        if (kind == SmartDeviceKind.SENSOR && attributes?.optString("device_class") !in SENSOR_CLASSES) return null
+        val deviceClass = attributes?.optString("device_class").orEmpty()
+        if (kind == SmartDeviceKind.SENSOR && deviceClass in NOISE_CLASSES) return null
         // «Очисник у спальні: звук», «Підсвітка Overcharge protection» — налаштування
         // пристрою, а не сам пристрій: назва = пристрій + уточнення. Лише для вимикачів:
-        // сенсори вже відібрано вище за класом, а «Датчик кухня Температура» — показник.
+        // «Датчик кухня Температура» — показник, він лишається.
         val device = meta?.device
         if (kind == SmartDeviceKind.SWITCH && device != null && name.length > device.length &&
             name.startsWith(device)
@@ -141,6 +145,7 @@ object HomeAssistantMapper {
             unit = attributes?.optString("unit_of_measurement")?.takeIf { it.isNotBlank() },
             room = meta?.room,
             icon = attributes?.optString("icon")?.takeIf { it.isNotBlank() },
+            secondary = kind == SmartDeviceKind.SENSOR && deviceClass !in COMFORT_CLASSES,
         )
     }
 
