@@ -96,6 +96,8 @@ data class LiveNowState(
      * екран пропонує плейлист і [free] (встановлені — «відкрити», ні — «встановити»).
      */
     val noSources: Boolean = false,
+    /** Плейлист вказано, але каналів він не дав — чому (показуємо замість «каналів поки немає»). */
+    val playlistFailure: com.likhtar.home.core.tv.PlaylistFailure? = null,
     val free: List<FreeSource> = emptyList(),
     /** Канал плейлиста, а відеоплеєра на пристрої немає — пропонуємо встановити. */
     val needPlayer: Boolean = false,
@@ -367,6 +369,7 @@ class LiveNowViewModel @Inject constructor(
                 else -> null
             },
             noSources = guide.isEmpty() && (fetched != null || playlist),
+            playlistFailure = playlistSource.failure.takeIf { guide.isEmpty() },
             free = tvAll.free.map { FreeSource(it.name, it.packageName, apps.isInstalled(it.packageName)) },
             channels = guide,
             groups = guide.map { liveGroup(it) }.distinct(),

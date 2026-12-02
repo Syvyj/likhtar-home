@@ -488,4 +488,9 @@
     <string name="cal_bookmarked">Bookmarked</string>
     <string name="cal_note_waiting">Coming %1$s</string>
     <string name="cal_meta_ep">Season %1$d · Episode %2$d</string>
+    <string name="cinema_live_playlist_failed">Playlist did not load: %1$s</string>
+    <string name="cinema_live_playlist_http">the server replied with error %1$d</string>
+    <string name="cinema_live_playlist_not_m3u">the server returned a web page, not an M3U playlist</string>
+    <string name="cinema_live_playlist_empty">the playlist has no channels</string>
+    <string name="cinema_live_playlist_network">no connection to the server or the address is wrong</string>
 </resources>

@@ -496,4 +496,9 @@
     <string name="cal_bookmarked">У закладках</string>
     <string name="cal_note_waiting">Очікується · %1$s</string>
     <string name="cal_meta_ep">Сезон %1$d · Серія %2$d</string>
+    <string name="cinema_live_playlist_failed">Плейлист не завантажився: %1$s</string>
+    <string name="cinema_live_playlist_http">сервер відповів помилкою %1$d</string>
+    <string name="cinema_live_playlist_not_m3u">сервер віддав вебсторінку, а не M3U-плейлист</string>
+    <string name="cinema_live_playlist_empty">у плейлисті немає каналів</string>
+    <string name="cinema_live_playlist_network">немає зв\'язку з сервером або адреса хибна</string>
 </resources>

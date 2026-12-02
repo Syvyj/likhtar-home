@@ -190,6 +190,23 @@ fun LiveNowScreen(
                         style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Bold, fontSize = 31.sp, lineHeight = 31.6.sp, letterSpacing = (-0.62).sp),
                         color = Color.White,
                     )
+                    // Плейлист вказано, але він не дав каналів — кажемо чому, а не «додайте плейлист».
+                    state.playlistFailure?.let { f ->
+                        Text(
+                            stringResource(
+                                R.string.cinema_live_playlist_failed,
+                                when (f) {
+                                    is com.likhtar.home.core.tv.PlaylistFailure.Http -> stringResource(R.string.cinema_live_playlist_http, f.code)
+                                    com.likhtar.home.core.tv.PlaylistFailure.NotM3u -> stringResource(R.string.cinema_live_playlist_not_m3u)
+                                    com.likhtar.home.core.tv.PlaylistFailure.Empty -> stringResource(R.string.cinema_live_playlist_empty)
+                                    com.likhtar.home.core.tv.PlaylistFailure.Network -> stringResource(R.string.cinema_live_playlist_network)
+                                },
+                            ),
+                            style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp),
+                            color = LikhtarColors.Glow,
+                            modifier = Modifier.padding(top = 7.dp),
+                        )
+                    }
                     Text(
                         stringResource(if (state.free.isEmpty()) R.string.cinema_live_empty_hint_playlist else R.string.cinema_live_empty_hint),
                         style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.Medium, fontSize = 12.5.sp),

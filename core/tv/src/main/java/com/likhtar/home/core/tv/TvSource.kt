@@ -55,6 +55,13 @@ class PlaylistTvSource @Inject constructor(
     /** Телепрограма з заголовка плейлиста (див. [M3uParser.guideUrl]); порожньо — не було. */
     @Volatile private var headerGuide = ""
 
+    /**
+     * Чому плейлист не дав каналів, коли адресу вказано; `null` — дав або адреси немає. У публічній збірці
+     * інших каналів немає, і без цього збій виглядав як «телеканалів поки немає».
+     */
+    @Volatile var failure: PlaylistFailure? = null
+        private set
+
     /** Адреса телепрограми з плейлиста; спершу дочитує сам плейлист, якщо ще не читали. */
     suspend fun guideUrl(): String {
         channels()
@@ -62,12 +69,15 @@ class PlaylistTvSource @Inject constructor(
     }
 
     override suspend fun channels(): List<ChannelLink> = withContext(Dispatchers.IO) {
-        val url = settings.settings.first().tvPlaylistUrl
-        if (url.isBlank()) return@withContext emptyList()
+        // Вставлена з телефона адреса часто несе пробіл чи перенос рядка — URL з ним не відкривався.
+        val url = settings.settings.first().tvPlaylistUrl.trim()
+        if (url.isBlank()) return@withContext emptyList<ChannelLink>().also { failure = null }
         runCatching { cache.get(url) { etag, lastModified -> download(url, etag, lastModified) } }
             // Адреса плейлиста часто несе токен провайдера, а текст винятку — усю адресу: логуємо
             // лише хост і клас помилки.
             .onFailure { Log.w("LikhtarTv", "Плейлист не завантажився: ${runCatching { java.net.URI(url).host }.getOrNull() ?: "файл"} (${it.javaClass.simpleName})") }
+            .onSuccess { failure = if (it.isEmpty()) failure ?: PlaylistFailure.Empty else null }
+            .onFailure { failure = (it as? PlaylistException)?.reason ?: PlaylistFailure.Network }
             .getOrDefault(emptyList())
     }
 
@@ -83,9 +93,21 @@ class PlaylistTvSource @Inject constructor(
             etag?.let { put("If-None-Match", it) }
             lastModified?.let { put("If-Modified-Since", it) }
         }
+        failure = null
         return http(url, TIMEOUT_MS, READ_TIMEOUT_MS, headers = conditional) { connection ->
-            if (connection.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) return null
-            val links = connection.inputStream.use { links(it) }
+            val code = connection.responseCode
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return null
+            if (code >= 400) throw PlaylistException(PlaylistFailure.Http(code))
+            val links = connection.inputStream.use { stream ->
+                // Сторінка перевірки Cloudflare чи помилка провайдера HTML-ом приходить із кодом 200 — це не M3U.
+                val buffered = java.io.BufferedInputStream(stream)
+                buffered.mark(PEEK_BYTES)
+                val head = ByteArray(PEEK_BYTES).let { b -> String(b, 0, buffered.read(b).coerceAtLeast(0)) }
+                buffered.reset()
+                val parsed = links(buffered)
+                failure = playlistFailure(head, parsed.size)
+                parsed
+            }
             ConditionalCache.Fetched(links, connection.getHeaderField("ETag"), connection.getHeaderField("Last-Modified"))
         }
     }
@@ -199,6 +221,29 @@ class DefaultTvSource @Inject constructor(
         return own + builtin.channels().filter { it.url !in urls }
     }
 }
+
+/** Чому плейлист не дав каналів — показується в порожньому ТВ Ефірі замість «каналів поки немає». */
+sealed interface PlaylistFailure {
+    /** Сервер відповів помилкою (403 — часто захист Cloudflare чи прив'язка до IP/пристрою). */
+    data class Http(val code: Int) : PlaylistFailure
+    /** Відповідь — не M3U (HTML-сторінка перевірки чи помилки). */
+    data object NotM3u : PlaylistFailure
+    /** M3U без жодного каналу. */
+    data object Empty : PlaylistFailure
+    /** Немає з'єднання, таймаут, хибна адреса. */
+    data object Network : PlaylistFailure
+}
+
+/** Відповідь 200 без каналів: HTML чи інший текст — «не M3U», порожній M3U — «немає каналів»; канали є — `null`. */
+internal fun playlistFailure(head: String, channels: Int): PlaylistFailure? = when {
+    channels > 0 -> null
+    "#EXTM3U" !in head && "#EXTINF" !in head -> PlaylistFailure.NotM3u
+    else -> PlaylistFailure.Empty
+}
+
+internal class PlaylistException(val reason: PlaylistFailure) : java.io.IOException("playlist: $reason")
+
+private const val PEEK_BYTES = 1024
 
 /**
  * Плейлист і XMLTV — повз HTTP-кеш лаунчера (`HttpResponseCache` у LikhtarApplication). Провайдер

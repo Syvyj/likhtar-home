@@ -496,4 +496,9 @@
     <string name="cal_bookmarked">W zakładkach</string>
     <string name="cal_note_waiting">Wkrótce · %1$s</string>
     <string name="cal_meta_ep">Sezon %1$d · Odcinek %2$d</string>
+    <string name="cinema_live_playlist_failed">Playlista się nie wczytała: %1$s</string>
+    <string name="cinema_live_playlist_http">serwer odpowiedział błędem %1$d</string>
+    <string name="cinema_live_playlist_not_m3u">serwer zwrócił stronę, a nie playlistę M3U</string>
+    <string name="cinema_live_playlist_empty">playlista nie ma kanałów</string>
+    <string name="cinema_live_playlist_network">brak połączenia z serwerem lub błędny adres</string>
 </resources>
