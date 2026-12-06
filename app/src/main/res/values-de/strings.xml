@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">Meldungen dieser App ausblenden</string>
     <string name="bell_news_service">Jetzt bei %1$s</string>
     <string name="bell_news_trailer">Neuer Trailer · %1$s</string>
+    <string name="sleep_timer_set">Ausschalten in %d Min.</string>
+    <string name="sleep_timer_cancelled">Sleep-Timer abgebrochen</string>
+    <string name="sleep_timer_none">Kein Sleep-Timer</string>
 </resources>

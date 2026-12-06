@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Décochez pour masquer dans Likhtar. Rien ne change dans Home Assistant.</string>
     <string name="settings_watch_kinogra">Kinogra : vrai ou faux</string>
     <string name="settings_watch_kinogra_subtitle">Quiz cinéma entre les rangées du Cinéma, sur les pages des services et dans Likhtaryk</string>
+    <string name="settings_keys_sleep">Minuterie : +20 min</string>
+    <string name="settings_keys_sleep_cancel">Annuler la minuterie</string>
+    <string name="settings_keys_music">Mode musique</string>
+    <string name="settings_keys_music_access">Titres en mode musique</string>
+    <string name="settings_keys_music_access_subtitle">Autorisez LIKHTAR à accéder aux notifications : sans cela, le mode musique n’affiche que l’horloge</string>
+    <string name="settings_keys_music_access_action">Ouvrir</string>
 </resources>

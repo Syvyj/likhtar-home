@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">Masquer cette application</string>
     <string name="bell_news_service">Sur %1$s maintenant</string>
     <string name="bell_news_trailer">Nouvelle bande-annonce · %1$s</string>
+    <string name="sleep_timer_set">Mise en veille dans %d min</string>
+    <string name="sleep_timer_cancelled">Minuterie annulée</string>
+    <string name="sleep_timer_none">Aucune minuterie</string>
 </resources>

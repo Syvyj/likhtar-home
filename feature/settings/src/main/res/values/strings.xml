@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Untick to hide from Likhtar. Nothing changes in Home Assistant.</string>
     <string name="settings_watch_kinogra">Kinogra: true or false</string>
     <string name="settings_watch_kinogra_subtitle">Film trivia between rows in Cinema, on streaming pages and in Likhtarik</string>
+    <string name="settings_keys_sleep">Sleep timer: +20 min</string>
+    <string name="settings_keys_sleep_cancel">Cancel sleep timer</string>
+    <string name="settings_keys_music">Music mode</string>
+    <string name="settings_keys_music_access">Song titles in music mode</string>
+    <string name="settings_keys_music_access_subtitle">Allow notification access for LIKHTAR: without it music mode shows only the clock</string>
+    <string name="settings_keys_music_access_action">Open</string>
 </resources>

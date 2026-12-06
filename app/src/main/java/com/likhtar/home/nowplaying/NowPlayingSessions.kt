@@ -38,6 +38,10 @@ class NowPlayingSessions @Inject constructor(
     private val current = MutableStateFlow<NowPlaying?>(null)
     val state: StateFlow<NowPlaying?> = current.asStateFlow()
 
+    /** Пакети, чиї сесії грають зараз — і без назви (канал «Ліхтар ТБ»). Без доступу до сповіщень — порожньо. */
+    @Volatile var playingPackages: Set<String> = emptySet()
+        private set
+
     private var controllers: List<MediaController> = emptyList()
     private var shown: MediaController? = null
     private val playedAt = mutableMapOf<String, Long>()
@@ -79,6 +83,7 @@ class NowPlayingSessions @Inject constructor(
                     ?: meta?.description?.subtitle?.toString() ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)).orEmpty(),
             )
         }
+        playingPackages = snaps.filter { it.isPlaying() }.mapTo(HashSet()) { it.pkg }
         snaps.filter { it.isPlaying() }.forEach { playedAt[it.pkg] = now }
         val pick = pickNowPlaying(snaps, playedAt, now)
         shown = pick?.let { p -> controllers.firstOrNull { it.packageName == p.pkg } }

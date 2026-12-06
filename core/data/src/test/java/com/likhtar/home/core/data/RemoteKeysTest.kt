@@ -46,7 +46,15 @@ class RemoteKeysTest {
             KeyBinding(172, KeyPress.LONG, live),
             KeyBinding(266, KeyPress.SHORT, yt),
             KeyBinding(23, KeyPress.LONG, KeyAction.Assistant),
-        ).forEach { assertEquals(it, RemoteKeys.decode(RemoteKeys.encode(it))) }
+        ).plus(RemoteKeys.DEFAULTS).forEach { assertEquals(it, RemoteKeys.decode(RemoteKeys.encode(it))) }
         assertNull(RemoteKeys.decode("сміття"))
+    }
+
+    @Test
+    fun `стандартні кнопки не перебивають уже налаштовані`() {
+        val mine = RemoteKeys.encode(KeyBinding(android.view.KeyEvent.KEYCODE_PROG_BLUE, KeyPress.SHORT, yt))
+        val seeded = RemoteKeys.withDefaults(setOf(mine)).mapNotNull(RemoteKeys::decode)
+        assertEquals(listOf(yt), seeded.filter { it.keyCode == android.view.KeyEvent.KEYCODE_PROG_BLUE }.map { it.action })
+        assertEquals(2, seeded.count { it.keyCode == android.view.KeyEvent.KEYCODE_PROG_RED })
     }
 }

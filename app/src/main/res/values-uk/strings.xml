@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">Сховати від застосунку</string>
     <string name="bell_news_service">Тепер на %1$s</string>
     <string name="bell_news_trailer">Новий трейлер · %1$s</string>
+    <string name="sleep_timer_set">Вимкнення через %d хв</string>
+    <string name="sleep_timer_cancelled">Таймер сну скасовано</string>
+    <string name="sleep_timer_none">Таймер сну не стоїть</string>
 </resources>

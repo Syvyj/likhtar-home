@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">इस ऐप की सूचनाएँ छिपाएँ</string>
     <string name="bell_news_service">अब %1$s पर</string>
     <string name="bell_news_trailer">नया ट्रेलर · %1$s</string>
+    <string name="sleep_timer_set">%d मिनट में बंद होगा</string>
+    <string name="sleep_timer_cancelled">स्लीप टाइमर रद्द</string>
+    <string name="sleep_timer_none">कोई स्लीप टाइमर नहीं</string>
 </resources>

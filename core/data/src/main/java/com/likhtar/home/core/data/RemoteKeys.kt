@@ -34,6 +34,12 @@ sealed interface KeyAction {
     data class Streaming(val brand: String) : KeyAction
     /** Голосовий асистент LIKHTAR. */
     data object Assistant : KeyAction
+    /** Таймер сну: +20 хв (повторний клік — ще 20) і плашка з часом, що лишився. */
+    data object SleepTimer : KeyAction
+    /** Скасувати таймер сну. */
+    data object SleepCancel : KeyAction
+    /** Режим музика поверх застосунку, що грає: годинник, виконавець, пісня. Нічого не грає — кнопка йде далі. */
+    data object MusicMode : KeyAction
 }
 
 data class KeyBinding(val keyCode: Int, val press: KeyPress, val action: KeyAction)
@@ -55,11 +61,30 @@ object RemoteKeys {
      */
     const val LONG_PRESS_MS = 600L
 
+    /**
+     * Що стоїть на кнопках без жодного налаштування: червона — таймер сну (утримання — скасувати),
+     * синя — режим музика. У «Ліхтар ТБ» кольорові кнопки свої — там служба їх не чіпає.
+     */
+    val DEFAULTS = listOf(
+        KeyBinding(KeyEvent.KEYCODE_PROG_RED, KeyPress.SHORT, KeyAction.SleepTimer),
+        KeyBinding(KeyEvent.KEYCODE_PROG_RED, KeyPress.LONG, KeyAction.SleepCancel),
+        KeyBinding(KeyEvent.KEYCODE_PROG_BLUE, KeyPress.SHORT, KeyAction.MusicMode),
+    )
+
+    /** [DEFAULTS] у збережене — один раз і лише на кнопки, яким людина ще нічого не дала. */
+    internal fun withDefaults(saved: Set<String>): Set<String> {
+        val taken = saved.mapNotNull { decode(it)?.keyCode }.toSet()
+        return saved + DEFAULTS.filter { it.keyCode !in taken }.map(::encode)
+    }
+
     internal fun encode(b: KeyBinding): String = "${b.keyCode}|${b.press}|" + when (val a = b.action) {
         is KeyAction.App -> "app|${a.packageName}"
         is KeyAction.Section -> "section|${a.route}"
         is KeyAction.Streaming -> "streaming|${a.brand}"
         KeyAction.Assistant -> "assistant|-"
+        KeyAction.SleepTimer -> "sleep|-"
+        KeyAction.SleepCancel -> "sleep_cancel|-"
+        KeyAction.MusicMode -> "music|-"
     }
 
     internal fun decode(raw: String): KeyBinding? {
@@ -72,6 +97,9 @@ object RemoteKeys {
             "section" -> KeyAction.Section(parts[3])
             "streaming" -> KeyAction.Streaming(parts[3])
             "assistant" -> KeyAction.Assistant
+            "sleep" -> KeyAction.SleepTimer
+            "sleep_cancel" -> KeyAction.SleepCancel
+            "music" -> KeyAction.MusicMode
             else -> return null
         }
         return KeyBinding(code, press, action)
@@ -80,6 +108,7 @@ object RemoteKeys {
 
 private val Context.remoteKeysStore: DataStore<Preferences> by preferencesDataStore(name = "likhtar_remote_keys")
 private val KEY_BINDINGS = stringSetPreferencesKey("bindings")
+private val KEY_DEFAULTS = androidx.datastore.preferences.core.booleanPreferencesKey("defaults_v1")
 
 @Singleton
 class RemoteKeysRepository @Inject constructor(
@@ -87,6 +116,15 @@ class RemoteKeysRepository @Inject constructor(
 ) {
     val bindings: Flow<List<KeyBinding>> = context.remoteKeysStore.data.map { prefs ->
         prefs[KEY_BINDINGS].orEmpty().mapNotNull(RemoteKeys::decode).sortedWith(compareBy({ it.keyCode }, { it.press }))
+    }
+
+    /** Раз на життя застосунку: [RemoteKeys.DEFAULTS]. Потім людина вільна їх прибрати. */
+    suspend fun seedDefaults() {
+        context.remoteKeysStore.edit { prefs ->
+            if (prefs[KEY_DEFAULTS] == true) return@edit
+            prefs[KEY_BINDINGS] = RemoteKeys.withDefaults(prefs[KEY_BINDINGS].orEmpty())
+            prefs[KEY_DEFAULTS] = true
+        }
     }
 
     /** [action] `null` — віддати кнопку назад системі. */

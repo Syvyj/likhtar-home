@@ -51,4 +51,7 @@
     <string name="notifications_mute_app">Hide from this app</string>
     <string name="bell_news_service">Now on %1$s</string>
     <string name="bell_news_trailer">New trailer · %1$s</string>
+    <string name="sleep_timer_set">Sleep in %d min</string>
+    <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
+    <string name="sleep_timer_none">No sleep timer</string>
 </resources>

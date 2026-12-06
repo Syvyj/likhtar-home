@@ -50,5 +50,8 @@
     <string name="notifications_mute_app">隐藏此应用的通知</string>
     <string name="bell_news_service">%1$s 现已上线</string>
     <string name="bell_news_trailer">新预告片 · %1$s</string>
+    <string name="sleep_timer_set">%d 分钟后关闭</string>
+    <string name="sleep_timer_cancelled">已取消睡眠定时</string>
+    <string name="sleep_timer_none">没有睡眠定时</string>
 </resources>
 

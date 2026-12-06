@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">Ukryj z tej aplikacji</string>
     <string name="bell_news_service">Teraz na %1$s</string>
     <string name="bell_news_trailer">Nowy zwiastun · %1$s</string>
+    <string name="sleep_timer_set">Uśpienie za %d min</string>
+    <string name="sleep_timer_cancelled">Wyłącznik czasowy anulowany</string>
+    <string name="sleep_timer_none">Brak wyłącznika czasowego</string>
 </resources>

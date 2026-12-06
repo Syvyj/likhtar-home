@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Likhtar से छिपाने के लिए निशान हटाएँ। Home Assistant में कुछ नहीं बदलता।</string>
     <string name="settings_watch_kinogra">Kinogra: सही या गलत</string>
     <string name="settings_watch_kinogra_subtitle">सिनेमा की पंक्तियों के बीच, स्ट्रीमिंग पेजों और Likhtaryk में फ़िल्मों के रोचक सवाल</string>
+    <string name="settings_keys_sleep">स्लीप टाइमर: +20 मिनट</string>
+    <string name="settings_keys_sleep_cancel">स्लीप टाइमर रद्द करें</string>
+    <string name="settings_keys_music">संगीत मोड</string>
+    <string name="settings_keys_music_access">संगीत मोड में गानों के नाम</string>
+    <string name="settings_keys_music_access_subtitle">LIKHTAR को सूचनाओं की अनुमति दें: इसके बिना संगीत मोड केवल घड़ी दिखाता है</string>
+    <string name="settings_keys_music_access_action">खोलें</string>
 </resources>

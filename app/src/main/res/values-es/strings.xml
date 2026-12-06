@@ -50,4 +50,7 @@
     <string name="notifications_mute_app">Ocultar de esta aplicación</string>
     <string name="bell_news_service">Ahora en %1$s</string>
     <string name="bell_news_trailer">Nuevo tráiler · %1$s</string>
+    <string name="sleep_timer_set">Apagado en %d min</string>
+    <string name="sleep_timer_cancelled">Temporizador cancelado</string>
+    <string name="sleep_timer_none">Sin temporizador</string>
 </resources>

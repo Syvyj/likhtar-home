@@ -51,6 +51,12 @@ internal fun RemoteKeysGroup(viewModel: SettingsViewModel) {
         serviceOn = manager?.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .orEmpty().any { it.id.startsWith("${context.packageName}/") }
     }
+    // Назви пісень у режимі музика — через доступ до сповіщень (чужі медіасесії).
+    var listenerOn by remember { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        listenerOn = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
+            .split(':').any { it.startsWith("${context.packageName}/") }
+    }
     var catching by remember { mutableStateOf(false) }
     // Щойно зловлена кнопка показується й без дії — щоб їй можна було дати лише утримання.
     var fresh by remember { mutableStateOf(emptySet<Int>()) }
@@ -86,6 +92,16 @@ internal fun RemoteKeysGroup(viewModel: SettingsViewModel) {
             onClick = { pickArmed = false; picking = code to KeyPress.LONG },
         )
     }
+    if (!listenerOn && bindings.any { it.action == KeyAction.MusicMode }) ActionRow(
+        text = stringResource(R.string.settings_keys_music_access),
+        subtitle = stringResource(R.string.settings_keys_music_access_subtitle),
+        action = stringResource(R.string.settings_keys_music_access_action),
+        onClick = {
+            runCatching {
+                context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        },
+    )
     if (serviceOn) {
         ActionRow(
             text = stringResource(R.string.settings_keys_add),
@@ -139,6 +155,9 @@ internal fun RemoteKeysGroup(viewModel: SettingsViewModel) {
 private fun actionLabels(apps: List<Pair<String, String>>): Map<String, String> = buildMap {
     put(SYSTEM, stringResource(R.string.settings_keys_system))
     put(ASSISTANT, stringResource(R.string.settings_keys_assistant))
+    put(SLEEP, stringResource(R.string.settings_keys_sleep))
+    put(SLEEP_CANCEL, stringResource(R.string.settings_keys_sleep_cancel))
+    put(MUSIC, stringResource(R.string.settings_keys_music))
     SECTIONS.forEach { put("section:${it.route}", stringResource(R.string.settings_keys_section, stringResource(it.titleRes))) }
     StreamingService.withPage.forEach { put("streaming:${it.key}", stringResource(R.string.settings_keys_streaming, it.title)) }
     apps.sortedBy { it.second.lowercase() }.forEach { (pkg, label) -> put("app:$pkg", stringResource(R.string.settings_keys_app, label)) }
@@ -149,6 +168,9 @@ private fun actionCode(action: KeyAction): String = when (action) {
     is KeyAction.Section -> "section:${action.route}"
     is KeyAction.Streaming -> "streaming:${action.brand}"
     KeyAction.Assistant -> ASSISTANT
+    KeyAction.SleepTimer -> SLEEP
+    KeyAction.SleepCancel -> SLEEP_CANCEL
+    KeyAction.MusicMode -> MUSIC
 }
 
 private fun parseAction(code: String): KeyAction? {
@@ -158,6 +180,9 @@ private fun parseAction(code: String): KeyAction? {
         "section" -> KeyAction.Section(value)
         "streaming" -> KeyAction.Streaming(value)
         "assistant" -> KeyAction.Assistant
+        "sleep" -> KeyAction.SleepTimer
+        "sleep_cancel" -> KeyAction.SleepCancel
+        "music" -> KeyAction.MusicMode
         else -> null
     }
 }
@@ -167,6 +192,9 @@ private fun keyName(code: Int): String = KeyEvent.keyCodeToString(code).removePr
 
 private const val SYSTEM = "system"
 private const val ASSISTANT = "assistant:"
+private const val SLEEP = "sleep:"
+private const val SLEEP_CANCEL = "sleep_cancel:"
+private const val MUSIC = "music:"
 
 private val SECTIONS = listOf(
     LikhtarSection.HOME, LikhtarSection.SEARCH, LikhtarSection.CINEMA, LikhtarSection.LIVE_TV,

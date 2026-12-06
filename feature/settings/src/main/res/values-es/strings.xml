@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Desmarca para ocultar en Likhtar. Nada cambia en Home Assistant.</string>
     <string name="settings_watch_kinogra">Kinogra: verdadero o falso</string>
     <string name="settings_watch_kinogra_subtitle">Preguntas de cine entre filas de Cine, en páginas de streaming y en Likhtaryk</string>
+    <string name="settings_keys_sleep">Temporizador: +20 min</string>
+    <string name="settings_keys_sleep_cancel">Cancelar temporizador</string>
+    <string name="settings_keys_music">Modo música</string>
+    <string name="settings_keys_music_access">Títulos en modo música</string>
+    <string name="settings_keys_music_access_subtitle">Permite a LIKHTAR acceder a las notificaciones: sin ello el modo música solo muestra el reloj</string>
+    <string name="settings_keys_music_access_action">Abrir</string>
 </resources>

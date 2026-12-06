@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Odznacz, aby ukryć w Likhtar. W Home Assistant nic się nie zmieni.</string>
     <string name="settings_watch_kinogra">Kinogra: prawda czy fałsz</string>
     <string name="settings_watch_kinogra_subtitle">Pytania o filmach między rzędami Kina, na stronach serwisów i w Likhtariku</string>
+    <string name="settings_keys_sleep">Wyłącznik czasowy: +20 min</string>
+    <string name="settings_keys_sleep_cancel">Anuluj wyłącznik czasowy</string>
+    <string name="settings_keys_music">Tryb muzyki</string>
+    <string name="settings_keys_music_access">Tytuły utworów w trybie muzyki</string>
+    <string name="settings_keys_music_access_subtitle">Zezwól LIKHTAR na dostęp do powiadomień: bez tego tryb muzyki pokazuje tylko zegar</string>
+    <string name="settings_keys_music_access_action">Otwórz</string>
 </resources>

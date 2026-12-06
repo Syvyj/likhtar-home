@@ -23,12 +23,36 @@ import kotlinx.coroutines.launch
 object AssistantTimers {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var sleepJob: Job? = null
+    /** Коли приспати (`elapsedRealtime`); 0 — таймера немає. */
+    private var sleepAt = 0L
 
     /** Вимкнути (приспати) приставку через [minutes]; 0 — зараз. Новий таймер заміняє старий. */
-    fun sleepIn(minutes: Int) {
+    fun sleepIn(minutes: Int) = sleepAtMs(android.os.SystemClock.elapsedRealtime() + minutes.coerceAtLeast(0) * 60_000L)
+
+    /** Кнопка пульта: таймера немає — [minutes] від зараз, є — ще [minutes] до нього. Повертає хвилини, що лишились. */
+    fun addSleep(minutes: Int): Int {
+        val now = android.os.SystemClock.elapsedRealtime()
+        sleepAtMs(maxOf(sleepAt, now) + minutes * 60_000L)
+        return sleepLeftMinutes()
+    }
+
+    /** Скасувати; `false` — і так не було. */
+    fun cancelSleep(): Boolean {
+        val had = sleepAt != 0L
         sleepJob?.cancel()
+        sleepAt = 0L
+        return had
+    }
+
+    /** Хвилин до сну, з округленням угору (19:30 → 20). */
+    private fun sleepLeftMinutes(): Int = ((sleepAt - android.os.SystemClock.elapsedRealtime() + 59_999) / 60_000).toInt()
+
+    private fun sleepAtMs(at: Long) {
+        sleepJob?.cancel()
+        sleepAt = at
         sleepJob = scope.launch {
-            delay(minutes.coerceAtLeast(0) * 60_000L)
+            delay((at - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0))
+            sleepAt = 0L
             Log.i(TAG, "таймер сну")
             HomeKeyService.sleepNow()
         }

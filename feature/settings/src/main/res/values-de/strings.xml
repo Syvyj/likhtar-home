@@ -445,4 +445,10 @@
     <string name="settings_phone_ha_devices_hint">Häkchen entfernen, um in Likhtar auszublenden. In Home Assistant ändert sich nichts.</string>
     <string name="settings_watch_kinogra">Kinogra: wahr oder falsch</string>
     <string name="settings_watch_kinogra_subtitle">Filmquiz zwischen Kino-Reihen, auf Streamingseiten und in Likhtaryk</string>
+    <string name="settings_keys_sleep">Sleep-Timer: +20 Min.</string>
+    <string name="settings_keys_sleep_cancel">Sleep-Timer abbrechen</string>
+    <string name="settings_keys_music">Musikmodus</string>
+    <string name="settings_keys_music_access">Songtitel im Musikmodus</string>
+    <string name="settings_keys_music_access_subtitle">Erlaube LIKHTAR Zugriff auf Benachrichtigungen: ohne ihn zeigt der Musikmodus nur die Uhr</string>
+    <string name="settings_keys_music_access_action">Öffnen</string>
 </resources>
