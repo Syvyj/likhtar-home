@@ -2,7 +2,7 @@
 
 <img src="docs/stats/zh-CN.svg" width="880" alt="Likhtar Home">
 
-[![下载](https://img.shields.io/github/downloads/Syvyj/likhtar-home/total?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E4%B8%8B%E8%BD%BD)](https://github.com/Syvyj/likhtar-home/releases) [![星标](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E6%98%9F%E6%A0%87)](https://github.com/Syvyj/likhtar-home/stargazers) [![版本](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E7%89%88%E6%9C%AC)](https://github.com/Syvyj/likhtar-home/releases/latest)
+[![星标](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E6%98%9F%E6%A0%87)](https://github.com/Syvyj/likhtar-home/stargazers) [![版本](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E7%89%88%E6%9C%AC)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — 你的电视，你的家。](docs/readme-hero-en.webp)
 

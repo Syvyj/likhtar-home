@@ -2,7 +2,7 @@ Leer en: [English](README.md) · [Українська](README.uk.md) · [Deutsc
 
 <img src="docs/stats/es.svg" width="880" alt="Likhtar Home">
 
-[![descargas](https://img.shields.io/github/downloads/Syvyj/likhtar-home/total?style=flat-square&labelColor=27231E&color=F5BE4F&label=descargas)](https://github.com/Syvyj/likhtar-home/releases) [![estrellas](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=estrellas)](https://github.com/Syvyj/likhtar-home/stargazers) [![versión](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=versi%C3%B3n)](https://github.com/Syvyj/likhtar-home/releases/latest)
+[![estrellas](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=estrellas)](https://github.com/Syvyj/likhtar-home/stargazers) [![versión](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=versi%C3%B3n)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — Tu televisor. Tu hogar.](docs/readme-hero-en.webp)
 

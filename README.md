@@ -2,7 +2,7 @@ Read in: **English** · [Українська](README.uk.md) · [Deutsch](README
 
 <img src="docs/stats/en.svg" width="880" alt="Likhtar Home">
 
-[![downloads](https://img.shields.io/github/downloads/Syvyj/likhtar-home/total?style=flat-square&labelColor=27231E&color=F5BE4F&label=downloads)](https://github.com/Syvyj/likhtar-home/releases) [![stars](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=stars)](https://github.com/Syvyj/likhtar-home/stargazers) [![release](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=release)](https://github.com/Syvyj/likhtar-home/releases/latest)
+[![stars](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=stars)](https://github.com/Syvyj/likhtar-home/stargazers) [![release](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=release)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — Your TV. Your home.](docs/readme-hero-en.webp)
 
