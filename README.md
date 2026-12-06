@@ -53,9 +53,9 @@ classic way.
 | Make it your home screen | Press *Make Likhtar your home screen* inside the app. One confirmation on the TV, no computer. |
 | Go back to stock | *Settings → Home → HOME button → Bring back the stock home screen.* One button. |
 
-Requires Android TV or Google TV 7.0 or newer; the UI is laid out for 1080p and scales to 720p and
-4K. The devices we have tested are [listed below](#tested-on). How a TV lets another app become the
-home screen differs between manufacturers, so the switch can behave differently on yours.
+Works on TVs and set-top boxes with Android TV or Google TV, Android 7.0 and newer. The UI is laid
+out for 1080p and scales to 720p and 4K. How a TV lets another app become the home screen differs
+between manufacturers, so the switch can behave a little differently on yours. See [where it runs](#where-it-runs).
 
 ## Safe to try, easy to undo
 
@@ -157,16 +157,19 @@ again (Settings → Home → HOME button).
 
 **How do I play my own games?** See [docs/games.md](docs/games.md). Likhtar does not include or download any games.
 
-**Which languages?** The interface follows your TV: English, Ukrainian or Polish.
+**Which languages?** The interface follows your TV: English or Ukrainian.
 
-## Tested on
+## Where it runs
+
+Likhtar Home runs on TVs and set-top boxes with Android TV or Google TV, Android 7.0 and newer. The
+devices below are examples of where we have tested it, not a list of the only ones that work.
 
 | Device | Android | Status |
 |---|---|---|
 | Skyworth / RockTek Google TV box (4K) | 14 | Daily use since August 2026 |
 | Android Studio Google TV emulator | 14 | Every release |
 
-Tried it on another TV or box? Open an issue with the model and what worked — the list grows with you.
+Running it on another TV or box? [Open an issue](https://github.com/Syvyj/likhtar-home/issues) with the model and what worked or didn't — it helps us fix quirks and grows the list.
 
 ## For developers
 

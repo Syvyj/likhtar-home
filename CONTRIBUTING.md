@@ -12,7 +12,7 @@ Open an [issue](https://github.com/Syvyj/likhtar-home/issues). For a bug, please
 - what you pressed on the remote and what happened instead.
 
 **Tried it on another TV or box?** An issue with the model and what worked, or didn't, is just as
-useful. That is how the [Tested on](README.md#tested-on) list grows.
+useful. That is how the [Where it runs](README.md#where-it-runs) list grows.
 
 ## Pull requests
 
