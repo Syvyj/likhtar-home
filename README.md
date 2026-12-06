@@ -1,10 +1,12 @@
+**English** · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md)
+
 ![Likhtar Home — Your TV. Your home.](docs/readme-hero-en.webp)
 
 # Likhtar Home
 
 A calm home screen for Android TV and Google TV. Your films, games and apps close at hand, without the noise.
 
-[Explore features ↓](#make-yourself-at-home) · [How to install ↓](#install) · [Українська](README.uk.md) · [Website](https://likhtar.syvyj.dev/)
+[Explore features ↓](#make-yourself-at-home) · [How to install ↓](#install) · [Website](https://likhtar.syvyj.dev/)
 
 Android TV / Google TV · Android 7.0+ · GPL-3.0
 

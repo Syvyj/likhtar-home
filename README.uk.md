@@ -1,10 +1,12 @@
+[English](README.md) · **Українська** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md)
+
 ![Likhtar Home — Ваш телевізор. Ваш дім.](docs/readme-hero-uk.webp)
 
 # Likhtar Home
 
 Спокійний домашній екран для Android TV і Google TV: кіно, ігри й улюблені застосунки під рукою, без зайвого шуму.
 
-[Можливості ↓](#влаштовуйтеся-вдома) · [Як встановити ↓](#встановлення) · [English](README.md) · [Сайт](https://likhtar.syvyj.dev/uk/)
+[Можливості ↓](#влаштовуйтеся-вдома) · [Як встановити ↓](#встановлення) · [Сайт](https://likhtar.syvyj.dev/uk/)
 
 Android TV / Google TV · Android 7.0+ · GPL-3.0
 
