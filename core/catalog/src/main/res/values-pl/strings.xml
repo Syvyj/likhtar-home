@@ -109,7 +109,7 @@
     <string name="catalog_media_status_tmdb">Szukam tytułów w TMDB… (plików: %1$d)</string>
     <string name="catalog_media_summary">Plików: %1$d, tytułów: %2$d</string>
     <string name="catalog_media_summary_other">, nierozpoznanych: %1$d</string>
-    <string name="catalog_because_liked">Bo spodobało się „%1$s”</string>
+    <string name="catalog_because_liked">Podobne do tego, co Ci się spodobało</string>
     <string name="catalog_mood_gems">Ukryte perełki</string>
     <string name="catalog_mood_short">Do 100 minut</string>
     <string name="catalog_mood_true">Na faktach</string>

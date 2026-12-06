@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="cinema_prep_looking">Recherche de la source…</string>
+    <string name="cinema_prep_slow">Source lente pour cette qualité — recherche d\'une source plus rapide</string>
+    <string name="cinema_prep_measuring">Mesure du débit</string>
+    <string name="cinema_picker_more">Recherche en cours…</string>
+    <string name="cinema_source_dead">Cette source ne répond pas. Essayez une autre entrée.</string>
+    <string name="cinema_prep_connecting">Connexion à la source</string>
+    <string name="cinema_prep_waiting">En attente des premières données</string>
+    <plurals name="cinema_stat_links" tools:ignore="ImpliedQuantity">
+        <item quantity="one">connexion</item>
+        <item quantity="many">connexions</item>
+        <item quantity="other">connexions</item>
+    </plurals>
+    <plurals name="cinema_stat_sources" tools:ignore="ImpliedQuantity">
+        <item quantity="one">source</item>
+        <item quantity="many">sources</item>
+        <item quantity="other">sources</item>
+    </plurals>
+    <plurals name="cinema_own_dead">
+        <item quantity="one">Source trop lente : %1$d connexion, %2$s sur %3$s Mbit/s requis. Choisissez-en une autre</item>
+        <item quantity="many">Source trop lente : %1$d connexions, %2$s sur %3$s Mbit/s requis. Choisissez-en une autre</item>
+        <item quantity="other">Source trop lente : %1$d connexions, %2$s sur %3$s Mbit/s requis. Choisissez-en une autre</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Instalador de Likhtar</string>
+    <string name="prepare_title">En la TV, una sola vez</string>
+    <string name="prepare_steps">1. Ajustes → Sistema → Información: pulsa OK siete veces en «Compilación de Android TV OS».\n2. Ajustes → Sistema → Opciones para desarrolladores: activa «Depuración USB» (en algunas TV, «Depuración de red»).\n3. Conecta el móvil al mismo Wi-Fi que la TV.</string>
+    <string name="scan">Buscar la TV</string>
+    <string name="scanning">Buscando…</string>
+    <string name="scan_none">No se encontró la TV. Comprueba la depuración o introduce la dirección de Ajustes → Red de la TV.</string>
+    <string name="scan_no_wifi">El móvil no está conectado al Wi-Fi.</string>
+    <string name="address">Dirección de la TV</string>
+    <string name="install">Instalar Likhtar</string>
+    <string name="install_again">Volver a instalar</string>
+    <string name="status_connecting">Conectando a la TV…</string>
+    <string name="status_approve">En la TV: marca «Permitir siempre desde este ordenador» y pulsa Permitir.</string>
+    <string name="status_downloading">Descargando la última versión de Likhtar…</string>
+    <string name="status_installing">Instalando en la TV…</string>
+    <string name="status_done">Listo. Likhtar está abierto en la TV y ofrecerá ser la pantalla de inicio; la TV pedirá permitir la depuración otra vez, para Likhtar.</string>
+    <string name="error_port">La TV no responde en el puerto 5555. ¿Está activa la depuración y es correcta la dirección?</string>
+    <string name="error_approve">No se permitió la depuración en la TV. Pulsa Instalar de nuevo y permítela.</string>
+    <string name="error_tls">Esta TV solo admite depuración inalámbrica con vinculación, aún no compatible con esta aplicación. Instala con Downloader o una memoria USB.</string>
+    <string name="error_connection">Se perdió la conexión con la TV. Inténtalo de nuevo.</string>
+    <string name="error_download">No se pudo descargar Likhtar. Revisa la conexión a internet del móvil.</string>
+    <string name="error_checksum">El archivo descargado no coincide con la versión publicada. Inténtalo más tarde.</string>
+    <string name="error_install">La TV rechazó la instalación:</string>
+</resources>

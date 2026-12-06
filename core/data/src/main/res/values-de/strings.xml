@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_weather_clear">Klar</string>
+    <string name="data_weather_partly_cloudy">Leicht bewölkt</string>
+    <string name="data_weather_cloudy">Bewölkt</string>
+    <string name="data_weather_fog">Nebel</string>
+    <string name="data_weather_drizzle">Nieselregen</string>
+    <string name="data_weather_rain">Regen</string>
+    <string name="data_weather_snow">Schnee</string>
+    <string name="data_weather_showers">Schauer</string>
+    <string name="data_weather_snowfall">Schneefall</string>
+    <string name="data_weather_thunderstorm">Gewitter</string>
+    <string name="data_weather_condition_wind">%1$s · Wind %2$d m/s</string>
+    <string name="data_daypart_morning">Morgen</string>
+    <string name="data_daypart_day">Nachmittag</string>
+    <string name="data_daypart_evening">Abend</string>
+    <string name="data_today">heute</string>
+    <string name="data_tomorrow">morgen</string>
+    <string name="data_action_play">Ansehen</string>
+    <string name="data_action_services">Verfügbare Dienste</string>
+    <string name="data_action_sources">Optionen</string>
+    <string name="data_action_watchlist">Zur Merkliste</string>
+    <string name="data_action_franchise">Filmreihe</string>
+    <string name="data_remapper_button_mapper_note">Belegt jede Fernbedienungstaste neu; kostenlose Version verfügbar</string>
+    <string name="data_remapper_tvquickactions_note">Für Android TV, unterstützt langes Drücken</string>
+    <string name="data_open_with">Öffnen mit</string>
+    <string name="data_roms_no_emulator">Installieren Sie RetroArch oder Lemuroid für dieses Spiel.</string>
+    <string name="data_roms_launch_failed">Spiel konnte nicht gestartet werden. Öffnen Sie RetroArch einmal und laden Sie den Core für diese Konsole: Online Updater → Core Downloader.</string>
+    <string name="data_drop_incomplete">„%1$s“ unvollständig empfangen</string>
+    <string name="data_drop_failed">„%1$s“ nicht empfangen: %2$s</string>
+    <string name="data_drop_connection_lost">Verbindung unterbrochen</string>
+</resources>

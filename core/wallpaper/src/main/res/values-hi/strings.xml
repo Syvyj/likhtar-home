@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_provider_plain">वॉलपेपर नहीं</string>
+    <string name="wallpaper_provider_bundled">पहले से मौजूद पृष्ठभूमियाँ</string>
+    <string name="wallpaper_provider_manifest">ऑनलाइन संग्रह</string>
+    <string name="wallpaper_provider_bing">Bing की आज की तस्वीर</string>
+    <string name="wallpaper_provider_themed">थीम</string>
+    <string name="wallpaper_provider_mix">सभी स्रोतों का मिश्रण</string>
+    <string name="wallpaper_theme_nature">प्रकृति</string>
+    <string name="wallpaper_theme_animals">जानवर</string>
+    <string name="wallpaper_theme_cities">शहर</string>
+    <string name="wallpaper_theme_space">अंतरिक्ष</string>
+    <string name="wallpaper_theme_mix">मिश्रण</string>
+</resources>

@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Ряди «Бо сподобалось «X»»: список вподобаного на приставці й картки ряду. */
+/** Ряд «Схоже на те, що вам сподобалось»: список вподобаного на приставці й картки ряду. */
 class LikedRowsTest {
     private fun movie(id: Int) = CatalogItem(tmdbId = id, kind = TitleKind.MOVIE, title = "M$id", year = "2020")
     private fun show(id: Int) = CatalogItem(tmdbId = id, kind = TitleKind.TV, title = "S$id", year = "2020")
@@ -28,12 +28,13 @@ class LikedRowsTest {
         assertEquals(39, list.first().tmdbId)
     }
 
-    @Test fun `ряд без самого тайтлу й без іншого вподобаного`() {
-        val recs = listOf(movie(1), movie(2), movie(3), movie(4), movie(5), movie(6), movie(2))
-        val items = likedRowItems(movie(1), recs, liked = listOf(movie(1), movie(3)))
-        assertEquals(listOf(2, 4, 5, 6), items.map { it.tmdbId })
+    @Test fun `один ряд за всім вподобаним — без вподобаного, спільне вище, далі по черзі`() {
+        val a = listOf(movie(1), movie(2), movie(3), movie(4))
+        val b = listOf(movie(10), movie(3), movie(11), movie(12))
+        val items = likedRowItems(listOf(a, b), liked = listOf(movie(1), movie(10)))
+        assertEquals(listOf(3, 2, 11, 4, 12), items.map { it.tmdbId })
     }
 
     @Test fun `мало схожого — ряду немає`() =
-        assertTrue(likedRowItems(movie(1), listOf(movie(2), movie(3)), liked = emptyList()).isEmpty())
+        assertTrue(likedRowItems(listOf(listOf(movie(2), movie(3))), liked = emptyList()).isEmpty())
 }

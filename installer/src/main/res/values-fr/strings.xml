@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Installateur Likhtar</string>
+    <string name="prepare_title">Sur la TV, une seule fois</string>
+    <string name="prepare_steps">1. Paramètres → Système → À propos : appuyez sept fois sur OK sur « Build Android TV OS ».\n2. Paramètres → Système → Options pour les développeurs : activez « Débogage USB » (ou « Débogage réseau »).\n3. Gardez le téléphone sur le même Wi-Fi que la TV.</string>
+    <string name="scan">Rechercher la TV</string>
+    <string name="scanning">Recherche…</string>
+    <string name="scan_none">Aucune TV trouvée. Vérifiez le débogage ou entrez l\'adresse de Paramètres → Réseau sur la TV.</string>
+    <string name="scan_no_wifi">Le téléphone n\'est pas en Wi-Fi.</string>
+    <string name="address">Adresse de la TV</string>
+    <string name="install">Installer Likhtar</string>
+    <string name="install_again">Réinstaller</string>
+    <string name="status_connecting">Connexion à la TV…</string>
+    <string name="status_approve">Sur la TV : cochez « Toujours autoriser depuis cet ordinateur », puis Autoriser.</string>
+    <string name="status_downloading">Téléchargement de la dernière version de Likhtar…</string>
+    <string name="status_installing">Installation sur la TV…</string>
+    <string name="status_done">Terminé. Likhtar est ouvert sur la TV et proposera de devenir l\'écran d\'accueil ; la TV demandera encore l\'autorisation de débogage pour Likhtar.</string>
+    <string name="error_port">La TV ne répond pas sur le port 5555. Débogage activé et adresse correcte ?</string>
+    <string name="error_approve">Débogage non autorisé sur la TV. Réappuyez sur Installer et autorisez-le.</string>
+    <string name="error_tls">Cette TV exige le débogage sans fil avec appairage, pas encore pris en charge. Installez via Downloader ou une clé USB.</string>
+    <string name="error_connection">Connexion à la TV perdue. Réessayez.</string>
+    <string name="error_download">Téléchargement de Likhtar impossible. Vérifiez Internet sur le téléphone.</string>
+    <string name="error_checksum">Le fichier téléchargé ne correspond pas à la version publiée. Réessayez plus tard.</string>
+    <string name="error_install">La TV a refusé l\'installation :</string>
+</resources>

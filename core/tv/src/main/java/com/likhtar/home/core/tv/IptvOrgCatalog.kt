@@ -39,12 +39,12 @@ class IptvOrgCatalog @Inject constructor(
                 if (code.uppercase() in BLOCKED_COUNTRIES) return@mapNotNull null
                 TvCountry(
                     code = code,
-                    // Назва українською з системи: iptv-org віддає англійську, і в
-                    // налаштуваннях стояли «Afghanistan, Aland, Albania».
-                    name = ukrainianName(code) ?: item.optString("name").ifBlank { code },
+                    // Назва мовою інтерфейсу з системи: iptv-org віддає англійську, а жорстко
+                    // українська стояла й в англійському лаунчері.
+                    name = countryName(code) ?: item.optString("name").ifBlank { code },
                     flag = item.optString("flag"),
                 )
-            }.sortedWith(compareBy(java.text.Collator.getInstance(UKRAINIAN)) { it.name })
+            }.sortedWith(compareBy(java.text.Collator.getInstance()) { it.name })
         }.getOrDefault(emptyList())
     }
 
@@ -172,16 +172,14 @@ class IptvOrgCatalog @Inject constructor(
     }
 }
 
-private val UKRAINIAN = java.util.Locale("uk")
-
 /**
- * «UA» → «Україна»; `null`, коли код не з ISO-переліку: на такий система вертає
+ * «UA» → «Україна» (мовою [locale]); `null`, коли код не з ISO-переліку: на такий система вертає
  * «Невідомий регіон», і він ставав би назвою.
  */
-internal fun ukrainianName(code: String): String? {
+internal fun countryName(code: String, locale: java.util.Locale = java.util.Locale.getDefault()): String? {
     val iso = code.uppercase()
     if (iso !in ISO_COUNTRIES) return null
-    return java.util.Locale("", iso).getDisplayCountry(UKRAINIAN)
+    return java.util.Locale("", iso).getDisplayCountry(locale)
         .takeIf { it.isNotBlank() && !it.equals(iso, ignoreCase = true) }
 }
 

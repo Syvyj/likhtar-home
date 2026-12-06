@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">Alle Apps</string>
+    <string name="home_my_home">Smart Home</string>
+    <string name="home_likhtar_sections">LIKHTAR HOME</string>
+    <string name="home_apps_and_sections">Ihre Apps und Bereiche</string>
+    <string name="home_all_devices">Alle Geräte</string>
+    <string name="home_close_panel">Schließen</string>
+    <string name="home_smart_subtitle">Ihr Zuhause griffbereit</string>
+    <string name="home_smart_temp_title">TEMPERATUR ZU HAUSE</string>
+    <string name="home_quick_settings">Schnelleinstellungen</string>
+    <string name="home_all_settings">Alle Einstellungen</string>
+    <string name="home_desktop_subtitle">Layout der Startseite</string>
+    <string name="home_rows_group">STARTSEITENLAYOUT</string>
+    <string name="home_extra_rows_group">WEITERE REIHEN</string>
+    <string name="home_layout_mode">Layout</string>
+    <string name="home_layout_two_rows">Zwei Reihen</string>
+    <string name="home_layout_one_row">Eine Reihe</string>
+    <string name="home_row_position_group">REIHENPOSITION</string>
+    <string name="home_row_position_top">Oben</string>
+    <string name="home_row_position_middle">Mitte</string>
+    <string name="home_row_position_bottom">Unten</string>
+    <string name="home_row_position_minimal">Minimal</string>
+    <string name="home_row_position_hint">← → Höhe anpassen</string>
+    <string name="home_row_move">Reihe verschieben</string>
+    <string name="home_row_move_up">Reihe nach oben ↑</string>
+    <string name="home_row_move_down">Reihe nach unten ↓</string>
+    <string name="home_row_hide">Reihe ausblenden</string>
+    <string name="home_row_show_apps">Reihe „Ihre Apps“ anzeigen</string>
+    <string name="home_restore_hidden_apps">Ausgeblendete Apps wiederherstellen</string>
+    <string name="home_app_move">Verschieben</string>
+    <string name="home_app_open">Öffnen</string>
+    <string name="home_app_move_left">Nach links ←</string>
+    <string name="home_app_move_right">Nach rechts →</string>
+    <string name="home_app_hide">Ausblenden</string>
+    <string name="home_likhtar_permanent_note">Die Reihe „LIKHTAR HOME“ lässt sich nicht ausblenden</string>
+    <string name="home_tile_live_tv">Live-TV</string>
+    <string name="home_tile_search">Suche</string>
+    <string name="home_ua_arrived_title">Jetzt auf Ukrainisch: %1$s</string>
+    <string name="home_ua_arrived_waiting_since">Sie warten seit %1$s</string>
+    <string name="home_ua_arrived_waited">Darauf haben Sie gewartet</string>
+    <string name="home_torch_title">Likhtaryk</string>
+    <string name="home_torch_subtitle">Ihr Filmberater</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_recent_channels">Letzte Sender</string>
+    <string name="home_recent_channels_empty">Angesehene Sender erscheinen hier</string>
+    <string name="home_channel_pinned">Angeheftet</string>
+    <string name="home_recent_searches">Letzte Suchanfragen</string>
+    <string name="home_new_search">Neue Suche</string>
+    <string name="home_smart_now">Zuhause gerade</string>
+    <string name="home_smart_empty">Home Assistant in Einstellungen verbinden</string>
+    <string name="home_device_on">Ein</string>
+    <string name="home_device_off">Aus</string>
+    <string name="home_device_unavailable">Keine Verbindung</string>
+    <string name="home_continue_watching">Weiterschauen</string>
+    <string name="home_continue_watching_empty">Nicht zu Ende Gesehenes erscheint hier</string>
+    <string name="home_continue_reality">Reality-Shows weiterschauen</string>
+    <string name="home_continue_reality_empty">Begonnene Shows erscheinen hier</string>
+    <string name="home_all_history">Gesamter Verlauf</string>
+    <string name="home_your_games">Ihre Spiele</string>
+    <string name="home_your_apps">Ihre Apps</string>
+    <string name="home_your_apps_empty">Installierte Apps erscheinen hier</string>
+    <string name="home_weather_loading">Wetter wird geladen…</string>
+    <string name="home_weather_attribution">Daten: Open-Meteo</string>
+    <string name="home_weather_feels_like">Gefühlt %1$s</string>
+    <string name="home_weather_wind">Wind</string>
+    <string name="home_weather_gusts">Böen</string>
+    <string name="home_weather_humidity">Luftfeuchte</string>
+    <string name="home_weather_clouds">Bewölkung</string>
+    <string name="home_weather_pressure">Luftdruck</string>
+    <string name="home_weather_uv_index">UV-Index</string>
+    <string name="home_weather_sunrise">Sonnenaufgang</string>
+    <string name="home_weather_sunset">Sonnenuntergang</string>
+    <string name="home_weather_mps">%1$s m/s</string>
+    <string name="home_weather_hpa">%1$s hPa</string>
+    <string name="home_weather_hourly">Nächste 24 Stunden</string>
+    <string name="home_weather_days">Kommende Tage</string>
+    <string name="home_weather_day_wind">Wind %1$s m/s</string>
+    <string name="home_weather_day_uv">UV %1$s</string>
+    <string name="home_weather_week">Woche</string>
+    <string name="home_weather_today">Heute</string>
+    <string name="home_weather_day_hours">%1$s stündlich</string>
+    <string name="home_weather_umbrella_take">Regenschirm mitnehmen</string>
+    <string name="home_weather_umbrella_maybe">Regenschirm zur Sicherheit</string>
+    <string name="home_weather_umbrella_no">Kein Regenschirm nötig</string>
+    <string name="home_weather_rain_at">Regen wohl um %1$s — %2$d %%</string>
+    <string name="home_weather_rain_little">Kaum Regen: bis %1$d %%</string>
+    <string name="home_weather_dry">Den ganzen Tag trocken</string>
+    <string name="home_torch_suggests">Likhtaryk schlägt vor</string>
+    <string name="home_ask_ukrainian">Neu auf Ukrainisch</string>
+    <string name="home_open_torch">Likhtaryk</string>
+    <string-array name="home_asks">
+        <item>Etwas Leichtes für heute Abend</item>
+        <item>Ein zweistündiger Krimi</item>
+        <item>Eine Komödie für die ganze Familie</item>
+        <item>Ein Thriller zum Miträtseln</item>
+        <item>Etwas Gemütliches und Ruhiges</item>
+        <item>Eine sehenswerte Doku</item>
+        <item>Ein Sci-Fi-Film für heute Abend</item>
+        <item>Eine kurze Serie fürs Wochenende</item>
+        <item>Ein Klassiker, den Sie noch nicht kennen</item>
+        <item>Etwas mit überraschendem Ende</item>
+    </string-array>
+    <string name="home_support">Entwickler unterstützen</string>
+    <string name="home_update">Update %1$s</string>
+    <string name="home_devices">Geräte</string>
+    <string name="home_network_settings">Netzwerk</string>
+    <string name="home_android_settings">Android-Einstellungen</string>
+</resources>

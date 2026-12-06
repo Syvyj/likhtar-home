@@ -75,6 +75,12 @@ private fun shiftDay(iso: String, days: Int): String = runCatching {
 const val ROUND_SIZE = 10
 
 /** Сьогоднішній раунд і що в ньому вже відповіли: `answers[i]` — чи вгадав i-те. */
+/** Кіногра на екранах — раз на 4 години, інакше вона в кожному розділі. */
+const val TRIVIA_GAP_MS = 4 * 60 * 60 * 1000L
+
+/** Час вийшов або годинник пішов назад (тоді показ дозволено, щоб не завмерло назавжди). */
+fun triviaDue(lastShownAt: Long, now: Long): Boolean = now - lastShownAt !in 0 until TRIVIA_GAP_MS
+
 data class TriviaDay(
     val date: String = "",
     val round: List<TriviaStatement> = emptyList(),
@@ -159,6 +165,11 @@ class TriviaRepository @Inject constructor(
 
     private fun seen(): Set<String> = prefs.getStringSet(KEY_SEEN, emptySet()).orEmpty().toSet()
 
+    /** Кіногра на екранах (не Ліхтарик) — не частіше [TRIVIA_GAP_MS]; [markShown] — щойно показали. */
+    fun due(now: Long = System.currentTimeMillis()): Boolean = triviaDue(prefs.getLong(KEY_SHOWN_AT, 0L), now)
+
+    fun markShown(now: Long = System.currentTimeMillis()) = prefs.edit { putLong(KEY_SHOWN_AT, now) }
+
     private companion object {
         const val ASSET = "trivia_uk.json"
         const val KEY_DATE = "date"
@@ -166,6 +177,7 @@ class TriviaRepository @Inject constructor(
         const val KEY_SEEN = "seen"
         const val KEY_STREAK = "streak"
         const val KEY_STREAK_DATE = "streak_date"
+        const val KEY_SHOWN_AT = "shown_at"
 
         fun today(): String = java.time.LocalDate.now().toString()
     }

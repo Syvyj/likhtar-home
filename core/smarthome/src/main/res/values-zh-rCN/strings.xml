@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smarthome_scene">场景</string>
+    <string name="smarthome_on">开</string>
+    <string name="smarthome_off">关</string>
+    <plurals name="smarthome_devices">
+        
+        <item quantity="other">%1$d 台设备</item>
+    </plurals>
+    <string name="smarthome_command_done">命令已完成</string>
+    <string name="smarthome_not_configured">未设置 Home Assistant</string>
+    <string name="smarthome_no_connection">无连接</string>
+    <string name="smarthome_not_controllable">无法控制 %1$s</string>
+    <string name="smarthome_error_token">令牌被拒绝（401/403）。请新建长期访问令牌。</string>
+    <string name="smarthome_error_not_found">此地址似乎不是 Home Assistant（404）。语音功能需启用 Assist。</string>
+    <string name="smarthome_error_code">Home Assistant 返回代码 %1$d。</string>
+    <string name="smarthome_filter_replace">%1$d %% — 该更换了</string>
+    <string name="smarthome_printer">3D 打印机</string>
+    <string name="smarthome_printer_offline">离线</string>
+    <string name="smarthome_printer_printing">正在打印</string>
+    <string name="smarthome_printer_paused">已暂停</string>
+    <string name="smarthome_printer_preparing">准备中</string>
+    <string name="smarthome_printer_finished">完成</string>
+    <string name="smarthome_printer_failed">打印失败</string>
+    <string name="smarthome_printer_idle">未在打印</string>
+    <string name="smarthome_remaining">剩余 %1$s</string>
+    <string name="smarthome_nozzle">喷嘴 %1$d °C</string>
+    <string name="smarthome_bed">热床 %1$d °C</string>
+    <string name="smarthome_hours">%1$d 小时</string>
+    <string name="smarthome_minutes">%1$d 分钟</string>
+    <string name="smarthome_auth_no_refresh">HA 未提供刷新令牌</string>
+    <string name="smarthome_auth_http">HA 返回 %1$d %2$s</string>
+    <string name="smarthome_brand">Likhtar</string>
+    <string name="smarthome_link_tagline">电视主页</string>
+    <string name="smarthome_link_title">连接 Home Assistant</string>
+    <string name="smarthome_link_intro">输入 Home Assistant 地址。接下来会打开常规登录页，在该页输入密码，电视不会获取密码。</string>
+    <string name="smarthome_link_sign_in">登录 Home Assistant</string>
+    <string name="smarthome_link_bad_url">地址格式应为 http://192.168.0.10:8123</string>
+    <string name="smarthome_link_failed_title">未成功</string>
+    <string name="smarthome_link_expired">链接已过期。</string>
+    <string name="smarthome_link_retry">请重新打开电视上的二维码。</string>
+    <string name="smarthome_link_done_title">完成</string>
+    <string name="smarthome_link_done">Likhtar 已连接 Home Assistant。请返回电视。</string>
+    <string name="smarthome_link_code_rejected">HA 未接受验证码</string>
+</resources>
+

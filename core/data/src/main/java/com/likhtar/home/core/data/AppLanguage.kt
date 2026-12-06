@@ -39,7 +39,12 @@ object AppLanguage {
         val language = get(base)
         if (language.isNotBlank()) {
             // Країну системи лишаємо: від неї майстер і ContentLocale беруть країну за замовчуванням.
-            val locale = Locale(language, base.resources.configuration.locales[0].country)
+            // Китайська — спрощена явно: zh-US чи zh-UA система добудовує до традиційної (Hant),
+            // і values-zh-rCN не підхоплювався.
+            val country = base.resources.configuration.locales[0].country
+            val locale = runCatching {
+                Locale.Builder().setLanguage(language).setScript(if (language == "zh") "Hans" else "").setRegion(country).build()
+            }.getOrElse { Locale(language, country) }
             Locale.setDefault(locale)
             config.setLocale(locale)
         }

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">सभी ऐप्स</string>
+    <string name="home_my_home">स्मार्ट होम</string>
+    <string name="home_likhtar_sections">LIKHTAR HOME</string>
+    <string name="home_apps_and_sections">आपके ऐप्स और सेक्शन</string>
+    <string name="home_all_devices">सभी डिवाइस</string>
+    <string name="home_close_panel">बंद करें</string>
+    <string name="home_smart_subtitle">आपका घर, आपके पास</string>
+    <string name="home_smart_temp_title">घर का तापमान</string>
+    <string name="home_quick_settings">झटपट सेटिंग</string>
+    <string name="home_all_settings">सभी सेटिंग</string>
+    <string name="home_desktop_subtitle">होम स्क्रीन का लेआउट</string>
+    <string name="home_rows_group">होम लेआउट</string>
+    <string name="home_extra_rows_group">और पंक्तियाँ</string>
+    <string name="home_layout_mode">लेआउट</string>
+    <string name="home_layout_two_rows">दो पंक्तियाँ</string>
+    <string name="home_layout_one_row">एक पंक्ति</string>
+    <string name="home_row_position_group">पंक्ति की जगह</string>
+    <string name="home_row_position_top">ऊपर</string>
+    <string name="home_row_position_middle">बीच में</string>
+    <string name="home_row_position_bottom">नीचे</string>
+    <string name="home_row_position_minimal">न्यूनतम</string>
+    <string name="home_row_position_hint">← → से ऊँचाई बदलें</string>
+    <string name="home_row_move">पंक्ति खिसकाएँ</string>
+    <string name="home_row_move_up">पंक्ति ऊपर करें ↑</string>
+    <string name="home_row_move_down">पंक्ति नीचे करें ↓</string>
+    <string name="home_row_hide">पंक्ति छिपाएँ</string>
+    <string name="home_row_show_apps">“आपके ऐप्स” पंक्ति दिखाएँ</string>
+    <string name="home_restore_hidden_apps">छिपे ऐप्स बहाल करें</string>
+    <string name="home_app_move">खिसकाएँ</string>
+    <string name="home_app_open">खोलें</string>
+    <string name="home_app_move_left">बाएँ करें ←</string>
+    <string name="home_app_move_right">दाएँ करें →</string>
+    <string name="home_app_hide">छिपाएँ</string>
+    <string name="home_likhtar_permanent_note">“LIKHTAR HOME” पंक्ति छिपा नहीं सकते</string>
+    <string name="home_tile_live_tv">लाइव टीवी</string>
+    <string name="home_tile_search">खोजें</string>
+    <string name="home_ua_arrived_title">अब यूक्रेनी में: %1$s</string>
+    <string name="home_ua_arrived_waiting_since">आप %1$s से इंतज़ार कर रहे थे</string>
+    <string name="home_ua_arrived_waited">आपको इसका इंतज़ार था</string>
+    <string name="home_torch_title">Likhtaryk</string>
+    <string name="home_torch_subtitle">आपका फ़िल्म सलाहकार</string>
+    <string name="home_settings">सेटिंग</string>
+    <string name="home_recent_channels">हाल के चैनल</string>
+    <string name="home_recent_channels_empty">आपके देखे चैनल यहाँ दिखेंगे</string>
+    <string name="home_channel_pinned">पिन किया गया</string>
+    <string name="home_recent_searches">हाल की खोजें</string>
+    <string name="home_new_search">नई खोज</string>
+    <string name="home_smart_now">घर में अभी</string>
+    <string name="home_smart_empty">सेटिंग में Home Assistant जोड़ें</string>
+    <string name="home_device_on">चालू</string>
+    <string name="home_device_off">बंद</string>
+    <string name="home_device_unavailable">कनेक्शन नहीं है</string>
+    <string name="home_continue_watching">देखना जारी रखें</string>
+    <string name="home_continue_watching_empty">अधूरे छोड़े टाइटल यहाँ दिखेंगे</string>
+    <string name="home_continue_reality">रियलिटी शो जारी रखें</string>
+    <string name="home_continue_reality_empty">आपके शुरू किए शो यहाँ दिखेंगे</string>
+    <string name="home_all_history">पूरा इतिहास</string>
+    <string name="home_your_games">आपके गेम</string>
+    <string name="home_your_apps">आपके ऐप्स</string>
+    <string name="home_your_apps_empty">इंस्टॉल किए ऐप्स यहाँ दिखेंगे</string>
+    <string name="home_weather_loading">मौसम लोड हो रहा है…</string>
+    <string name="home_weather_attribution">डेटा: Open-Meteo</string>
+    <string name="home_weather_feels_like">%1$s जैसा महसूस</string>
+    <string name="home_weather_wind">हवा</string>
+    <string name="home_weather_gusts">झोंके</string>
+    <string name="home_weather_humidity">नमी</string>
+    <string name="home_weather_clouds">बादल</string>
+    <string name="home_weather_pressure">दबाव</string>
+    <string name="home_weather_uv_index">UV सूचकांक</string>
+    <string name="home_weather_sunrise">सूर्योदय</string>
+    <string name="home_weather_sunset">सूर्यास्त</string>
+    <string name="home_weather_mps">%1$s मी/से</string>
+    <string name="home_weather_hpa">%1$s hPa</string>
+    <string name="home_weather_hourly">अगले 24 घंटे</string>
+    <string name="home_weather_days">आने वाले दिन</string>
+    <string name="home_weather_day_wind">हवा %1$s मी/से</string>
+    <string name="home_weather_day_uv">UV %1$s</string>
+    <string name="home_weather_week">हफ़्ता</string>
+    <string name="home_weather_today">आज</string>
+    <string name="home_weather_day_hours">%1$s का हर घंटे का मौसम</string>
+    <string name="home_weather_umbrella_take">छाता साथ लें</string>
+    <string name="home_weather_umbrella_maybe">सावधानी के लिए छाता लें</string>
+    <string name="home_weather_umbrella_no">छाते की ज़रूरत नहीं</string>
+    <string name="home_weather_rain_at">%1$s पर बारिश संभव — %2$d %%</string>
+    <string name="home_weather_rain_little">बहुत कम बारिश: %1$d %% तक</string>
+    <string name="home_weather_dry">दिन भर सूखा</string>
+    <string name="home_torch_suggests">Likhtaryk के सुझाव</string>
+    <string name="home_ask_ukrainian">यूक्रेनी में नया</string>
+    <string name="home_open_torch">Likhtaryk</string>
+    <string-array name="home_asks">
+        <item>आज शाम कुछ हल्का</item>
+        <item>दो घंटे की जासूसी कहानी</item>
+        <item>पूरे परिवार के लिए कॉमेडी</item>
+        <item>उलझाए रखने वाली थ्रिलर</item>
+        <item>कुछ सुकून भरा और शांत</item>
+        <item>देखने लायक डॉक्यूमेंट्री</item>
+        <item>आज शाम साइंस फ़िक्शन फ़िल्म</item>
+        <item>वीकेंड के लिए छोटी सीरीज़</item>
+        <item>कोई अनदेखी क्लासिक</item>
+        <item>अंत में चौंकाने वाली कहानी</item>
+    </string-array>
+    <string name="home_support">लेखक की मदद करें</string>
+    <string name="home_update">%1$s अपडेट करें</string>
+    <string name="home_devices">डिवाइस</string>
+    <string name="home_network_settings">नेटवर्क</string>
+    <string name="home_android_settings">Android सेटिंग</string>
+</resources>

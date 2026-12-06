@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_section_home">होम</string>
+    <string name="model_section_search">Likhtaryk</string>
+    <string name="model_section_cinema">सिनेमा</string>
+    <string name="model_section_live_tv">लाइव टीवी</string>
+    <string name="model_section_reality">रियलिटी शो</string>
+    <string name="model_section_smart_home">स्मार्ट होम</string>
+    <string name="model_section_games">गेम</string>
+    <string name="model_section_apps">ऐप्स</string>
+    <string name="model_section_settings">सेटिंग</string>
+    <string name="model_category_media">फ़िल्में और वीडियो</string>
+    <string name="model_category_games">गेम</string>
+    <string name="model_category_tools">टूल</string>
+    <string name="model_category_other">अन्य</string>
+</resources>

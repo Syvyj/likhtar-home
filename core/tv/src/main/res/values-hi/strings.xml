@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_guide_failed">टीवी गाइड लोड नहीं हुई: %1$s</string>
+    <string name="tv_no_connection">कनेक्शन नहीं है</string>
+    <string name="tv_guide_no_match">टीवी गाइड लोड हुई, पर चुने गए देशों का कोई चैनल नहीं मिला।</string>
+    <string name="tv_category_news">समाचार</string>
+    <string name="tv_category_general">सामान्य</string>
+    <string name="tv_category_movies">फ़िल्में</string>
+    <string name="tv_category_series">सीरीज़</string>
+    <string name="tv_category_sports">खेलकूद</string>
+    <string name="tv_category_kids">बच्चे</string>
+    <string name="tv_category_music">संगीत</string>
+    <string name="tv_category_documentary">डॉक्यूमेंट्री</string>
+    <string name="tv_category_entertainment">मनोरंजन</string>
+    <string name="tv_category_culture">संस्कृति</string>
+    <string name="tv_category_science">विज्ञान</string>
+    <string name="tv_category_business">व्यापार</string>
+    <string name="tv_category_weather">मौसम</string>
+    <string name="tv_guide_cache_failed">टीवी गाइड कैश सहेजा नहीं गया</string>
+    <string name="tv_phone_title">चैनल</string>
+    <string name="tv_phone_intro">चिह्नित चैनल दिखते हैं; तीर से क्रम बदलें। दो चैनल मिलाने के लिए एक को दूसरे का नाम दें।</string>
+    <string name="tv_phone_groups">समूहों का क्रम</string>
+    <string name="tv_phone_channels">चैनल</string>
+    <string name="tv_phone_search">चैनल खोजें</string>
+    <string name="tv_phone_source_playlist">प्लेलिस्ट</string>
+    <string name="tv_phone_other">अन्य चैनल</string>
+    <string name="tv_phone_unjoin">“%1$s” अलग करें</string>
+    <string name="tv_phone_save">सहेजें</string>
+    <string name="tv_phone_saved">सहेजा गया। टीवी की सूची कुछ ही पल में अपडेट होगी।</string>
+    <string name="tv_phone_empty">अभी कोई चैनल नहीं। सेटिंग → टीवी में प्लेलिस्ट जोड़ें।</string>
+    <string name="tv_phone_move">समूह में ले जाएँ</string>
+    <string name="tv_phone_cancel">रद्द करें</string>
+    <string name="tv_phone_auto_order">अपने आप तय क्रम पर लौटें</string>
+</resources>

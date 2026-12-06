@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_section_home">Accueil</string>
+    <string name="model_section_search">Likhtaryk</string>
+    <string name="model_section_cinema">Cinéma</string>
+    <string name="model_section_live_tv">TV en direct</string>
+    <string name="model_section_reality">Téléréalité</string>
+    <string name="model_section_smart_home">Maison connectée</string>
+    <string name="model_section_games">Jeux</string>
+    <string name="model_section_apps">Applications</string>
+    <string name="model_section_settings">Paramètres</string>
+    <string name="model_category_media">Films &amp; vidéos</string>
+    <string name="model_category_games">Jeux</string>
+    <string name="model_category_tools">Outils</string>
+    <string name="model_category_other">Autres</string>
+</resources>

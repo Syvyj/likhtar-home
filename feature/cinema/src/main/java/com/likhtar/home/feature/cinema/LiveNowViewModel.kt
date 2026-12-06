@@ -103,6 +103,8 @@ data class LiveNowState(
     val needPlayer: Boolean = false,
     /** Канал, що чекає відповіді «оновити Ліхтар ТБ?» — стоїть стара збірка плеєра. */
     val updateTvFor: LiveCard? = null,
+    /** Канал, що чекає відповіді «встановити Ліхтар ТБ?» — стоїть інший плеєр, наш ні. */
+    val offerTvFor: LiveCard? = null,
     /** Сцена 2 (список і прев'ю): що йде зараз на кожному каналі — по одній картці на канал. */
     val channels: List<LiveCard> = emptyList(),
     /** Групи сцени 2 у порядку сервера; «Інші канали» — наприкінці. */
@@ -543,6 +545,12 @@ class LiveNowViewModel @Inject constructor(
                     _state.value = _state.value.copy(needPlayer = true)
                     return@launch
                 }
+                // Інший плеєр є, нашого немає: людина й не знає, що канали можна гортати ↑↓ без виходу.
+                // Пропонуємо, доки не встановить або не скаже «ні» (тоді назавжди тиша; пункт — у меню каналу).
+                if (tvPlayer == null && !tvOfferDeclined()) {
+                    _state.value = _state.value.copy(offerTvFor = card)
+                    return@launch
+                }
                 // Стара збірка «Ліхтар ТБ» — раз за сеанс пропонуємо оновити; «Пізніше» — грає ця.
                 if (tvPlayer != null && !tvUpdateAsked && appUpdate.tvPlayerOutdated()) {
                     tvUpdateAsked = true
@@ -601,6 +609,27 @@ class LiveNowViewModel @Inject constructor(
 
     private var tvUpdateAsked = false
 
+    private val livePrefs get() = context.getSharedPreferences("live_tv", android.content.Context.MODE_PRIVATE)
+
+    private fun tvOfferDeclined() = livePrefs.getBoolean(KEY_TV_OFFER_DECLINED, false)
+
+    /** «Ліхтар ТБ» не стоїть — пункт «Встановити» в меню каналу. */
+    fun tvPlayerMissing(): Boolean = !apps.isInstalled(com.likhtar.home.core.data.AppUpdate.TV_PLAYER)
+
+    /** «Встановити»: не вийшло цього разу (дозвіл, мережа) — наступний канал запропонує знову. */
+    fun acceptTvOffer() {
+        _state.value = _state.value.copy(offerTvFor = null)
+        installTvPlayer()
+    }
+
+    /** «Дивитись у нинішньому плеєрі»: більше не питаємо, канал відкривається. */
+    fun declineTvOffer() {
+        val card = _state.value.offerTvFor ?: return
+        livePrefs.edit().putBoolean(KEY_TV_OFFER_DECLINED, true).apply()
+        _state.value = _state.value.copy(offerTvFor = null)
+        open(card)
+    }
+
     fun dismissNeedPlayer() {
         _state.value = _state.value.copy(needPlayer = false)
     }
@@ -618,6 +647,7 @@ class LiveNowViewModel @Inject constructor(
 
     private companion object {
         const val REFRESH_MS = 5 * 60 * 1000L
+        const val KEY_TV_OFFER_DECLINED = "tv_offer_declined"
         /** Знімок своїх каналів старший за тиждень — не беремо. */
         const val SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000L
         /** Скільки каналів віддаємо плеєру для ↑↓ (межа Binder для extras). */

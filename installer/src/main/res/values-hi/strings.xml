@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Likhtar इंस्टॉलर</string>
+    <string name="prepare_title">टीवी पर, एक बार</string>
+    <string name="prepare_steps">1. सेटिंग → सिस्टम → परिचय: «Android TV OS बिल्ड» पर OK सात बार दबाएँ।\n2. सेटिंग → सिस्टम → डेवलपर विकल्प: «USB डीबगिंग» चालू करें (कुछ टीवी में «नेटवर्क डीबगिंग»)।\n3. फ़ोन को टीवी वाले Wi-Fi पर रखें।</string>
+    <string name="scan">टीवी खोजें</string>
+    <string name="scanning">खोज रहे हैं…</string>
+    <string name="scan_none">टीवी नहीं मिला। डीबगिंग चालू है या नहीं जाँचें, या टीवी की सेटिंग → नेटवर्क से पता डालें।</string>
+    <string name="scan_no_wifi">फ़ोन Wi-Fi पर नहीं है।</string>
+    <string name="address">टीवी का पता</string>
+    <string name="install">Likhtar इंस्टॉल करें</string>
+    <string name="install_again">फिर इंस्टॉल करें</string>
+    <string name="status_connecting">टीवी से जुड़ रहे हैं…</string>
+    <string name="status_approve">टीवी पर: «इस कंप्यूटर से हमेशा अनुमति दें» चुनें और अनुमति दें दबाएँ।</string>
+    <string name="status_downloading">नया Likhtar डाउनलोड हो रहा है…</string>
+    <string name="status_installing">टीवी पर इंस्टॉल हो रहा है…</string>
+    <string name="status_done">हो गया। टीवी पर Likhtar खुल गया है और होम स्क्रीन बनने का विकल्प देगा; टीवी फिर डीबगिंग की अनुमति माँगेगा, इस बार Likhtar के लिए।</string>
+    <string name="error_port">टीवी पोर्ट 5555 पर जवाब नहीं दे रहा। डीबगिंग चालू है और पता सही है?</string>
+    <string name="error_approve">टीवी पर डीबगिंग की अनुमति नहीं मिली। फिर इंस्टॉल करें दबाएँ और अनुमति दें।</string>
+    <string name="error_tls">यह टीवी पेयरिंग के साथ वायरलेस डीबगिंग ही देता है, जो अभी इस ऐप में समर्थित नहीं है। Downloader या USB से इंस्टॉल करें।</string>
+    <string name="error_connection">टीवी से कनेक्शन टूट गया। फिर कोशिश करें।</string>
+    <string name="error_download">Likhtar डाउनलोड नहीं हुआ। फ़ोन का इंटरनेट जाँचें।</string>
+    <string name="error_checksum">डाउनलोड की फ़ाइल रिलीज़ से मेल नहीं खाती। बाद में फिर कोशिश करें।</string>
+    <string name="error_install">टीवी ने इंस्टॉल करने से मना किया:</string>
+</resources>

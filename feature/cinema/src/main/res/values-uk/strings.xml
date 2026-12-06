@@ -354,7 +354,11 @@
     <string name="cinema_live_edit_opened">Сторінку відкрито на телефоні</string>
     <string name="cinema_live_edit_saved">Збережено, оновлюю список</string>
     <string name="cinema_live_install_tv">Встановити Ліхтар ТБ</string>
-    <string name="cinema_live_install_tv_why">Наш плеєр для каналів: перемикання ↑↓, програма, архів</string>
+    <string name="cinema_live_offer_tv">Встановити «Ліхтар ТБ»?</string>
+    <string name="cinema_live_offer_tv_hint">Наш плеєр для каналів. Якщо телевізор попросить дозвіл — увімкніть його для Ліхтаря й виберіть «Встановити» ще раз.</string>
+    <string name="cinema_live_offer_tv_no">Дивитись у нинішньому плеєрі</string>
+    <string name="cinema_live_offer_tv_no_why">Більше не питатимемо. Встановити можна з меню каналу (довге OK)</string>
+    <string name="cinema_live_install_tv_why">Наш плеєр для каналів</string>
     <string name="cinema_live_search">Пошук</string>
     <string name="cinema_live_search_title">Пошук каналу</string>
     <string name="cinema_live_search_none">Нічого не знайдено — спробуйте іншу назву</string>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    
+    <string name="catalog_watch_in">Regarder sur %1$s</string>
+    <string name="catalog_open_in">Ouvrir dans %1$s</string>
+    <string name="catalog_available_on">Sur %1$s</string>
+    <string name="catalog_search_in">Rechercher dans %1$s</string>
+    <string name="catalog_open_app">Ouvrir %1$s</string>
+
+    
+    <string name="catalog_new_episode">Nouvel épisode</string>
+    <string name="catalog_minutes_left">Encore %1$d min</string>
+    
+    <string name="catalog_airs_on">diffusion le %1$s</string>
+
+    
+    <string name="catalog_minutes">%1$d min</string>
+    <string name="catalog_sources_short">%1$d sources</string>
+
+    
+    <string name="catalog_msg_no_tmdb_key">Catalogue désactivé : ajoutez une clé TMDB dans « Paramètres → Connexions ».</string>
+    <string name="catalog_msg_no_curated_rows">Aucune rangée de sélection — relancez tools/import_likhtar_rows.js.</string>
+    <string name="catalog_msg_tmdb_no_rows">TMDB n\'a renvoyé aucune rangée — vérifiez la clé et le réseau.</string>
+    <string name="catalog_msg_no_server_address">Adresse du serveur non définie.</string>
+    <string name="catalog_msg_server_no_reply">Le serveur n\'a pas répondu.</string>
+    <string name="catalog_subtitle_channel">Chaîne TV</string>
+    <string name="catalog_subtitle_studio">Studio</string>
+    <string name="catalog_studio_new">Nouveautés</string>
+    <string name="catalog_studio_popular_movies">Films populaires</string>
+    <string name="catalog_studio_series">Séries</string>
+    <string name="catalog_studio_new_series">Nouvelles séries</string>
+    <string name="catalog_studio_popular">Populaire</string>
+    <string name="catalog_msg_network_empty">Ce diffuseur n\'a pas encore de titres avec des sources.</string>
+    <string name="catalog_msg_network_failed">Impossible de charger la chaîne.</string>
+    <string name="catalog_ukrainian_title">100 % ukrainien</string>
+    <string name="catalog_subtitle_catalog">Catalogue</string>
+    <string name="catalog_msg_no_ukrainian">Le catalogue ukrainien est indisponible pour le moment.</string>
+    <string name="catalog_msg_no_collection">Collection introuvable.</string>
+    <string name="catalog_msg_tmdb_nothing_for">TMDB n\'a rien renvoyé pour « %1$s ».</string>
+    <string name="catalog_genre">Genre</string>
+    <string name="catalog_subtitle_curation">Sélection Likhtar</string>
+    <string name="catalog_msg_page_empty">La page « %1$s » est vide pour le moment.</string>
+    <string name="catalog_subtitle_cinema">Cinéma</string>
+    <string name="catalog_msg_no_chronology">Cette chronologie ne figure pas dans la sélection.</string>
+    <string name="catalog_chronology_timeline">Chronologie</string>
+    <string name="catalog_universe_series">Séries de cet univers</string>
+    <string name="catalog_starter_movies">Films populaires cette semaine</string>
+    <string name="catalog_starter_tv">Séries populaires cette semaine</string>
+    <string name="catalog_open_new_on">Nouveautés sur %1$s</string>
+    <string name="catalog_open_new_movies">Nouveaux films</string>
+    <string name="catalog_open_new_series">Nouvelles séries</string>
+    <string name="catalog_open_popular_movies">Films populaires</string>
+    <string name="catalog_open_popular_series">Séries populaires</string>
+    <string name="catalog_open_in_cinemas">En salle</string>
+    <string name="catalog_open_top_rated">Les mieux notés</string>
+    <string name="catalog_open_reality">Téléréalité</string>
+    <string name="catalog_open_talk">Talk-shows</string>
+    <string name="catalog_open_docuseries">Séries documentaires</string>
+    <string name="catalog_open_documentaries">Documentaires</string>
+    <string name="catalog_collections">Collections</string>
+    <string name="catalog_msg_chronology_empty">TMDB n\'a rien trouvé pour cette chronologie.</string>
+    <string name="catalog_msg_unknown_franchise">Franchise inconnue.</string>
+    <string name="catalog_msg_franchise_failed">TMDB n\'a renvoyé aucune donnée sur la franchise.</string>
+    <string name="catalog_franchise">Franchise</string>
+    <string name="catalog_franchise_subtitle">Tous les volets par date de sortie</string>
+    <string name="catalog_franchise_parts">Volets : %1$d</string>
+    <string name="catalog_msg_franchise_empty">TMDB n\'a aucun volet pour cette franchise.</string>
+
+    
+    <string name="catalog_page_films">Films</string>
+    <string name="catalog_page_series">Séries</string>
+    <string name="catalog_page_for_you">Pour vous</string>
+    <string name="catalog_page_anime">Anime</string>
+    <string name="catalog_page_upcoming">Bientôt</string>
+
+    
+    <string name="catalog_part_this_week">Cette semaine</string>
+    <string name="catalog_part_last_week">La semaine dernière</string>
+    <string name="catalog_part_earlier">Plus tôt</string>
+    <string name="catalog_part_month_end">Plus tard ce mois-ci</string>
+    <string name="catalog_part_later">Plus tard</string>
+
+    
+    <string name="catalog_status_no_server">Aucune adresse de serveur</string>
+    <string name="catalog_server_no_reply">Le serveur n\'a pas répondu</string>
+    <string name="catalog_status_bad_reply">Réponse illisible</string>
+    <string name="catalog_status_connected_empty">Connecté, mais le service n\'affiche rien</string>
+    <string name="catalog_status_connected_count">Connecté · %1$d dans « Reprendre »</string>
+
+    
+    <string name="catalog_recap_no_server">Serveur Likhtar non configuré</string>
+    <string name="catalog_recap_no_reply">Le serveur n\'a pas répondu — réessayez</string>
+    <string name="catalog_recap_failed">Impossible de créer un récapitulatif</string>
+    <string name="catalog_recap_season" tools:ignore="PluralsCandidate">Récapitulatif de la saison %1$d</string>
+    <string name="catalog_trailer">Bande-annonce</string>
+    <string name="catalog_video">Vidéo</string>
+
+    
+    <string name="catalog_play_no_server">Serveur non configuré</string>
+    <string name="catalog_play_no_sources">Aucune source pour ce doublage</string>
+    <string name="catalog_play_source_no_reply">La source n\'a pas répondu</string>
+    <string name="catalog_stream">Flux</string>
+    <string name="catalog_msg_offline">Catalogue indisponible — aucune connexion au serveur Likhtar.</string>
+    <string name="catalog_recap_no_ai">Connectez une IA dans Paramètres → Connexions pour un récapitulatif de saison</string>
+    <string name="catalog_recap_no_episodes">TMDB n\'a aucun résumé d\'épisode pour cette saison — rien à raconter</string>
+    <string name="catalog_media_err_login">identifiant ou mot de passe incorrect</string>
+    <string name="catalog_media_err_http">le serveur a répondu %1$d</string>
+    <string name="catalog_media_err_no_token">le serveur n\'a fourni aucun jeton</string>
+    <string name="catalog_media_err_stale">connexion expirée — ajoutez à nouveau le serveur</string>
+    <string name="catalog_media_err_code_expired">code expiré — réessayez</string>
+    <string name="catalog_media_err_no_plex_servers">aucun serveur Plex sur ce compte</string>
+    <string name="catalog_media_err_no_answer">le serveur ne répond pas</string>
+    <string name="catalog_media_err_plex_http">plex.tv a répondu %1$d</string>
+    <string name="catalog_media_err_plex_login">le serveur exige une connexion — connectez-vous via plex.tv</string>
+    <string name="catalog_media_err_not_smb">Adresse SMB invalide : %1$s</string>
+    <string name="catalog_media_err_unavailable">indisponible</string>
+    <string name="catalog_media_status_walking">Analyse des dossiers…</string>
+    <string name="catalog_media_status_walking_one">Analyse de « %1$s »…</string>
+    <string name="catalog_media_status_tmdb">Recherche des titres sur TMDB… (fichiers : %1$d)</string>
+    <string name="catalog_media_summary">Fichiers : %1$d, titres : %2$d</string>
+    <string name="catalog_media_summary_other">, non reconnus : %1$d</string>
+    <string name="catalog_because_liked">Dans la lignée de ce que vous avez aimé</string>
+    <string name="catalog_mood_gems">Pépites méconnues</string>
+    <string name="catalog_mood_short">Moins de 100 minutes</string>
+    <string name="catalog_mood_true">Histoires vraies</string>
+    <string name="catalog_row_of_day">Rangée du jour · %1$s</string>
+    <string name="catalog_day_heist">Braquages</string>
+    <string name="catalog_day_time_travel">Voyages dans le temps</string>
+    <string name="catalog_day_space">Espace</string>
+    <string name="catalog_day_survival">Survie</string>
+    <string name="catalog_day_small_town">Petites villes</string>
+    <string name="catalog_day_dystopia">Dystopies</string>
+    <string name="catalog_day_ai">Intelligence artificielle</string>
+</resources>

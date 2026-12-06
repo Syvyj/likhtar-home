@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">所有应用</string>
+    <string name="home_my_home">智能家居</string>
+    <string name="home_likhtar_sections">LIKHTAR HOME</string>
+    <string name="home_apps_and_sections">你的应用和分区</string>
+    <string name="home_all_devices">所有设备</string>
+    <string name="home_close_panel">关闭</string>
+    <string name="home_smart_subtitle">家居尽在掌握</string>
+    <string name="home_smart_temp_title">家中温度</string>
+    <string name="home_quick_settings">快捷设置</string>
+    <string name="home_all_settings">所有设置</string>
+    <string name="home_desktop_subtitle">主页布局</string>
+    <string name="home_rows_group">主页布局</string>
+    <string name="home_extra_rows_group">更多行</string>
+    <string name="home_layout_mode">布局</string>
+    <string name="home_layout_two_rows">双行</string>
+    <string name="home_layout_one_row">单行</string>
+    <string name="home_row_position_group">行位置</string>
+    <string name="home_row_position_top">顶部</string>
+    <string name="home_row_position_middle">中部</string>
+    <string name="home_row_position_bottom">底部</string>
+    <string name="home_row_position_minimal">极简</string>
+    <string name="home_row_position_hint">← → 调整高度</string>
+    <string name="home_row_move">移动行</string>
+    <string name="home_row_move_up">上移此行 ↑</string>
+    <string name="home_row_move_down">下移此行 ↓</string>
+    <string name="home_row_hide">隐藏行</string>
+    <string name="home_row_show_apps">显示“你的应用”行</string>
+    <string name="home_restore_hidden_apps">恢复隐藏的应用</string>
+    <string name="home_app_move">移动</string>
+    <string name="home_app_open">打开</string>
+    <string name="home_app_move_left">左移 ←</string>
+    <string name="home_app_move_right">右移 →</string>
+    <string name="home_app_hide">隐藏</string>
+    <string name="home_likhtar_permanent_note">无法隐藏“LIKHTAR HOME”行</string>
+    <string name="home_tile_live_tv">电视直播</string>
+    <string name="home_tile_search">搜索</string>
+    <string name="home_ua_arrived_title">乌克兰语版已上线：%1$s</string>
+    <string name="home_ua_arrived_waiting_since">你从 %1$s 起就在等待</string>
+    <string name="home_ua_arrived_waited">你期待已久</string>
+    <string name="home_torch_title">Likhtaryk</string>
+    <string name="home_torch_subtitle">你的观影顾问</string>
+    <string name="home_settings">设置</string>
+    <string name="home_recent_channels">最近观看的频道</string>
+    <string name="home_recent_channels_empty">看过的频道会显示在这里</string>
+    <string name="home_channel_pinned">已固定</string>
+    <string name="home_recent_searches">最近搜索</string>
+    <string name="home_new_search">新搜索</string>
+    <string name="home_smart_now">当前家居状态</string>
+    <string name="home_smart_empty">在设置中连接 Home Assistant</string>
+    <string name="home_device_on">开</string>
+    <string name="home_device_off">关</string>
+    <string name="home_device_unavailable">无连接</string>
+    <string name="home_continue_watching">继续观看</string>
+    <string name="home_continue_watching_empty">未看完的内容会显示在这里</string>
+    <string name="home_continue_reality">继续观看真人秀</string>
+    <string name="home_continue_reality_empty">已开始观看的节目会显示在这里</string>
+    <string name="home_all_history">全部历史</string>
+    <string name="home_your_games">你的游戏</string>
+    <string name="home_your_apps">你的应用</string>
+    <string name="home_your_apps_empty">已安装的应用会显示在这里</string>
+    <string name="home_weather_loading">正在加载天气…</string>
+    <string name="home_weather_attribution">数据：Open-Meteo</string>
+    <string name="home_weather_feels_like">体感 %1$s</string>
+    <string name="home_weather_wind">风速</string>
+    <string name="home_weather_gusts">阵风</string>
+    <string name="home_weather_humidity">湿度</string>
+    <string name="home_weather_clouds">云量</string>
+    <string name="home_weather_pressure">气压</string>
+    <string name="home_weather_uv_index">紫外线指数</string>
+    <string name="home_weather_sunrise">日出</string>
+    <string name="home_weather_sunset">日落</string>
+    <string name="home_weather_mps">%1$s 米/秒</string>
+    <string name="home_weather_hpa">%1$s hPa</string>
+    <string name="home_weather_hourly">未来 24 小时</string>
+    <string name="home_weather_days">未来几天</string>
+    <string name="home_weather_day_wind">风速 %1$s 米/秒</string>
+    <string name="home_weather_day_uv">紫外线 %1$s</string>
+    <string name="home_weather_week">一周</string>
+    <string name="home_weather_today">今天</string>
+    <string name="home_weather_day_hours">%1$s逐小时天气</string>
+    <string name="home_weather_umbrella_take">记得带伞</string>
+    <string name="home_weather_umbrella_maybe">带把伞，以防万一</string>
+    <string name="home_weather_umbrella_no">无需带伞</string>
+    <string name="home_weather_rain_at">%1$s 可能下雨 — %2$d %%</string>
+    <string name="home_weather_rain_little">降雨可能性很低：最高 %1$d %%</string>
+    <string name="home_weather_dry">全天无雨</string>
+    <string name="home_torch_suggests">Likhtaryk 推荐</string>
+    <string name="home_ask_ukrainian">乌克兰语上新</string>
+    <string name="home_open_torch">Likhtaryk</string>
+    <string-array name="home_asks">
+        <item>今晚看点轻松的</item>
+        <item>两小时的侦探故事</item>
+        <item>全家一起看的喜剧</item>
+        <item>悬念不断的惊悚片</item>
+        <item>温馨平静的影片</item>
+        <item>值得看的纪录片</item>
+        <item>今晚看部科幻片</item>
+        <item>周末看部短剧</item>
+        <item>没看过的经典</item>
+        <item>结局有反转的影片</item>
+    </string-array>
+    <string name="home_support">支持作者</string>
+    <string name="home_update">更新 %1$s</string>
+    <string name="home_devices">设备</string>
+    <string name="home_network_settings">网络</string>
+    <string name="home_android_settings">Android 设置</string>
+</resources>
+

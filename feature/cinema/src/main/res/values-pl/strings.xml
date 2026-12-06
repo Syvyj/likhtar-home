@@ -354,7 +354,11 @@
     <string name="cinema_live_edit_opened">Strona otwarta na telefonie</string>
     <string name="cinema_live_edit_saved">Zapisano, odświeżam listę</string>
     <string name="cinema_live_install_tv">Zainstaluj Likhtar TV</string>
-    <string name="cinema_live_install_tv_why">Nasz odtwarzacz kanałów: przełączanie ↑↓, program TV, archiwum</string>
+    <string name="cinema_live_offer_tv">Zainstalować Likhtar TV?</string>
+    <string name="cinema_live_offer_tv_hint">Nasz odtwarzacz kanałów. Jeśli telewizor poprosi o zgodę, włącz ją dla Likhtar i wybierz „Zainstaluj” jeszcze raz.</string>
+    <string name="cinema_live_offer_tv_no">Oglądaj w obecnym odtwarzaczu</string>
+    <string name="cinema_live_offer_tv_no_why">Nie zapytamy ponownie. Zainstalujesz później z menu kanału (długie OK)</string>
+    <string name="cinema_live_install_tv_why">Nasz odtwarzacz kanałów</string>
     <string name="cinema_live_search">Szukaj</string>
     <string name="cinema_live_search_title">Szukaj kanału</string>
     <string name="cinema_live_search_none">Nic nie znaleziono — spróbuj innej nazwy</string>

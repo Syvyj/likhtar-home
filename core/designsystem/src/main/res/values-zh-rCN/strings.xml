@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_qr_no_network">无法检测家庭网络，盒子未连接 Wi-Fi 或网线，或端口正忙。</string>
+    <string name="ds_qr_same_network">手机须连接同一网络。%1$s</string>
+    <string name="ds_done">完成</string>
+    <string name="ds_close">关闭</string>
+    <string name="ds_update_title">版本 %1$s 已推出</string>
+    <string name="ds_update_install">更新</string>
+    <string name="ds_update_later">稍后</string>
+    <string name="ds_update_downloading">正在下载… %1$d%%</string>
+    <string name="ds_update_failed">更新失败：%1$s</string>
+    <string name="ds_update_permission">请在打开的页面中允许 Likhtar 安装应用，然后返回，更新会自动继续。</string>
+    <string name="ds_update_fallback">也可按原安装方式更新：在手机或电脑上打开 %1$s，用新版 APK 覆盖安装。设置会保留。</string>
+    <string name="ds_save">保存</string>
+    <string name="ds_cancel">取消</string>
+    <string name="ds_clear">清除</string>
+    <string name="ds_preparing_title">正在连接…</string>
+    <string name="ds_preparing_subtitle">正在寻找能提供相应画质的播放来源</string>
+    
+    <string-array name="ds_loader_phrases">
+        <item>正在点亮灯笼…</item>
+        <item>正在寻找合适的音轨…</item>
+        <item>正在选择最佳画质…</item>
+        <item>请稍候…</item>
+    </string-array>
+    <string name="ds_phone_drop">从手机发送到电视</string>
+    <string name="ds_new_episodes">剧集更新</string>
+    <string name="ds_support_title">支持作者</string>
+    <string name="ds_support_lead">Likhtar 免费且将始终免费。使用合适的方式扫码，即可在手机上支付。</string>
+    <string name="ds_support_kofi">Ko-fi</string>
+    <string name="ds_support_kofi_note">银行卡或 PayPal</string>
+    <string name="ds_support_bmc">Buy Me a Coffee</string>
+    <string name="ds_support_bmc_note">请喝杯咖啡，金额随意</string>
+    <string name="ds_support_mono">Monobank 储蓄罐</string>
+    <string name="ds_support_mono_note">银行卡、Apple Pay、Google Pay</string>
+    <string name="ds_notifications">通知</string>
+    <string name="ds_my_home">智能家居</string>
+    <string name="ds_weather">天气</string>
+    <string name="ds_settings">设置</string>
+    <string name="ds_profile">谁在观看</string>
+    <string name="ds_badge_ukr">UKR</string>
+</resources>
+

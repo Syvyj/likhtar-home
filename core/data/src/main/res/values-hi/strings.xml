@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_weather_clear">साफ़</string>
+    <string name="data_weather_partly_cloudy">आंशिक बादल</string>
+    <string name="data_weather_cloudy">बादल</string>
+    <string name="data_weather_fog">कोहरा</string>
+    <string name="data_weather_drizzle">बूँदाबाँदी</string>
+    <string name="data_weather_rain">बारिश</string>
+    <string name="data_weather_snow">बर्फ़</string>
+    <string name="data_weather_showers">बौछारें</string>
+    <string name="data_weather_snowfall">बर्फ़बारी</string>
+    <string name="data_weather_thunderstorm">आँधी-तूफ़ान</string>
+    <string name="data_weather_condition_wind">%1$s · हवा %2$d मी/से</string>
+    <string name="data_daypart_morning">सुबह</string>
+    <string name="data_daypart_day">दोपहर</string>
+    <string name="data_daypart_evening">शाम</string>
+    <string name="data_today">आज</string>
+    <string name="data_tomorrow">कल</string>
+    <string name="data_action_play">देखें</string>
+    <string name="data_action_services">उपलब्ध सेवाएँ</string>
+    <string name="data_action_sources">विकल्प</string>
+    <string name="data_action_watchlist">सूची में जोड़ें</string>
+    <string name="data_action_franchise">फ़्रैंचाइज़</string>
+    <string name="data_remapper_button_mapper_note">रिमोट का कोई भी बटन बदलें; मुफ़्त संस्करण उपलब्ध</string>
+    <string name="data_remapper_tvquickactions_note">Android TV के लिए बना, देर तक दबाना समर्थित</string>
+    <string name="data_open_with">इससे खोलें</string>
+    <string name="data_roms_no_emulator">यह गेम खेलने के लिए RetroArch या Lemuroid इंस्टॉल करें।</string>
+    <string name="data_roms_launch_failed">गेम शुरू नहीं हुआ। RetroArch एक बार खोलकर इस कंसोल का कोर डाउनलोड करें: Online Updater → Core Downloader।</string>
+    <string name="data_drop_incomplete">“%1$s” अधूरा मिला</string>
+    <string name="data_drop_failed">“%1$s” नहीं मिला: %2$s</string>
+    <string name="data_drop_connection_lost">कनेक्शन टूट गया</string>
+</resources>

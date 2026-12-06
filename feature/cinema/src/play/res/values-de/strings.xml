@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="cinema_prep_looking">Suche die Quelle…</string>
+    <string name="cinema_prep_slow">Quelle zu langsam für diese Qualität — suche schnellere</string>
+    <string name="cinema_prep_measuring">Messe die Geschwindigkeit</string>
+    <string name="cinema_picker_more">Suche weiter…</string>
+    <string name="cinema_source_dead">Diese Quelle antwortet nicht. Anderen Eintrag aus der Liste versuchen.</string>
+    <string name="cinema_prep_connecting">Verbinde mit der Quelle</string>
+    <string name="cinema_prep_waiting">Warte auf erste Daten</string>
+    <plurals name="cinema_stat_links">
+        <item quantity="one">Verbindung</item>
+        <item quantity="other">Verbindungen</item>
+    </plurals>
+    <plurals name="cinema_stat_sources">
+        <item quantity="one">Quelle</item>
+        <item quantity="other">Quellen</item>
+    </plurals>
+    <plurals name="cinema_own_dead">
+        <item quantity="one">Quelle zu langsam: %1$d Verbindung, %2$s von benötigten %3$s Mbit/s. Andere wählen</item>
+        <item quantity="other">Quelle zu langsam: %1$d Verbindungen, %2$s von benötigten %3$s Mbit/s. Andere wählen</item>
+    </plurals>
+</resources>

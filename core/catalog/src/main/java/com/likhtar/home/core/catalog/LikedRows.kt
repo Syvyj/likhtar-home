@@ -3,9 +3,6 @@ package com.likhtar.home.core.catalog
 /** Скільки вподобаного пам'ятаємо на приставці — для рядів вистачає найсвіжішого. */
 const val LIKED_MAX = 20
 
-/** Скільки рядів «Бо сподобалось» у Кінозалі — за найсвіжішими like. */
-const val LIKED_ROWS = 2
-
 /** Менше схожого — ряду немає: два-три постери виглядають як помилка, а не добірка. */
 private const val LIKED_ROW_MIN = 4
 private const val LIKED_ROW_MAX = 20
@@ -21,11 +18,20 @@ fun updateLiked(list: List<CatalogItem>, item: CatalogItem, liked: Boolean): Lis
 }
 
 /**
- * Картки ряду «Бо сподобалось «[source]»» з рекомендацій TMDB: без самого тайтлу й без іншого
- * вже вподобаного (його людина бачила), без повторів; замало — порожньо (Nottilo).
+ * Один ряд «Схоже на те, що вам сподобалось» за всім вподобаним: [recsBySeed] — рекомендації TMDB
+ * до кожного like. Вище те, що радять кілька, далі по черзі від кожного; без уже вподобаного й
+ * без повторів; замало — порожньо (Nottilo).
  */
-fun likedRowItems(source: CatalogItem, recs: List<CatalogItem>, liked: List<CatalogItem>): List<CatalogItem> {
-    val seen = (liked + source).map { it.kind to it.tmdbId }.toSet()
-    val items = recs.filterNot { (it.kind to it.tmdbId) in seen }.distinctBy { it.kind to it.tmdbId }.take(LIKED_ROW_MAX)
+fun likedRowItems(recsBySeed: List<List<CatalogItem>>, liked: List<CatalogItem>): List<CatalogItem> {
+    val seen = liked.map { it.kind to it.tmdbId }.toSet()
+    val votes = LinkedHashMap<Pair<TitleKind, Int>, Pair<CatalogItem, Int>>()
+    val depth = recsBySeed.maxOfOrNull { it.size } ?: 0
+    for (i in 0 until depth) for (recs in recsBySeed) {
+        val item = recs.getOrNull(i) ?: continue
+        val key = item.kind to item.tmdbId
+        if (key in seen) continue
+        votes[key] = (votes[key]?.first ?: item) to ((votes[key]?.second ?: 0) + 1)
+    }
+    val items = votes.values.sortedByDescending { it.second }.map { it.first }.take(LIKED_ROW_MAX)
     return if (items.size < LIKED_ROW_MIN) emptyList() else items
 }

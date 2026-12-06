@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_guide_failed">节目单加载失败：%1$s</string>
+    <string name="tv_no_connection">无连接</string>
+    <string name="tv_guide_no_match">节目单已加载，但没有所选国家的频道。</string>
+    <string name="tv_category_news">新闻</string>
+    <string name="tv_category_general">综合</string>
+    <string name="tv_category_movies">电影</string>
+    <string name="tv_category_series">剧集</string>
+    <string name="tv_category_sports">体育</string>
+    <string name="tv_category_kids">儿童</string>
+    <string name="tv_category_music">音乐</string>
+    <string name="tv_category_documentary">纪录片</string>
+    <string name="tv_category_entertainment">娱乐</string>
+    <string name="tv_category_culture">文化</string>
+    <string name="tv_category_science">科学</string>
+    <string name="tv_category_business">商业</string>
+    <string name="tv_category_weather">天气</string>
+    <string name="tv_guide_cache_failed">节目单缓存未保存</string>
+    <string name="tv_phone_title">频道</string>
+    <string name="tv_phone_intro">勾选的频道会显示，用箭头调整顺序。要合并两个频道，请将其中一个改为另一个的名称。</string>
+    <string name="tv_phone_groups">分组顺序</string>
+    <string name="tv_phone_channels">频道</string>
+    <string name="tv_phone_search">查找频道</string>
+    <string name="tv_phone_source_playlist">播放列表</string>
+    <string name="tv_phone_other">其他频道</string>
+    <string name="tv_phone_unjoin">分离“%1$s”</string>
+    <string name="tv_phone_save">保存</string>
+    <string name="tv_phone_saved">已保存。电视上的列表稍后更新。</string>
+    <string name="tv_phone_empty">暂无频道。请在设置 → 电视中添加播放列表。</string>
+    <string name="tv_phone_move">移至分组</string>
+    <string name="tv_phone_cancel">取消</string>
+    <string name="tv_phone_auto_order">恢复自动排序</string>
+</resources>
+

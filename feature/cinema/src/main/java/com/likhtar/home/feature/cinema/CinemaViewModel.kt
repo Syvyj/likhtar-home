@@ -101,8 +101,6 @@ data class CinemaUiState(
     val focused: CatalogItem? = null,
     /** Поточний слайд, коли ніхто нічого не вибрав: новинки, топ, рекомендації. */
     val slide: CatalogItem? = null,
-    /** На героєві — питання «Правда чи брехня» (слайд [CinemaViewModel.TRIVIA_AT]), а не тайтл. */
-    val triviaOn: Boolean = false,
     val message: String? = null,
     /** Картка, на якій довге OK відкрило «Позначити», і її поточна позначка. */
 )
@@ -134,10 +132,7 @@ class CinemaViewModel @Inject constructor(
     trivia: com.likhtar.home.core.catalog.TriviaRepository,
 ) : ViewModel() {
 
-    /** Випадкове питання гри — другим слайдом героя; раунд дня живе в Ліхтарику. */
-    val game = TriviaGame(trivia, viewModelScope, withRound = false)
-
-    /** Кіногра між рядами — своя гра, щоб не дублювати питання слайдера. */
+    /** Кіногра між рядами; у слайдері її немає, раунд дня — у Ліхтарику. */
     val inlineGame = TriviaGame(trivia, viewModelScope, withRound = false)
 
     /** Після якого ряду стоїть Кіногра (3–6): випадково, але стало на всю сесію — не стрибає при перезбиранні. */
@@ -150,13 +145,11 @@ class CinemaViewModel @Inject constructor(
     val uiState: StateFlow<CinemaUiState> = state.asStateFlow()
 
     private var slideIndex = 0
-    private var triviaInPool = false
 
     // До init: той викликає restart() одразу.
     private val ticker = SlideTicker(
         viewModelScope,
-        // На питанні слайдер стоїть: людина читає й думає, а не дивиться трейлер.
-        paused = { state.value.let { it.inRows || it.triviaOn } },
+        paused = { state.value.inRows },
     ) { step(+1, manual = false) }
 
     /** Файл поза TMDB — у плеєр із назвою файлу; прогрес не пишемо: прив'язати нема до чого. */
@@ -178,32 +171,11 @@ class CinemaViewModel @Inject constructor(
     }
 
     init {
-        viewModelScope.launch {
-            game.load().join()
-            inlineGame.load().join()
-            // Те саме питання в слайдері й між рядами — беремо інше (кілька спроб, далі байдуже).
-            repeat(3) {
-                if (inlineGame.state.value.shown?.id != game.state.value.shown?.id) return@launch
-                inlineGame.next().join()
-            }
-        }
+        inlineGame.load()
         viewModelScope.launch {
             // D2: ряд Реаліті тут перший і часто єдиний живий споживач знімка Реаліті — свіже
             // слухаємо самі, інакше ряд тиждень показував би знімок з диска.
             realityRows.fresh.collect { if (it == "reality") { realityRows.invalidate(); loadReality() } }
-        }
-        viewModelScope.launch {
-            // Нове питання («Ще питання») — той самий слайд, лише з іншим кадром.
-            game.state.collect { g ->
-                val pool = state.value.trendingPool
-                if (pool.size <= TRIVIA_AT || g.shown == null) return@collect
-                val item = triviaItem(g.shown)
-                state.update {
-                    val p = it.trendingPool.toMutableList().also { list -> if (triviaInPool) list[TRIVIA_AT] = item else list.add(TRIVIA_AT, item) }
-                    triviaInPool = true
-                    it.copy(trendingPool = p, slide = if (it.triviaOn) item else it.slide)
-                }
-            }
         }
         viewModelScope.launch {
             media.state.collect { lib -> state.update { it.copy(local = lib.titles.map { t -> t.item }, localOther = lib.other) } }
@@ -344,10 +316,7 @@ class CinemaViewModel @Inject constructor(
         val picked = described.take(1) + described.drop(1).shuffled().take(SLIDES - 1)
         val pool = catalog.attachLogos(picked)
         slideIndex = 0
-        val withTrivia = game.state.value.shown?.takeIf { pool.size > TRIVIA_AT }
-            ?.let { pool.toMutableList().apply { add(TRIVIA_AT, triviaItem(it)) } } ?: pool
-        triviaInPool = withTrivia.size > pool.size
-        state.update { it.copy(trendingPool = withTrivia, slide = withTrivia.firstOrNull(), slideForward = true, triviaOn = false) }
+        state.update { it.copy(trendingPool = pool, slide = pool.firstOrNull(), slideForward = true) }
         ticker.restart()
         val ua = runCatching { uaAudio.of(pool.map { it.tmdbId }) }.getOrDefault(emptyMap())
         state.update { current -> current.copy(uaAudio = current.uaAudio + ua.filterValues { it.ua }.keys) }
@@ -413,13 +382,10 @@ class CinemaViewModel @Inject constructor(
         if (pool.isEmpty()) return
         if (manual) ticker.restart(manual = true)
         slideIndex = (slideIndex + by + pool.size) % pool.size
-        // Саме слайдер на питання не гортає: фокус там міняє кнопки, а читати треба з першого кадру.
-        if (!manual && triviaInPool && slideIndex == TRIVIA_AT) slideIndex = (slideIndex + by + pool.size) % pool.size
         val next = pool[slideIndex]
         state.update {
             it.copy(
                 slide = next,
-                triviaOn = triviaInPool && slideIndex == TRIVIA_AT,
                 focused = null,
                 slideForward = by > 0,
             )
@@ -505,7 +471,7 @@ class CinemaViewModel @Inject constructor(
                 val byKey = checked.associateBy { it.key }
                 state.update { current -> current.copy(rows = current.rows.map { byKey[it.key] ?: it }) }
             }
-            // «Бо сподобалось» — окремо, щоб TMDB не тримав решту екрана; стають після двох перших рядів.
+            // «Схоже на те, що вам сподобалось» — окремо, щоб TMDB не тримав решту екрана; після двох перших рядів.
             val liked = runCatching { catalog.likedRows() }.getOrDefault(emptyList())
             if (liked.isNotEmpty()) state.update { current ->
                 val base = current.rows.filterNot { it.key.startsWith("liked:") }
@@ -543,8 +509,6 @@ class CinemaViewModel @Inject constructor(
         /** Скільки екран лишається «свіжим» без повторного збирання. */
         private const val REFRESH_AFTER_MS = 30 * 60 * 1000L
         private const val SLIDES = 10
-        /** Питання гри — другий слайд: перший лишається найсильнішій новинці. */
-        const val TRIVIA_AT = 1
 
         /** Хвіст «S01E04» у назві зі стрічки: для пошуку в TMDB він тільки заважає. */
         /** Id курації «Пізнавальне» в `likhtar-rows.json`: тепер вона живить «Реаліті». */
@@ -562,6 +526,3 @@ class CinemaViewModel @Inject constructor(
     fun openTrailer(item: CatalogItem): Boolean = apps.openTrailer(item)
 
 }
-
-/** Слайд питання: кадр тайтла; опис — саме твердження (і слайд не дорівнює звичайному тайтлу). */
-private fun triviaItem(s: com.likhtar.home.core.catalog.TriviaStatement) = s.item.copy(overview = s.text)

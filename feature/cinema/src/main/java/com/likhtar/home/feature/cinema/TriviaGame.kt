@@ -43,7 +43,7 @@ class TriviaGame(
             ui.update { it.copy(day = day) }
             return@launch
         }
-        show(day)
+        show(day, asked = false)
     }
 
     fun answer(truth: Boolean) = scope.launch {
@@ -54,10 +54,22 @@ class TriviaGame(
         ui.update { it.copy(answered = truth, day = repo.day.value) }
     }
 
-    fun next() = scope.launch { show(repo.day.value) }
+    fun next() = scope.launch { show(repo.day.value, asked = true) }
 
-    private suspend fun show(day: TriviaDay) {
-        if (!repo.enabled()) {
+    /**
+     * Блок Кіногри з'явився на екрані: відтоді й рахуємо паузу [TRIVIA_GAP_MS]. Не під час
+     * завантаження — Кіногра стоїть після кількох рядів, і до неї часто не догортають.
+     */
+    fun seen(statement: Any) {
+        if (withRound || seenOnce === statement) return
+        seenOnce = statement
+        scope.launch { repo.markShown() }
+    }
+    private var seenOnce: Any? = null
+
+    /** [asked] — «Ще питання» натиснули самі; без цього екрани (не Ліхтарик) чекають [TriviaRepository.due]. */
+    private suspend fun show(day: TriviaDay, asked: Boolean) {
+        if (!repo.enabled() || (!withRound && !asked && !repo.due())) {
             ui.value = TriviaUi(day = day)
             return
         }

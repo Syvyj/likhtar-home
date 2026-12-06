@@ -134,14 +134,17 @@ class SectionRowsRepository @Inject constructor(
      * «Суто українське». Їх немає в клієнтській курації стрімінгів — вони є лише на сервері.
      */
     suspend fun cinemaBrandRows(key: String, limit: Int = BRAND_LIMIT): List<SectionRow> {
-        if (com.likhtar.home.core.model.Distribution.store) return openBrandRows(key)
-        val base = config.streamsUrl() ?: return emptyList()
+        val store = com.likhtar.home.core.model.Distribution.store
+        val base = config.streamsUrl() ?: return if (store) openBrandRows(key) else emptyList()
+        val who = if (store) "" else "&profile=${who()}"
         val body = withContext(Dispatchers.IO) {
-            runCatching { httpGet("$base/api/rows?section=cinema&brand=${java.net.URLEncoder.encode(key, "UTF-8")}&limit=$limit&profile=${who()}${appsParam()}", TIMEOUT_MS) }
+            runCatching { httpGet("$base/api/rows?section=cinema&brand=${java.net.URLEncoder.encode(key, "UTF-8")}&limit=$limit$who${appsParam()}", TIMEOUT_MS) }
                 .onFailure { Log.w(TAG, "Сторінка Кінозалу «$key» не приїхала", it) }
                 .getOrNull()
-        } ?: return emptyList()
-        return runCatching { parseRows(body) }.getOrDefault(emptyList())
+        }
+        val rows = body?.let { runCatching { parseRows(it) }.getOrDefault(emptyList()) }.orEmpty()
+        // Публічна збірка: сервер не відповів — сторінку сервісу збирає TMDB, як раніше.
+        return if (rows.isEmpty() && store) openBrandRows(key) else rows
     }
 
     /** Профіль — і сторінкам плиток: «не рекомендувати цей» ховає тайтл і там. */
@@ -195,7 +198,7 @@ class SectionRowsRepository @Inject constructor(
         return fetchLock.withLock {
             synchronized(cache) { cache[key] }?.let { return@withLock it }
             // Холодний старт: одразу знімок з диска, а свіжі — у фоні, і екран перечитає їх за [fresh].
-            if (!com.likhtar.home.core.model.Distribution.store && fromDisk.add(key)) {
+            if (fromDisk.add(key)) {
                 val saved = withContext(Dispatchers.IO) { snapshots.read(key, SNAPSHOT_MAX_AGE_MS)?.let { apply(it, name, key) } }
                 if (!saved.isNullOrEmpty()) {
                     background.launch {
@@ -212,21 +215,26 @@ class SectionRowsRepository @Inject constructor(
     private val fetchLock = kotlinx.coroutines.sync.Mutex()
 
     private suspend fun fetch(name: String, limit: Int, onlyPlayable: Boolean, profile: String, apps: String, key: String): List<SectionRow> {
-        if (com.likhtar.home.core.model.Distribution.store) {
-            return openRows(name, if (limit > BRAND_LIMIT) limit else LIMIT).also { if (it.isNotEmpty()) synchronized(cache) { cache[key] = it } }
+        // Публічна збірка — ті самі ряди сервера через публічний шлюз (країна й мова людини), що й
+        // особиста. Сервер лежить і знімка немає — ряди з TMDB, щоб Кінозал не був порожнім.
+        val store = com.likhtar.home.core.model.Distribution.store
+        val openFallback = suspend {
+            openRows(name, if (limit > BRAND_LIMIT) limit else LIMIT).also { if (it.isNotEmpty()) synchronized(cache) { cache[key] = it } }
         }
-        val base = config.streamsUrl() ?: return emptyList()
+        val base = config.streamsUrl() ?: return if (store) openFallback() else emptyList()
         val body = withContext(Dispatchers.IO) {
-            val playable = if (onlyPlayable) "&playable=1" else ""
-            val who = "&profile=" + java.net.URLEncoder.encode(profile, "UTF-8")
+            // «Лише з українською» рахує наші джерела, а в публічній збірці їх немає — там не звужуємо.
+            val playable = if (onlyPlayable && !store) "&playable=1" else ""
+            // Профілів у шлюзі немає: публічна збірка туди нічого про людину не шле.
+            val who = if (store) "" else "&profile=" + java.net.URLEncoder.encode(profile, "UTF-8")
             // Сервер понад 120 не обрізає, а скидає на 30 — тож більше й не просимо.
             runCatching { httpGet("$base/api/rows?section=$name&limit=${limit.coerceAtMost(SERVER_MAX_LIMIT)}$playable$who$apps$FLAVOR_ROWS_QUERY", TIMEOUT_MS) }
                 .onFailure { Log.w(TAG, "Ряди розділу не приїхали", it) }
                 .getOrNull()
-        } ?: return synchronized(cache) { cache[key].orEmpty() }
+        } ?: return synchronized(cache) { cache[key] }.orEmpty().ifEmpty { if (store) openFallback() else emptyList() }
         val rows = apply(body, name, key)
         if (rows.isNotEmpty()) withContext(Dispatchers.IO) { snapshots.write(key, body) }
-        return rows
+        return if (rows.isEmpty() && store) openFallback() else rows
     }
 
     /** Розібрати відповідь `/api/rows` (з мережі чи зі знімка) і покласти в кеші. */
@@ -616,6 +624,8 @@ internal fun parseCard(card: JSONObject, id: Int = card.optInt("catalog_id"), da
         posterPath = card.optString("poster").takeIf(String::isNotBlank),
         backdropPath = card.optString("backdrop").takeIf(String::isNotBlank),
         genres = genres,
+        // Позначка сервера (жанр «Мультфільм» + Японія): без неї вимкнене аніме лізло в ряди.
+        anime = card.optBoolean("anime"),
         availabilityDate = date,
         note = card.optString("note"),
         // Опис і оцінка приходять тим самим рядом: шапка розділу без опису — це

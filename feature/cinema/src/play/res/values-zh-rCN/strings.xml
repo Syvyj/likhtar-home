@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="cinema_prep_looking">正在寻找播放来源…</string>
+    <string name="cinema_prep_slow">此画质所需速度不足，正在寻找更快来源</string>
+    <string name="cinema_prep_measuring">正在测量速度</string>
+    <string name="cinema_picker_more">仍在寻找…</string>
+    <string name="cinema_source_dead">此播放来源无响应。请在列表中选择其他项。</string>
+    <string name="cinema_prep_connecting">正在连接播放来源</string>
+    <string name="cinema_prep_waiting">等待首批数据</string>
+    <plurals name="cinema_stat_links">
+        
+        <item quantity="other">连接</item>
+    </plurals>
+    <plurals name="cinema_stat_sources">
+        
+        <item quantity="other">来源</item>
+    </plurals>
+    <plurals name="cinema_own_dead">
+        
+        <item quantity="other">来源过慢：%1$d 个连接，当前 %2$s，所需 %3$s Mbit/s。请选择其他来源</item>
+    </plurals>
+</resources>
+

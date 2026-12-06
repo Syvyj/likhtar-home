@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="cinema_prep_looking">स्रोत खोज रहे हैं…</string>
+    <string name="cinema_prep_slow">इस गुणवत्ता के लिए स्रोत धीमा है — तेज़ स्रोत खोज रहे हैं</string>
+    <string name="cinema_prep_measuring">रफ़्तार माप रहे हैं</string>
+    <string name="cinema_picker_more">अभी खोज रहे हैं…</string>
+    <string name="cinema_source_dead">यह स्रोत जवाब नहीं दे रहा। सूची से दूसरा चुनें।</string>
+    <string name="cinema_prep_connecting">स्रोत से जुड़ रहे हैं</string>
+    <string name="cinema_prep_waiting">शुरुआती डेटा का इंतज़ार है</string>
+    <plurals name="cinema_stat_links" tools:ignore="ImpliedQuantity">
+        <item quantity="one">कनेक्शन</item>
+        <item quantity="other">कनेक्शन</item>
+    </plurals>
+    <plurals name="cinema_stat_sources" tools:ignore="ImpliedQuantity">
+        <item quantity="one">स्रोत</item>
+        <item quantity="other">स्रोत</item>
+    </plurals>
+    <plurals name="cinema_own_dead">
+        <item quantity="one">स्रोत बहुत धीमा: %1$d कनेक्शन, ज़रूरी %3$s Mbit/s में से %2$s। दूसरा चुनें</item>
+        <item quantity="other">स्रोत बहुत धीमा: %1$d कनेक्शन, ज़रूरी %3$s Mbit/s में से %2$s। दूसरा चुनें</item>
+    </plurals>
+</resources>

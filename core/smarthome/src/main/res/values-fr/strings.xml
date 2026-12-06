@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smarthome_scene">Scène</string>
+    <string name="smarthome_on">Activé</string>
+    <string name="smarthome_off">Désactivé</string>
+    <plurals name="smarthome_devices">
+        <item quantity="one">%1$d appareil</item>
+        <item quantity="many">%1$d appareils</item>
+        <item quantity="other">%1$d appareils</item>
+    </plurals>
+    <string name="smarthome_command_done">Commande exécutée</string>
+    <string name="smarthome_not_configured">Home Assistant non configuré</string>
+    <string name="smarthome_no_connection">Aucune connexion</string>
+    <string name="smarthome_not_controllable">Impossible de contrôler %1$s</string>
+    <string name="smarthome_error_token">Jeton refusé (401/403). Créez un nouveau jeton d\'accès longue durée.</string>
+    <string name="smarthome_error_not_found">Cette adresse ne semble pas être Home Assistant (404). Activez Assist pour la voix.</string>
+    <string name="smarthome_error_code">Home Assistant a répondu avec le code %1$d.</string>
+    <string name="smarthome_filter_replace">%1$d %% — à remplacer</string>
+    <string name="smarthome_printer">Imprimante 3D</string>
+    <string name="smarthome_printer_offline">Hors ligne</string>
+    <string name="smarthome_printer_printing">Impression</string>
+    <string name="smarthome_printer_paused">En pause</string>
+    <string name="smarthome_printer_preparing">Préparation</string>
+    <string name="smarthome_printer_finished">Terminé</string>
+    <string name="smarthome_printer_failed">Échec d\'impression</string>
+    <string name="smarthome_printer_idle">Au repos</string>
+    <string name="smarthome_remaining">Encore %1$s</string>
+    <string name="smarthome_nozzle">buse %1$d °C</string>
+    <string name="smarthome_bed">plateau %1$d °C</string>
+    <string name="smarthome_hours">%1$d h</string>
+    <string name="smarthome_minutes">%1$d min</string>
+    <string name="smarthome_auth_no_refresh">HA n\'a pas fourni de jeton d\'actualisation</string>
+    <string name="smarthome_auth_http">HA a répondu %1$d %2$s</string>
+    <string name="smarthome_brand">Likhtar</string>
+    <string name="smarthome_link_tagline">Écran d\'accueil TV</string>
+    <string name="smarthome_link_title">Connecter Home Assistant</string>
+    <string name="smarthome_link_intro">Entrez l\'adresse de Home Assistant. Sa page de connexion habituelle s\'ouvrira — saisissez-y le mot de passe, la TV ne le voit jamais.</string>
+    <string name="smarthome_link_sign_in">Se connecter à Home Assistant</string>
+    <string name="smarthome_link_bad_url">L\'adresse doit ressembler à http://192.168.0.10:8123</string>
+    <string name="smarthome_link_failed_title">Échec</string>
+    <string name="smarthome_link_expired">Le lien a expiré.</string>
+    <string name="smarthome_link_retry">Rouvrez le code QR sur la TV.</string>
+    <string name="smarthome_link_done_title">Terminé</string>
+    <string name="smarthome_link_done">Likhtar est connecté à Home Assistant. Revenez à la TV.</string>
+    <string name="smarthome_link_code_rejected">HA n\'a pas accepté le code</string>
+</resources>

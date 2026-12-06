@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_qr_no_network">Kein Heimnetz gefunden — Box weder im WLAN noch per Kabel verbunden, oder Port belegt.</string>
+    <string name="ds_qr_same_network">Das Handy muss im selben Netzwerk sein. %1$s</string>
+    <string name="ds_done">Fertig</string>
+    <string name="ds_close">Schließen</string>
+    <string name="ds_update_title">Version %1$s ist verfügbar</string>
+    <string name="ds_update_install">Aktualisieren</string>
+    <string name="ds_update_later">Später</string>
+    <string name="ds_update_downloading">Wird heruntergeladen… %1$d%%</string>
+    <string name="ds_update_failed">Update fehlgeschlagen: %1$s</string>
+    <string name="ds_update_permission">Erlauben Sie auf dem geöffneten Bildschirm App-Installationen für Likhtar und kehren Sie zurück. Das Update wird automatisch fortgesetzt.</string>
+    <string name="ds_update_fallback">Oder wie bisher aktualisieren: %1$s auf Handy oder Computer öffnen und die neue APK über die alte installieren. Einstellungen bleiben erhalten.</string>
+    <string name="ds_save">Speichern</string>
+    <string name="ds_cancel">Abbrechen</string>
+    <string name="ds_clear">Leeren</string>
+    <string name="ds_preparing_title">Verbinde…</string>
+    <string name="ds_preparing_subtitle">Suche eine Quelle mit passender Qualität</string>
+    <string-array name="ds_loader_phrases">
+        <item>Die Laterne geht an…</item>
+        <item>Suche die richtige Tonspur…</item>
+        <item>Wähle die beste Qualität…</item>
+        <item>Einen Moment…</item>
+    </string-array>
+    <string name="ds_phone_drop">Vom Handy an den TV senden</string>
+    <string name="ds_new_episodes">Neue Folgen</string>
+    <string name="ds_support_title">Entwickler unterstützen</string>
+    <string name="ds_support_lead">Likhtar ist und bleibt kostenlos. Scannen Sie die gewünschte Option — die Zahlung öffnet sich auf dem Handy.</string>
+    <string name="ds_support_kofi">Ko-fi</string>
+    <string name="ds_support_kofi_note">Karte oder PayPal</string>
+    <string name="ds_support_bmc">Buy Me a Coffee</string>
+    <string name="ds_support_bmc_note">Ein Kaffee, beliebiger Betrag</string>
+    <string name="ds_support_mono">Monobank-Spendentopf</string>
+    <string name="ds_support_mono_note">Karte, Apple Pay, Google Pay</string>
+    <string name="ds_notifications">Benachrichtigungen</string>
+    <string name="ds_my_home">Smart Home</string>
+    <string name="ds_weather">Wetter</string>
+    <string name="ds_settings">Einstellungen</string>
+    <string name="ds_profile">Wer schaut?</string>
+    <string name="ds_badge_ukr">UKR</string>
+</resources>

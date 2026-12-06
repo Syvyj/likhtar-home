@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Знаки «Позначити» — замість емодзі: та сама сітка 24×24 і лінія, що в LikhtarIcons. */
-enum class MarkIcon { WATCHED, SKIP, HIDE, LIKE, OK, DISLIKE, CLEAR, BELL, BOOKMARK, PHONE }
+enum class MarkIcon { WATCHED, SKIP, HIDE, LIKE, OK, DISLIKE, CLEAR, BELL, BOOKMARK, PHONE, DOWNLOAD }
 
 @Composable
 fun MarkGlyph(icon: MarkIcon, tint: Color, modifier: Modifier = Modifier, size: Dp = 22.dp) {
@@ -69,6 +69,12 @@ fun MarkGlyph(icon: MarkIcon, tint: Color, modifier: Modifier = Modifier, size: 
                 // Телефон: корпус із заокругленими кутами й риска динаміка.
                 drawRoundRect(tint, Offset(6.5f * u, 2.8f * u), androidx.compose.ui.geometry.Size(11f * u, 18.4f * u), androidx.compose.ui.geometry.CornerRadius(2.4f * u), style = stroke)
                 drawLine(tint, Offset(10.5f * u, 17.4f * u), Offset(13.5f * u, 17.4f * u), 2.1f * u, StrokeCap.Round)
+            }
+            MarkIcon.DOWNLOAD -> {
+                // Встановити: стрілка вниз у лоток.
+                drawLine(tint, Offset(12f * u, 3.8f * u), Offset(12f * u, 14.6f * u), 2.1f * u, StrokeCap.Round)
+                drawPath(p(7.4f, 10.2f, 12f, 14.8f, 16.6f, 10.2f), tint, style = stroke)
+                drawPath(p(4.5f, 15.5f, 4.5f, 19.8f, 19.5f, 19.8f, 19.5f, 15.5f), tint, style = stroke)
             }
             MarkIcon.BOOKMARK -> drawPath(p(6.5f, 3.5f, 17.5f, 3.5f, 17.5f, 20.5f, 12f, 16f, 6.5f, 20.5f).apply { close() }, tint, style = stroke)
             MarkIcon.BELL -> {

@@ -47,7 +47,7 @@ internal fun RemoteKeysGroup(viewModel: SettingsViewModel) {
     // Службу вмикають у системних налаштуваннях — повернулись звідти, перечитуємо.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         // Через AccessibilityManager: Settings.Secure цей ключ застосунку не віддає.
-        val manager = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        val manager = context.applicationContext.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
         serviceOn = manager?.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .orEmpty().any { it.id.startsWith("${context.packageName}/") }
     }

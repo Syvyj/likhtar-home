@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_guide_failed">TV-Programm konnte nicht geladen werden: %1$s</string>
+    <string name="tv_no_connection">keine Verbindung</string>
+    <string name="tv_guide_no_match">TV-Programm geladen, aber kein Sender passt zu den gewählten Ländern.</string>
+    <string name="tv_category_news">Nachrichten</string>
+    <string name="tv_category_general">Allgemein</string>
+    <string name="tv_category_movies">Filme</string>
+    <string name="tv_category_series">Serien</string>
+    <string name="tv_category_sports">Sport</string>
+    <string name="tv_category_kids">Kinder</string>
+    <string name="tv_category_music">Musik</string>
+    <string name="tv_category_documentary">Dokumentation</string>
+    <string name="tv_category_entertainment">Unterhaltung</string>
+    <string name="tv_category_culture">Kultur</string>
+    <string name="tv_category_science">Wissenschaft</string>
+    <string name="tv_category_business">Wirtschaft</string>
+    <string name="tv_category_weather">Wetter</string>
+    <string name="tv_guide_cache_failed">TV-Programm-Cache nicht gespeichert</string>
+    <string name="tv_phone_title">Sender</string>
+    <string name="tv_phone_intro">Markierte Sender werden angezeigt; Pfeile ändern die Reihenfolge. Zum Zusammenführen geben Sie einem Sender den Namen des anderen.</string>
+    <string name="tv_phone_groups">Gruppenreihenfolge</string>
+    <string name="tv_phone_channels">Sender</string>
+    <string name="tv_phone_search">Sender suchen</string>
+    <string name="tv_phone_source_playlist">Playlist</string>
+    <string name="tv_phone_other">Weitere Sender</string>
+    <string name="tv_phone_unjoin">„%1$s“ trennen</string>
+    <string name="tv_phone_save">Speichern</string>
+    <string name="tv_phone_saved">Gespeichert. Die Liste am TV wird gleich aktualisiert.</string>
+    <string name="tv_phone_empty">Noch keine Sender. Fügen Sie eine Playlist unter Einstellungen → TV hinzu.</string>
+    <string name="tv_phone_move">In Gruppe verschieben</string>
+    <string name="tv_phone_cancel">Abbrechen</string>
+    <string name="tv_phone_auto_order">Automatische Reihenfolge wiederherstellen</string>
+</resources>

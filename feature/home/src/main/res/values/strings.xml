@@ -104,4 +104,6 @@
     <string name="home_support">Support the author</string>
     <string name="home_update">Update %1$s</string>
     <string name="home_devices">Devices</string>
+    <string name="home_network_settings">Network</string>
+    <string name="home_android_settings">Android settings</string>
 </resources>

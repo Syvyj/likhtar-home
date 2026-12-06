@@ -56,7 +56,7 @@ class TitleMarksRepository @Inject constructor(
 
     private suspend fun likedKey() = "liked:${settings.settings.first().activeProfileId}"
 
-    /** Вподобане (like) — найсвіжіше першим; для рядів «Бо сподобалось» у Кінозалі ([updateLiked]). */
+    /** Вподобане (like) — найсвіжіше першим; для ряду «Схоже на те, що вам сподобалось» у Кінозалі ([updateLiked]). */
     suspend fun likedTitles(): List<CatalogItem> = withContext(Dispatchers.IO) {
         runCatching {
             val arr = org.json.JSONArray(local.getString(likedKey(), "[]"))

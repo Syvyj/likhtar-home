@@ -354,26 +354,26 @@ class CatalogRepository @Inject constructor(
     val freshRows: kotlinx.coroutines.flow.SharedFlow<String> get() = sectionRows.fresh
 
     /**
-     * «Бо сподобалось «X»» — за двома найсвіжішими like, з рекомендацій TMDB (Nottilo). Ряди
-     * світові, як решта: за українськими мітками не відсіюємо (каталог для проду).
+     * Один ряд «Схоже на те, що вам сподобалось» за всіма like на приставці, з рекомендацій TMDB
+     * (Nottilo). Є свій сервер — позначки в нього, і цей ряд він шле сам: тоді тут порожньо, щоб
+     * не було двох. Світовий, як решта: за українськими мітками не відсіюємо (каталог для проду).
      */
     suspend fun likedRows(): List<SectionRow> = coroutineScope {
+        if (config.homeOnlyUrl() != null) return@coroutineScope emptyList()
         val liked = runCatching { marks.likedTitles() }.getOrDefault(emptyList())
-        liked.take(LIKED_ROWS).map { source ->
-            async {
-                val recs = runCatching { tmdb.details(source).similar }.getOrDefault(emptyList())
-                val items = likedRowItems(source, recs, liked).takeIf { it.isNotEmpty() } ?: return@async null
-                SectionRow(
-                    title = context.getString(R.string.catalog_because_liked, source.title),
-                    items = attachLogos(items),
-                    russian = emptySet(),
-                    ukrainian = emptySet(),
-                    open = emptyMap(),
-                    extKeys = emptyMap(),
-                    key = "liked:${source.kind.tmdbPath}:${source.tmdbId}",
-                )
-            }
-        }.mapNotNull { it.await() }.let { kidsChecked(forViewer(it)) }
+        if (liked.isEmpty()) return@coroutineScope emptyList()
+        val recs = liked.map { source -> async { runCatching { tmdb.details(source).similar }.getOrDefault(emptyList()) } }.awaitAll()
+        val items = likedRowItems(recs, liked).ifEmpty { return@coroutineScope emptyList() }
+        val row = SectionRow(
+            title = context.getString(R.string.catalog_because_liked),
+            items = attachLogos(items),
+            russian = emptySet(),
+            ukrainian = emptySet(),
+            open = emptyMap(),
+            extKeys = emptyMap(),
+            key = "liked:all",
+        )
+        kidsChecked(forViewer(listOf(row)))
     }
 
     /**

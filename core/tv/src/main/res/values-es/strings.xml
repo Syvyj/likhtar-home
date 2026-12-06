@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_guide_failed">No se cargó la guía de TV: %1$s</string>
+    <string name="tv_no_connection">sin conexión</string>
+    <string name="tv_guide_no_match">Guía de TV cargada, pero ningún canal coincide con los países elegidos.</string>
+    <string name="tv_category_news">Noticias</string>
+    <string name="tv_category_general">General</string>
+    <string name="tv_category_movies">Películas</string>
+    <string name="tv_category_series">Series</string>
+    <string name="tv_category_sports">Deportes</string>
+    <string name="tv_category_kids">Infantil</string>
+    <string name="tv_category_music">Música</string>
+    <string name="tv_category_documentary">Documentales</string>
+    <string name="tv_category_entertainment">Entretenimiento</string>
+    <string name="tv_category_culture">Cultura</string>
+    <string name="tv_category_science">Ciencia</string>
+    <string name="tv_category_business">Negocios</string>
+    <string name="tv_category_weather">Tiempo</string>
+    <string name="tv_guide_cache_failed">No se guardó la caché de la guía de TV</string>
+    <string name="tv_phone_title">Canales</string>
+    <string name="tv_phone_intro">Se muestran los canales marcados; las flechas cambian el orden. Para unir dos canales, ponle a uno el nombre del otro.</string>
+    <string name="tv_phone_groups">Orden de grupos</string>
+    <string name="tv_phone_channels">Canales</string>
+    <string name="tv_phone_search">Buscar un canal</string>
+    <string name="tv_phone_source_playlist">Lista</string>
+    <string name="tv_phone_other">Otros canales</string>
+    <string name="tv_phone_unjoin">Separar “%1$s”</string>
+    <string name="tv_phone_save">Guardar</string>
+    <string name="tv_phone_saved">Guardado. La lista de la TV se actualizará en un momento.</string>
+    <string name="tv_phone_empty">Aún no hay canales. Añade una lista en Ajustes → TV.</string>
+    <string name="tv_phone_move">Mover a un grupo</string>
+    <string name="tv_phone_cancel">Cancelar</string>
+    <string name="tv_phone_auto_order">Volver al orden automático</string>
+</resources>

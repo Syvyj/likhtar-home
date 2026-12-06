@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_section_home">主页</string>
+    <string name="model_section_search">Likhtaryk</string>
+    <string name="model_section_cinema">影院</string>
+    <string name="model_section_live_tv">电视直播</string>
+    <string name="model_section_reality">真人秀</string>
+    <string name="model_section_smart_home">智能家居</string>
+    <string name="model_section_games">游戏</string>
+    <string name="model_section_apps">应用</string>
+    <string name="model_section_settings">设置</string>
+    <string name="model_category_media">电影 &amp; 视频</string>
+    <string name="model_category_games">游戏</string>
+    <string name="model_category_tools">工具</string>
+    <string name="model_category_other">其他</string>
+</resources>
+

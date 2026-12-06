@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_open_with">打开方式</string>
+    <string name="now_playing_listener_label">Likhtar：正在播放</string>
+    <string name="home_key_service_label">Likhtar：主页键</string>
+    <string name="home_key_service_description">按遥控器主页键打开 Likhtar。此服务仅检测主页键，不读取屏幕内容。</string>
+    <string name="assistant_listening">正在聆听。试着问天气、知识，或说“打开电视直播”</string>
+    <string name="assistant_thinking">思考中…</string>
+    <string name="assistant_again">再问一次</string>
+    <string name="assistant_offline">Likhtar 服务器暂时无响应。</string>
+    <string name="assistant_home_failed">智能家居无响应。</string>
+    <string name="assistant_app_missing">找不到应用“%1$s”。</string>
+    <string name="assistant_name">Likhtaryk</string>
+    <string name="assistant_listening_short">正在聆听</string>
+    <string name="assistant_back_hint">返回 — 关闭</string>
+    <string name="assistant_reminder">🔔 提醒：%1$s</string>
+    <string name="assistant_not_found">找不到“%1$s”。</string>
+    <string name="assistant_bookmarked">“%1$s”已在片单中。</string>
+    <string name="assistant_no_time">没听清提醒时间。</string>
+    <string name="assistant_service_off">请在设置中开启遥控器按键服务，才能执行此操作。</string>
+    <string name="drop_title">从手机发送到电视</string>
+    <string name="new_episodes_title">为你上新</string>
+    <string name="new_episodes_hint">你观看或收藏的剧集更新，以及片单动态 — 最近两周</string>
+    <string name="drop_no_network">盒子未连接家庭网络，无法显示二维码。</string>
+    <string name="drop_step1">1. 用手机相机扫描二维码</string>
+    <string name="drop_step2">2. 选择文件或粘贴链接</string>
+    <string name="drop_waiting">等待手机连接…</string>
+    <string name="drop_connected">手机已连接，请在手机上选择文件</string>
+    <string name="drop_receiving">正在接收“%1$s” — %2$d%%，共 %3$s</string>
+    <string name="drop_received">已收到“%1$s”</string>
+    <string name="drop_watch">观看</string>
+    <string name="drop_open_games">在“游戏”中玩</string>
+    <string name="drop_install">安装</string>
+    <string name="drop_use_playlist">用作电视直播播放列表</string>
+    <string name="drop_playlist_done">播放列表已设置，请在电视直播中查看频道</string>
+    <string name="drop_saved">已保存到 %1$s</string>
+    <string name="drop_open_link">打开</string>
+    <string name="drop_close">关闭</string>
+    <string name="live_reminder_text">%1$s %2$s — “%3$s”</string>
+    <string name="wallpaper_provider_aerial">航拍视频</string>
+    <string name="wallpaper_provider_fresh">我的服务上新</string>
+    <string name="screensaver_new_on">%1$s 上新</string>
+    <string name="screensaver_open_hint">OK — 打开</string>
+    <string name="screensaver_aerial_source">航拍 · Apple</string>
+    <string name="profiles_title">谁在观看</string>
+    <string name="profiles_hint">收藏、继续观看和推荐按个人资料分别保存</string>
+    <string name="profiles_kids">儿童</string>
+    <string name="notifications_title">通知</string>
+    <string name="notifications_clear">清除</string>
+    <string name="notifications_mute_app">隐藏此应用的通知</string>
+    <string name="bell_news_service">%1$s 现已上线</string>
+    <string name="bell_news_trailer">新预告片 · %1$s</string>
+</resources>
+

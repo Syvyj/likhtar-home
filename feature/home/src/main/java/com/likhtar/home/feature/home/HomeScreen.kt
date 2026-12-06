@@ -1244,6 +1244,36 @@ private fun BoxScope.ModernGearDropdown(
 }
 
 @Composable
+private fun QuickLinkRow(text: String, onClick: () -> Unit, modifier: Modifier) {
+    ModernHomeSurface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(48.dp),
+        corner = 12.dp,
+        background = LikhtarColors.SurfaceHigh,
+        focusedBackground = LikhtarColors.BorderStrong,
+        scale = 1.03f,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(text, style = DockLabelStyle.copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold), color = LikhtarColors.GlassActive)
+            Text("→", style = DockLabelStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = LikhtarColors.GlassActive)
+        }
+    }
+}
+
+/** Перший екран системи, який прошивка має; останній запасний — загальні налаштування. */
+private fun openSystemScreen(context: android.content.Context, vararg actions: String) {
+    (actions.toList() + android.provider.Settings.ACTION_SETTINGS).firstOrNull { action ->
+        runCatching {
+            context.startActivity(android.content.Intent(action).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+    }
+}
+
+@Composable
 private fun BoxScope.ModernDesktopSettingsDrawer(
     state: HomeUiState,
     firstItemRequester: FocusRequester,
@@ -1263,6 +1293,9 @@ private fun BoxScope.ModernDesktopSettingsDrawer(
     val oneRowRequester = remember { FocusRequester() }
     val rowPositionRequester = remember { FocusRequester() }
     val allSettingsRequester = remember { FocusRequester() }
+    val networkRequester = remember { FocusRequester() }
+    val androidRequester = remember { FocusRequester() }
+    val context = LocalContext.current
     val positionLabel = stringResource(
         when (state.homeRowPosition) {
             com.likhtar.home.core.data.HomeRowPosition.TOP -> R.string.home_row_position_top
@@ -1501,7 +1534,7 @@ private fun BoxScope.ModernDesktopSettingsDrawer(
                 on = state.homeShowGames,
                 onClick = onToggleShowGames,
                 modifier = Modifier.focusRequester(gamesToggleRequester).focusUp(resumeToggleRequester)
-                    .focusDown(inputRequesters.firstOrNull() ?: allSettingsRequester),
+                    .focusDown(inputRequesters.firstOrNull() ?: networkRequester),
             )
         }
         if (inputs.isNotEmpty()) {
@@ -1515,7 +1548,7 @@ private fun BoxScope.ModernDesktopSettingsDrawer(
                             .height(46.dp)
                             .focusRequester(inputRequesters[index])
                             .focusUp(inputRequesters.getOrNull(index - 1) ?: gamesToggleRequester)
-                            .focusDown(inputRequesters.getOrNull(index + 1) ?: allSettingsRequester),
+                            .focusDown(inputRequesters.getOrNull(index + 1) ?: networkRequester),
                         corner = 10.dp,
                         background = LikhtarColors.Surface.copy(alpha = 0f),
                         focusedBackground = LikhtarColors.BorderStrong,
@@ -1549,35 +1582,24 @@ private fun BoxScope.ModernDesktopSettingsDrawer(
             }
         }
 
-        ModernHomeSurface(
+        // Мережа й системні налаштування Android — просили користувачі: на приставках без
+        // зручного входу в систему до Wi-Fi інакше не дістатися.
+        QuickLinkRow(
+            text = stringResource(R.string.home_network_settings),
+            onClick = { openSystemScreen(context, android.provider.Settings.ACTION_WIFI_SETTINGS, android.provider.Settings.ACTION_WIRELESS_SETTINGS) },
+            modifier = Modifier.focusRequester(networkRequester)
+                .focusUp(inputRequesters.lastOrNull() ?: gamesToggleRequester).focusDown(androidRequester),
+        )
+        QuickLinkRow(
+            text = stringResource(R.string.home_android_settings),
+            onClick = { openSystemScreen(context) },
+            modifier = Modifier.focusRequester(androidRequester).focusUp(networkRequester).focusDown(allSettingsRequester),
+        )
+        QuickLinkRow(
+            text = stringResource(R.string.home_all_settings),
             onClick = onOpenAllSettings,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .focusRequester(allSettingsRequester)
-                .focusUp(inputRequesters.lastOrNull() ?: gamesToggleRequester),
-            corner = 12.dp,
-            background = LikhtarColors.SurfaceHigh,
-            focusedBackground = LikhtarColors.BorderStrong,
-            scale = 1.03f,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    stringResource(R.string.home_all_settings),
-                    style = DockLabelStyle.copy(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold),
-                    color = LikhtarColors.GlassActive,
-                )
-                Text(
-                    "→",
-                    style = DockLabelStyle.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                    color = LikhtarColors.GlassActive,
-                )
-            }
-        }
+            modifier = Modifier.focusRequester(allSettingsRequester).focusUp(androidRequester),
+        )
     }
 }
 

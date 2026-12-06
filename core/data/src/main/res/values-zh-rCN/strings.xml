@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_weather_clear">晴</string>
+    <string name="data_weather_partly_cloudy">多云</string>
+    <string name="data_weather_cloudy">阴</string>
+    <string name="data_weather_fog">雾</string>
+    <string name="data_weather_drizzle">毛毛雨</string>
+    <string name="data_weather_rain">雨</string>
+    <string name="data_weather_snow">雪</string>
+    <string name="data_weather_showers">阵雨</string>
+    <string name="data_weather_snowfall">降雪</string>
+    <string name="data_weather_thunderstorm">雷雨</string>
+    <string name="data_weather_condition_wind">%1$s · 风速 %2$d 米/秒</string>
+    <string name="data_daypart_morning">早晨</string>
+    <string name="data_daypart_day">下午</string>
+    <string name="data_daypart_evening">傍晚</string>
+    <string name="data_today">今天</string>
+    <string name="data_tomorrow">明天</string>
+    <string name="data_action_play">观看</string>
+    <string name="data_action_services">可观看的服务</string>
+    <string name="data_action_sources">选项</string>
+    <string name="data_action_watchlist">加入片单</string>
+    <string name="data_action_franchise">系列</string>
+    <string name="data_remapper_button_mapper_note">可重映射任何遥控器按键；有免费版</string>
+    <string name="data_remapper_tvquickactions_note">专为 Android TV 设计，支持长按</string>
+    <string name="data_open_with">打开方式</string>
+    <string name="data_roms_no_emulator">请安装 RetroArch 或 Lemuroid 来玩此游戏。</string>
+    <string name="data_roms_launch_failed">无法启动游戏。请先打开 RetroArch 并下载此主机的核心：在线更新 → 核心下载。</string>
+    <string name="data_drop_incomplete">“%1$s”接收不完整</string>
+    <string name="data_drop_failed">未收到“%1$s”：%2$s</string>
+    <string name="data_drop_connection_lost">连接已断开</string>
+</resources>
+

@@ -175,9 +175,7 @@ fun CinemaScreen(
             enter = fadeIn(tween(320, easing = FastOutSlowInEasing)),
             exit = fadeOut(tween(280, easing = FastOutSlowInEasing)),
         ) {
-            // Слайд Кіногри — замість кадру розмитий кадр сцени (Magic Spotlight), без руху: питання головне.
-            val kinograText = viewModel.game.state.collectAsStateWithLifecycle().value.shown?.text
-            SlideBackdrop(state.slide, state.slideForward, bare = { it.overview == kinograText && kinograText != null })
+            SlideBackdrop(state.slide, state.slideForward)
         }
         val inactiveHeroFocus = remember { FocusRequester() }
         // Поки відкрито оверлей, сторінка позаду фокус не бере: інакше ↓ із панелі
@@ -213,24 +211,7 @@ fun CinemaScreen(
                     val heroItem = state.slide
                     val openFranchise = stringResource(R.string.cinema_open_franchise)
                     val watchText = stringResource(R.string.cinema_watch)
-                    val trivia by viewModel.game.state.collectAsStateWithLifecycle()
-                    val question = trivia.shown
-                    if (heroItem != null && state.triviaOn && question != null) {
-                        Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(HeroFraction)) {
-                            Kinogra(
-                                statement = question,
-                                answered = trivia.answered,
-                                onAnswer = { viewModel.game.answer(it) },
-                                onNext = { viewModel.game.next() },
-                                onOpen = { onOpenTitle(question.item) },
-                                firstFocus = heroFocus,
-                                place = KinograPlace.Slider,
-                                menuFocus = menuFocusRequester,
-                                onEdgeLeft = { viewModel.prevSlide(); sliderFocusAsk += 1 },
-                                onEdgeRight = { viewModel.nextSlide(); sliderFocusAsk += 1 },
-                            )
-                        }
-                    } else if (heroItem != null) CinemaHero(
+                    if (heroItem != null) CinemaHero(
                         item = heroItem,
                         pool = state.trendingPool,
                         uaAudio = heroItem.tmdbId in state.uaAudio,
@@ -325,6 +306,7 @@ fun CinemaScreen(
                                     val game by viewModel.inlineGame.state.collectAsStateWithLifecycle()
                                     val question = game.shown
                                     val kinograFocus = remember { FocusRequester() }
+                                    if (question != null) LaunchedEffect(question) { viewModel.inlineGame.seen(question) }
                                     if (question != null) Kinogra(
                                         statement = question,
                                         answered = game.answered,

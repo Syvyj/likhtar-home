@@ -367,7 +367,9 @@ private enum class NetworkState { WIFI, ETHERNET, CELLULAR, DISCONNECTED }
 private fun rememberNetworkState(): NetworkState {
     val context = LocalContext.current
     val cm = remember(context) {
-        context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        // Лише контекст застосунку: на Android 12+ ConnectivityManager тримає перший контекст
+        // назавжди (static sInstance), і кожне перестворення Головної лишало стару активність у пам'яті.
+        context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     }
     var state by remember { mutableStateOf(getNetworkState(cm)) }
 

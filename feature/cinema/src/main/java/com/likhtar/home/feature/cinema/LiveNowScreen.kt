@@ -260,6 +260,13 @@ fun LiveNowScreen(
             )
         }
 
+        if (state.offerTvFor != null) {
+            OfferTvPlayerDialog(
+                onInstall = viewModel::acceptTvOffer,
+                onDecline = viewModel::declineTvOffer,
+            )
+        }
+
         if (state.needPlayer) {
             NeedPlayerDialog(
                 onInstallTv = viewModel::installTvPlayer,
@@ -285,6 +292,7 @@ fun LiveNowScreen(
                 reminded = nextProgramme(state.schedules[card.link.url], now)?.let { reminderKey(card, it) in reminderKeys } == true,
                 onRemind = { nextProgramme(state.schedules[card.link.url], now)?.let { viewModel.toggleReminder(card, it) } },
                 onSchedule = { scheduleCard = card },
+                onInstallTv = if (remember(card) { viewModel.tvPlayerMissing() }) viewModel::installTvPlayer else null,
             )
         }
 

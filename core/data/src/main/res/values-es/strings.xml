@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="data_weather_clear">Despejado</string>
+    <string name="data_weather_partly_cloudy">Parcialmente nublado</string>
+    <string name="data_weather_cloudy">Nublado</string>
+    <string name="data_weather_fog">Niebla</string>
+    <string name="data_weather_drizzle">Llovizna</string>
+    <string name="data_weather_rain">Lluvia</string>
+    <string name="data_weather_snow">Nieve</string>
+    <string name="data_weather_showers">Chubascos</string>
+    <string name="data_weather_snowfall">Nevadas</string>
+    <string name="data_weather_thunderstorm">Tormenta</string>
+    <string name="data_weather_condition_wind">%1$s · viento %2$d m/s</string>
+    <string name="data_daypart_morning">Mañana</string>
+    <string name="data_daypart_day">Tarde</string>
+    <string name="data_daypart_evening">Noche</string>
+    <string name="data_today">hoy</string>
+    <string name="data_tomorrow">mañana</string>
+    <string name="data_action_play">Ver</string>
+    <string name="data_action_services">Servicios que lo tienen</string>
+    <string name="data_action_sources">Opciones</string>
+    <string name="data_action_watchlist">Añadir a Mi lista</string>
+    <string name="data_action_franchise">Saga</string>
+    <string name="data_remapper_button_mapper_note">Reasigna cualquier botón del mando; tiene versión gratis</string>
+    <string name="data_remapper_tvquickactions_note">Para Android TV, admite pulsaciones largas</string>
+    <string name="data_open_with">Abrir con</string>
+    <string name="data_roms_no_emulator">Instala RetroArch o Lemuroid para jugar.</string>
+    <string name="data_roms_launch_failed">No se pudo iniciar el juego. Abre RetroArch una vez y descarga el núcleo de esta consola: Actualizador en línea → Descargador de núcleos.</string>
+    <string name="data_drop_incomplete">“%1$s” llegó incompleto</string>
+    <string name="data_drop_failed">No se recibió “%1$s”: %2$s</string>
+    <string name="data_drop_connection_lost">conexión perdida</string>
+</resources>

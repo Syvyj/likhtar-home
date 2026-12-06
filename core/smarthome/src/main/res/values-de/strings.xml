@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smarthome_scene">Szene</string>
+    <string name="smarthome_on">Ein</string>
+    <string name="smarthome_off">Aus</string>
+    <plurals name="smarthome_devices">
+        <item quantity="one">%1$d Gerät</item>
+        <item quantity="other">%1$d Geräte</item>
+    </plurals>
+    <string name="smarthome_command_done">Befehl ausgeführt</string>
+    <string name="smarthome_not_configured">Home Assistant nicht eingerichtet</string>
+    <string name="smarthome_no_connection">Keine Verbindung</string>
+    <string name="smarthome_not_controllable">%1$s lässt sich nicht steuern</string>
+    <string name="smarthome_error_token">Token abgelehnt (401/403). Erstellen Sie ein neues langlebiges Zugriffstoken.</string>
+    <string name="smarthome_error_not_found">Diese Adresse scheint kein Home Assistant zu sein (404). Für Sprache muss Assist aktiviert sein.</string>
+    <string name="smarthome_error_code">Home Assistant antwortete mit Code %1$d.</string>
+    <string name="smarthome_filter_replace">%1$d %% — Austausch fällig</string>
+    <string name="smarthome_printer">3D-Drucker</string>
+    <string name="smarthome_printer_offline">Offline</string>
+    <string name="smarthome_printer_printing">Druckt</string>
+    <string name="smarthome_printer_paused">Pausiert</string>
+    <string name="smarthome_printer_preparing">Vorbereitung</string>
+    <string name="smarthome_printer_finished">Fertig</string>
+    <string name="smarthome_printer_failed">Druck fehlgeschlagen</string>
+    <string name="smarthome_printer_idle">Druckt nicht</string>
+    <string name="smarthome_remaining">Noch %1$s</string>
+    <string name="smarthome_nozzle">Düse %1$d °C</string>
+    <string name="smarthome_bed">Druckbett %1$d °C</string>
+    <string name="smarthome_hours">%1$d Std.</string>
+    <string name="smarthome_minutes">%1$d Min.</string>
+    <string name="smarthome_auth_no_refresh">HA lieferte kein Refresh-Token</string>
+    <string name="smarthome_auth_http">HA antwortete mit %1$d %2$s</string>
+    <string name="smarthome_brand">Likhtar</string>
+    <string name="smarthome_link_tagline">TV-Startseite</string>
+    <string name="smarthome_link_title">Home Assistant verbinden</string>
+    <string name="smarthome_link_intro">Geben Sie Ihre Home Assistant-Adresse ein. Danach öffnet sich die übliche Anmeldung — dort geben Sie das Passwort ein, der TV sieht es nie.</string>
+    <string name="smarthome_link_sign_in">Bei Home Assistant anmelden</string>
+    <string name="smarthome_link_bad_url">Die Adresse sollte so aussehen: http://192.168.0.10:8123</string>
+    <string name="smarthome_link_failed_title">Fehlgeschlagen</string>
+    <string name="smarthome_link_expired">Der Link ist abgelaufen.</string>
+    <string name="smarthome_link_retry">Öffnen Sie den QR-Code am TV erneut.</string>
+    <string name="smarthome_link_done_title">Fertig</string>
+    <string name="smarthome_link_done">Likhtar ist mit Home Assistant verbunden. Kehren Sie zum TV zurück.</string>
+    <string name="smarthome_link_code_rejected">HA hat den Code abgelehnt</string>
+</resources>

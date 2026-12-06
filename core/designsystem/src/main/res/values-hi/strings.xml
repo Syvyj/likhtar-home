@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_qr_no_network">होम नेटवर्क नहीं मिला — बॉक्स Wi‑Fi या केबल से नहीं जुड़ा, या पोर्ट व्यस्त है।</string>
+    <string name="ds_qr_same_network">फ़ोन उसी नेटवर्क पर होना चाहिए। %1$s</string>
+    <string name="ds_done">हो गया</string>
+    <string name="ds_close">बंद करें</string>
+    <string name="ds_update_title">संस्करण %1$s उपलब्ध है</string>
+    <string name="ds_update_install">अपडेट करें</string>
+    <string name="ds_update_later">बाद में</string>
+    <string name="ds_update_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="ds_update_failed">अपडेट नहीं हुआ: %1$s</string>
+    <string name="ds_update_permission">खुली स्क्रीन पर Likhtar को ऐप इंस्टॉल करने की अनुमति देकर वापस आएँ: अपडेट अपने आप जारी होगा।</string>
+    <string name="ds_update_fallback">या जैसे इंस्टॉल किया था वैसे अपडेट करें: फ़ोन या कंप्यूटर पर %1$s खोलें और पुराने APK पर नया इंस्टॉल करें। सेटिंग बनी रहेंगी।</string>
+    <string name="ds_save">सहेजें</string>
+    <string name="ds_cancel">रद्द करें</string>
+    <string name="ds_clear">साफ़ करें</string>
+    <string name="ds_preparing_title">जुड़ रहा है…</string>
+    <string name="ds_preparing_subtitle">ऐसा स्रोत खोज रहे हैं जो सही गुणवत्ता दे</string>
+    
+    <string-array name="ds_loader_phrases">
+        <item>लालटेन जला रहे हैं…</item>
+        <item>सही ऑडियो ट्रैक खोज रहे हैं…</item>
+        <item>सबसे अच्छी गुणवत्ता चुन रहे हैं…</item>
+        <item>बस एक पल…</item>
+    </string-array>
+    <string name="ds_phone_drop">फ़ोन से टीवी पर भेजें</string>
+    <string name="ds_new_episodes">नए एपिसोड</string>
+    <string name="ds_support_title">लेखक की मदद करें</string>
+    <string name="ds_support_lead">Likhtar मुफ़्त है और रहेगा। अपना पसंदीदा तरीका स्कैन करें — भुगतान फ़ोन पर खुलेगा।</string>
+    <string name="ds_support_kofi">Ko-fi</string>
+    <string name="ds_support_kofi_note">कार्ड या PayPal</string>
+    <string name="ds_support_bmc">Buy Me a Coffee</string>
+    <string name="ds_support_bmc_note">कॉफ़ी के लिए, कोई भी राशि</string>
+    <string name="ds_support_mono">Monobank गुल्लक</string>
+    <string name="ds_support_mono_note">कार्ड, Apple Pay, Google Pay</string>
+    <string name="ds_notifications">सूचनाएँ</string>
+    <string name="ds_my_home">स्मार्ट होम</string>
+    <string name="ds_weather">मौसम</string>
+    <string name="ds_settings">सेटिंग</string>
+    <string name="ds_profile">कौन देख रहा है</string>
+    <string name="ds_badge_ukr">UKR</string>
+</resources>

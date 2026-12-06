@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smarthome_scene">सीन</string>
+    <string name="smarthome_on">चालू</string>
+    <string name="smarthome_off">बंद</string>
+    <plurals name="smarthome_devices">
+        <item quantity="one">%1$d डिवाइस</item>
+        <item quantity="other">%1$d डिवाइस</item>
+    </plurals>
+    <string name="smarthome_command_done">कमांड पूरी हुई</string>
+    <string name="smarthome_not_configured">Home Assistant सेट नहीं है</string>
+    <string name="smarthome_no_connection">कनेक्शन नहीं है</string>
+    <string name="smarthome_not_controllable">%1$s को नियंत्रित नहीं कर सकते</string>
+    <string name="smarthome_error_token">टोकन अस्वीकृत (401/403)। नया दीर्घकालिक ऐक्सेस टोकन बनाएँ।</string>
+    <string name="smarthome_error_not_found">यह पता Home Assistant का नहीं लगता (404)। आवाज़ के लिए Assist चालू चाहिए।</string>
+    <string name="smarthome_error_code">Home Assistant का जवाब कोड %1$d।</string>
+    <string name="smarthome_filter_replace">%1$d %% — बदलने का समय</string>
+    <string name="smarthome_printer">3D प्रिंटर</string>
+    <string name="smarthome_printer_offline">ऑफ़लाइन</string>
+    <string name="smarthome_printer_printing">प्रिंट हो रहा है</string>
+    <string name="smarthome_printer_paused">रोका गया</string>
+    <string name="smarthome_printer_preparing">तैयारी हो रही है</string>
+    <string name="smarthome_printer_finished">हो गया</string>
+    <string name="smarthome_printer_failed">प्रिंट विफल</string>
+    <string name="smarthome_printer_idle">प्रिंट नहीं हो रहा</string>
+    <string name="smarthome_remaining">%1$s बाकी</string>
+    <string name="smarthome_nozzle">नॉज़ल %1$d °C</string>
+    <string name="smarthome_bed">बेड %1$d °C</string>
+    <string name="smarthome_hours">%1$d घंटे</string>
+    <string name="smarthome_minutes">%1$d मिनट</string>
+    <string name="smarthome_auth_no_refresh">HA ने रिफ़्रेश टोकन नहीं दिया</string>
+    <string name="smarthome_auth_http">HA का जवाब %1$d %2$s</string>
+    <string name="smarthome_brand">Likhtar</string>
+    <string name="smarthome_link_tagline">टीवी होम स्क्रीन</string>
+    <string name="smarthome_link_title">Home Assistant जोड़ें</string>
+    <string name="smarthome_link_intro">अपना Home Assistant पता डालें। आगे उसका साइन इन खुलेगा — पासवर्ड वहीं डालें, टीवी उसे कभी नहीं देखता।</string>
+    <string name="smarthome_link_sign_in">Home Assistant में साइन इन करें</string>
+    <string name="smarthome_link_bad_url">पता http://192.168.0.10:8123 जैसा होना चाहिए</string>
+    <string name="smarthome_link_failed_title">नहीं हो सका</string>
+    <string name="smarthome_link_expired">लिंक की अवधि खत्म हो गई।</string>
+    <string name="smarthome_link_retry">टीवी पर QR कोड फिर खोलें।</string>
+    <string name="smarthome_link_done_title">हो गया</string>
+    <string name="smarthome_link_done">Likhtar, Home Assistant से जुड़ गया। टीवी पर वापस जाएँ।</string>
+    <string name="smarthome_link_code_rejected">HA ने कोड स्वीकार नहीं किया</string>
+</resources>

@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.first
  * Хто отримав порожньо — чекає тут і питає ще раз.
  */
 suspend fun awaitOnline(context: Context) {
-    val cm = context.getSystemService(ConnectivityManager::class.java) ?: return
+    // applicationContext: ConnectivityManager запам'ятовує перший контекст назавжди (див. TopMenu).
+    val cm = context.applicationContext.getSystemService(ConnectivityManager::class.java) ?: return
     val online = { cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true }
     if (online()) return
     callbackFlow {

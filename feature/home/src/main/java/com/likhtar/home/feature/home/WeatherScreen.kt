@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -296,6 +298,7 @@ private fun UmbrellaLantern(day: DayForecast?, dayIndex: Int) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Facts(weather: WeatherSnapshot) {
     val facts = buildList {
@@ -308,10 +311,11 @@ private fun Facts(weather: WeatherSnapshot) {
         if (weather.sunrise.isNotBlank()) add(stringResource(R.string.home_weather_sunrise) to weather.sunrise.take(5))
         if (weather.sunset.isNotBlank()) add(stringResource(R.string.home_weather_sunset) to weather.sunset.take(5))
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    // FlowRow: довгі підписи (нім. «Sonnenuntergang») переносять стовпчик на новий рядок, а не ламають слово по літерах.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         facts.forEach { (label, value) ->
             Column {
-                Text(label, style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 13.sp), color = Muted)
+                Text(label, style = TextStyle(fontFamily = LikhtarType.Body, fontSize = 13.sp), color = Muted, maxLines = 1)
                 Text(value, style = TextStyle(fontFamily = LikhtarType.Body, fontWeight = FontWeight.SemiBold, fontSize = 17.sp), color = Color.White)
             }
         }

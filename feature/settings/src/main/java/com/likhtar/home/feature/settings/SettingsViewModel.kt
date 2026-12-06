@@ -709,7 +709,7 @@ class SettingsViewModel @Inject constructor(
     fun availabilityCountriesLabel(codes: Set<String>): String {
         if (codes.isEmpty()) return str(R.string.settings_auto)
         val known = uiState.value.tvCountries.filter { it.code in codes }
-        return known.joinToString(" ") { "${it.flag} ${it.code}" }
+        return known.joinToString(", ") { "${it.flag} ${it.name}" }
             .ifBlank { codes.sorted().joinToString(", ") }
     }
 

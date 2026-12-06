@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_provider_plain">Aucun fond d\'écran</string>
+    <string name="wallpaper_provider_bundled">Fonds intégrés</string>
+    <string name="wallpaper_provider_manifest">Collection distante</string>
+    <string name="wallpaper_provider_bing">Photo Bing du jour</string>
+    <string name="wallpaper_provider_themed">Thèmes</string>
+    <string name="wallpaper_provider_mix">Mélange de toutes les sources</string>
+    <string name="wallpaper_theme_nature">Nature</string>
+    <string name="wallpaper_theme_animals">Animaux</string>
+    <string name="wallpaper_theme_cities">Villes</string>
+    <string name="wallpaper_theme_space">Espace</string>
+    <string name="wallpaper_theme_mix">Mélange</string>
+</resources>

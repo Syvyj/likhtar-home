@@ -699,6 +699,8 @@ internal fun LiveChannelMenu(
     reminded: Boolean = false,
     onRemind: () -> Unit = {},
     onSchedule: () -> Unit = {},
+    /** «Ліхтар ТБ» не стоїть — пункт «Встановити»; `null` — стоїть. */
+    onInstallTv: (() -> Unit)? = null,
 ) {
     val res = androidx.compose.ui.platform.LocalResources.current
     val first = remember { FocusRequester() }
@@ -733,6 +735,9 @@ internal fun LiveChannelMenu(
             MarkOption(MarkOptionSpec(MarkIcon.BELL, res.getString(R.string.cinema_live_schedule), res.getString(R.string.cinema_live_schedule_menu_hint)) { onDismiss(); onSchedule() }, Modifier)
             MarkOption(MarkOptionSpec(MarkIcon.HIDE, res.getString(R.string.cinema_live_menu_hide), res.getString(R.string.cinema_live_menu_hide_hint)) { onHide(); onDismiss() }, Modifier)
             MarkOption(MarkOptionSpec(MarkIcon.PHONE, res.getString(R.string.cinema_live_menu_edit), res.getString(R.string.cinema_live_menu_edit_hint)) { onDismiss(); onEdit() }, Modifier)
+            onInstallTv?.let { install ->
+                MarkOption(MarkOptionSpec(MarkIcon.DOWNLOAD, res.getString(R.string.cinema_live_install_tv), res.getString(R.string.cinema_live_install_tv_why)) { onDismiss(); install() }, Modifier)
+            }
         }
     }
 }
@@ -768,7 +773,22 @@ internal fun NeedPlayerDialog(onInstallTv: () -> Unit, onInstall: () -> Unit, on
 
 /** Стоїть стара збірка «Ліхтар ТБ»: оновити зараз чи дивитись у нинішній. Back — те саме, що «Пізніше». */
 @Composable
-internal fun UpdateTvPlayerDialog(onUpdate: () -> Unit, onLater: () -> Unit) {
+internal fun UpdateTvPlayerDialog(onUpdate: () -> Unit, onLater: () -> Unit) = TvPlayerDialog(
+    R.string.cinema_live_update_tv, R.string.cinema_live_update_tv_hint,
+    R.string.cinema_live_update_tv_now, R.string.cinema_live_update_tv_later, R.string.cinema_live_update_tv_later_why,
+    onUpdate, onLater,
+)
+
+/** Стоїть інший плеєр, а не наш: встановити «Ліхтар ТБ» чи дивитись як є. Back — те саме, що «ні». */
+@Composable
+internal fun OfferTvPlayerDialog(onInstall: () -> Unit, onDecline: () -> Unit) = TvPlayerDialog(
+    R.string.cinema_live_offer_tv, R.string.cinema_live_offer_tv_hint,
+    R.string.cinema_live_install_tv, R.string.cinema_live_offer_tv_no, R.string.cinema_live_offer_tv_no_why,
+    onInstall, onDecline,
+)
+
+@Composable
+private fun TvPlayerDialog(title: Int, hint: Int, primary: Int, later: Int, laterWhy: Int, onPrimary: () -> Unit, onLater: () -> Unit) {
     val res = androidx.compose.ui.platform.LocalResources.current
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) {
@@ -776,15 +796,15 @@ internal fun UpdateTvPlayerDialog(onUpdate: () -> Unit, onLater: () -> Unit) {
         runCatching { first.requestFocus() }
     }
     com.likhtar.home.core.designsystem.LikhtarDialog(onDismiss = onLater, width = 460.dp, side = true, armed = true) {
-        Text(res.getString(R.string.cinema_live_update_tv), style = LikhtarType.SectionTitle, color = LikhtarColors.TextPrimary)
-        Text(res.getString(R.string.cinema_live_update_tv_hint), style = LikhtarType.Body1, color = LikhtarColors.TextPrimary)
+        Text(res.getString(title), style = LikhtarType.SectionTitle, color = LikhtarColors.TextPrimary)
+        Text(res.getString(hint), style = LikhtarType.Body1, color = LikhtarColors.TextPrimary)
         Spacer(Modifier.height(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MarkOption(
-                MarkOptionSpec(null, res.getString(R.string.cinema_live_update_tv_now), res.getString(R.string.cinema_live_install_tv_why)) { onUpdate() },
+                MarkOptionSpec(null, res.getString(primary), res.getString(R.string.cinema_live_install_tv_why)) { onPrimary() },
                 Modifier.focusRequester(first),
             )
-            MarkOption(MarkOptionSpec(null, res.getString(R.string.cinema_live_update_tv_later), res.getString(R.string.cinema_live_update_tv_later_why)) { onLater() }, Modifier)
+            MarkOption(MarkOptionSpec(null, res.getString(later), res.getString(laterWhy)) { onLater() }, Modifier)
         }
     }
 }

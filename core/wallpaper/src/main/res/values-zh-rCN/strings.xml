@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wallpaper_provider_plain">无壁纸</string>
+    <string name="wallpaper_provider_bundled">内置背景</string>
+    <string name="wallpaper_provider_manifest">在线合集</string>
+    <string name="wallpaper_provider_bing">Bing 每日图片</string>
+    <string name="wallpaper_provider_themed">主题</string>
+    <string name="wallpaper_provider_mix">混合所有来源</string>
+    <string name="wallpaper_theme_nature">自然</string>
+    <string name="wallpaper_theme_animals">动物</string>
+    <string name="wallpaper_theme_cities">城市</string>
+    <string name="wallpaper_theme_space">太空</string>
+    <string name="wallpaper_theme_mix">混合</string>
+</resources>
+

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_all_apps">Toutes les applications</string>
+    <string name="home_my_home">Maison connectée</string>
+    <string name="home_likhtar_sections">LIKHTAR HOME</string>
+    <string name="home_apps_and_sections">Vos applications et sections</string>
+    <string name="home_all_devices">Tous les appareils</string>
+    <string name="home_close_panel">Fermer</string>
+    <string name="home_smart_subtitle">Votre maison à portée de main</string>
+    <string name="home_smart_temp_title">TEMPÉRATURE INTÉRIEURE</string>
+    <string name="home_quick_settings">Paramètres rapides</string>
+    <string name="home_all_settings">Tous les paramètres</string>
+    <string name="home_desktop_subtitle">Disposition de l\'Accueil</string>
+    <string name="home_rows_group">DISPOSITION DE L\'ACCUEIL</string>
+    <string name="home_extra_rows_group">AUTRES RANGÉES</string>
+    <string name="home_layout_mode">Disposition</string>
+    <string name="home_layout_two_rows">Deux rangées</string>
+    <string name="home_layout_one_row">Une rangée</string>
+    <string name="home_row_position_group">POSITION DE LA RANGÉE</string>
+    <string name="home_row_position_top">Haut</string>
+    <string name="home_row_position_middle">Milieu</string>
+    <string name="home_row_position_bottom">Bas</string>
+    <string name="home_row_position_minimal">Minimal</string>
+    <string name="home_row_position_hint">← → pour régler la hauteur</string>
+    <string name="home_row_move">Déplacer la rangée</string>
+    <string name="home_row_move_up">Monter la rangée ↑</string>
+    <string name="home_row_move_down">Descendre la rangée ↓</string>
+    <string name="home_row_hide">Masquer la rangée</string>
+    <string name="home_row_show_apps">Afficher la rangée « Vos applications »</string>
+    <string name="home_restore_hidden_apps">Rétablir les applications masquées</string>
+    <string name="home_app_move">Déplacer</string>
+    <string name="home_app_open">Ouvrir</string>
+    <string name="home_app_move_left">Déplacer à gauche ←</string>
+    <string name="home_app_move_right">Déplacer à droite →</string>
+    <string name="home_app_hide">Masquer</string>
+    <string name="home_likhtar_permanent_note">La rangée « LIKHTAR HOME » ne peut pas être masquée</string>
+    <string name="home_tile_live_tv">TV en direct</string>
+    <string name="home_tile_search">Rechercher</string>
+    <string name="home_ua_arrived_title">En ukrainien : %1$s</string>
+    <string name="home_ua_arrived_waiting_since">vous l\'attendez depuis %1$s</string>
+    <string name="home_ua_arrived_waited">vous l\'attendiez</string>
+    <string name="home_torch_title">Likhtaryk</string>
+    <string name="home_torch_subtitle">Votre conseiller cinéma</string>
+    <string name="home_settings">Paramètres</string>
+    <string name="home_recent_channels">Chaînes récentes</string>
+    <string name="home_recent_channels_empty">Les chaînes regardées apparaîtront ici</string>
+    <string name="home_channel_pinned">Épinglée</string>
+    <string name="home_recent_searches">Recherches récentes</string>
+    <string name="home_new_search">Nouvelle recherche</string>
+    <string name="home_smart_now">La maison en ce moment</string>
+    <string name="home_smart_empty">Connectez Home Assistant dans Paramètres</string>
+    <string name="home_device_on">Activé</string>
+    <string name="home_device_off">Désactivé</string>
+    <string name="home_device_unavailable">Aucune connexion</string>
+    <string name="home_continue_watching">Reprendre</string>
+    <string name="home_continue_watching_empty">Les titres non terminés apparaîtront ici</string>
+    <string name="home_continue_reality">Reprendre la téléréalité</string>
+    <string name="home_continue_reality_empty">Les émissions commencées apparaîtront ici</string>
+    <string name="home_all_history">Tout l\'historique</string>
+    <string name="home_your_games">Vos jeux</string>
+    <string name="home_your_apps">Vos applications</string>
+    <string name="home_your_apps_empty">Les applications installées apparaîtront ici</string>
+    <string name="home_weather_loading">Chargement de la météo…</string>
+    <string name="home_weather_attribution">Données : Open-Meteo</string>
+    <string name="home_weather_feels_like">Ressenti %1$s</string>
+    <string name="home_weather_wind">Vent</string>
+    <string name="home_weather_gusts">Rafales</string>
+    <string name="home_weather_humidity">Humidité</string>
+    <string name="home_weather_clouds">Couverture nuageuse</string>
+    <string name="home_weather_pressure">Pression</string>
+    <string name="home_weather_uv_index">Indice UV</string>
+    <string name="home_weather_sunrise">Lever du soleil</string>
+    <string name="home_weather_sunset">Coucher du soleil</string>
+    <string name="home_weather_mps">%1$s m/s</string>
+    <string name="home_weather_hpa">%1$s hPa</string>
+    <string name="home_weather_hourly">Prochaines 24 heures</string>
+    <string name="home_weather_days">Prochains jours</string>
+    <string name="home_weather_day_wind">vent %1$s m/s</string>
+    <string name="home_weather_day_uv">UV %1$s</string>
+    <string name="home_weather_week">Semaine</string>
+    <string name="home_weather_today">Aujourd\'hui</string>
+    <string name="home_weather_day_hours">%1$s heure par heure</string>
+    <string name="home_weather_umbrella_take">Prenez un parapluie</string>
+    <string name="home_weather_umbrella_maybe">Un parapluie, au cas où</string>
+    <string name="home_weather_umbrella_no">Pas besoin de parapluie</string>
+    <string name="home_weather_rain_at">Pluie probable à %1$s — %2$d %%</string>
+    <string name="home_weather_rain_little">Peu de pluie : jusqu\'à %1$d %%</string>
+    <string name="home_weather_dry">Sec toute la journée</string>
+    <string name="home_torch_suggests">Suggestions de Likhtaryk</string>
+    <string name="home_ask_ukrainian">Nouveautés en ukrainien</string>
+    <string name="home_open_torch">Likhtaryk</string>
+    <string-array name="home_asks">
+        <item>Un film léger pour ce soir</item>
+        <item>Un polar de deux heures</item>
+        <item>Une comédie pour toute la famille</item>
+        <item>Un thriller plein de suspense</item>
+        <item>Un film doux et apaisant</item>
+        <item>Un documentaire à voir</item>
+        <item>Un film de science-fiction pour ce soir</item>
+        <item>Une série courte pour le week-end</item>
+        <item>Un classique que vous n\'avez pas vu</item>
+        <item>Un film à la fin surprenante</item>
+    </string-array>
+    <string name="home_support">Soutenir l\'auteur</string>
+    <string name="home_update">Mise à jour %1$s</string>
+    <string name="home_devices">Appareils</string>
+    <string name="home_network_settings">Réseau</string>
+    <string name="home_android_settings">Paramètres Android</string>
+</resources>

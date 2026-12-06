@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Likhtar Installer</string>
+    <string name="prepare_title">Einmalig am TV</string>
+    <string name="prepare_steps">1. Einstellungen → System → Info: siebenmal OK auf «Android TV OS-Build» drücken.\n2. Einstellungen → System → Entwickleroptionen: «USB-Debugging» aktivieren (bei manchen TVs «Netzwerk-Debugging»).\n3. Handy und TV im selben WLAN lassen.</string>
+    <string name="scan">TV suchen</string>
+    <string name="scanning">Suche…</string>
+    <string name="scan_none">Kein TV gefunden. Debugging prüfen oder die Adresse aus Einstellungen → Netzwerk am TV eingeben.</string>
+    <string name="scan_no_wifi">Das Handy ist nicht im WLAN.</string>
+    <string name="address">TV-Adresse</string>
+    <string name="install">Likhtar installieren</string>
+    <string name="install_again">Erneut installieren</string>
+    <string name="status_connecting">Verbinde mit dem TV…</string>
+    <string name="status_approve">Am TV: «Von diesem Computer immer zulassen» markieren und Zulassen drücken.</string>
+    <string name="status_downloading">Neueste Likhtar-Version wird heruntergeladen…</string>
+    <string name="status_installing">Wird auf dem TV installiert…</string>
+    <string name="status_done">Fertig. Likhtar ist am TV geöffnet und bietet sich als Startseite an. Der TV fragt erneut nach Debugging-Zugriff, diesmal für Likhtar selbst.</string>
+    <string name="error_port">Der TV antwortet nicht auf Port 5555. Ist Debugging aktiv und die Adresse richtig?</string>
+    <string name="error_approve">Debugging am TV nicht erlaubt. Erneut Installieren drücken und Zugriff zulassen.</string>
+    <string name="error_tls">Dieser TV erlaubt nur drahtloses Debugging mit Kopplung. Das unterstützt diese App noch nicht. Nutzen Sie Downloader oder einen USB-Stick.</string>
+    <string name="error_connection">Verbindung zum TV unterbrochen. Erneut versuchen.</string>
+    <string name="error_download">Likhtar konnte nicht heruntergeladen werden. Internet am Handy prüfen.</string>
+    <string name="error_checksum">Die Datei entspricht nicht der Veröffentlichung. Später erneut versuchen.</string>
+    <string name="error_install">Der TV hat die Installation abgelehnt:</string>
+</resources>

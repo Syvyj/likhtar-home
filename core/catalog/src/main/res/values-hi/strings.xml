@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    
+    <string name="catalog_watch_in">%1$s पर देखें</string>
+    <string name="catalog_open_in">%1$s में खोलें</string>
+    <string name="catalog_available_on">%1$s पर</string>
+    <string name="catalog_search_in">%1$s में खोजें</string>
+    <string name="catalog_open_app">%1$s खोलें</string>
+
+    
+    <string name="catalog_new_episode">नया एपिसोड</string>
+    <string name="catalog_minutes_left">%1$d मिनट बाकी</string>
+    
+    <string name="catalog_airs_on">%1$s को प्रसारण</string>
+
+    
+    <string name="catalog_minutes">%1$d मिनट</string>
+    <string name="catalog_sources_short">%1$d स्रोत</string>
+
+    
+    <string name="catalog_msg_no_tmdb_key">कैटलॉग बंद है: “सेटिंग → कनेक्शन” में TMDB कुंजी जोड़ें।</string>
+    <string name="catalog_msg_no_curated_rows">चुनी हुई पंक्तियाँ नहीं हैं — tools/import_likhtar_rows.js फिर चलाएँ।</string>
+    <string name="catalog_msg_tmdb_no_rows">TMDB से पंक्तियाँ नहीं मिलीं — कुंजी और नेटवर्क जाँचें।</string>
+    <string name="catalog_msg_no_server_address">सर्वर का पता सेट नहीं है।</string>
+    <string name="catalog_msg_server_no_reply">सर्वर ने जवाब नहीं दिया।</string>
+    <string name="catalog_subtitle_channel">टीवी चैनल</string>
+    <string name="catalog_subtitle_studio">स्टूडियो</string>
+    <string name="catalog_studio_new">नया</string>
+    <string name="catalog_studio_popular_movies">लोकप्रिय फ़िल्में</string>
+    <string name="catalog_studio_series">सीरीज़</string>
+    <string name="catalog_studio_new_series">नई सीरीज़</string>
+    <string name="catalog_studio_popular">लोकप्रिय</string>
+    <string name="catalog_msg_network_empty">इस प्रसारक के किसी टाइटल के लिए अभी स्रोत नहीं हैं।</string>
+    <string name="catalog_msg_network_failed">चैनल लोड नहीं हुआ।</string>
+    <string name="catalog_ukrainian_title">सिर्फ़ यूक्रेनी</string>
+    <string name="catalog_subtitle_catalog">कैटलॉग</string>
+    <string name="catalog_msg_no_ukrainian">यूक्रेनी कैटलॉग अभी उपलब्ध नहीं है।</string>
+    <string name="catalog_msg_no_collection">ऐसा संग्रह नहीं है।</string>
+    <string name="catalog_msg_tmdb_nothing_for">TMDB में “%1$s” के लिए कुछ नहीं मिला।</string>
+    <string name="catalog_genre">शैली</string>
+    <string name="catalog_subtitle_curation">Likhtar की पसंद</string>
+    <string name="catalog_msg_page_empty">“%1$s” पेज अभी खाली है।</string>
+    <string name="catalog_subtitle_cinema">सिनेमा</string>
+    <string name="catalog_msg_no_chronology">यह समयरेखा चयन में नहीं है।</string>
+    <string name="catalog_chronology_timeline">समयरेखा</string>
+    <string name="catalog_universe_series">इस संसार की सीरीज़</string>
+    <string name="catalog_starter_movies">इस हफ़्ते की लोकप्रिय फ़िल्में</string>
+    <string name="catalog_starter_tv">इस हफ़्ते की लोकप्रिय सीरीज़</string>
+    <string name="catalog_open_new_on">%1$s पर नया</string>
+    <string name="catalog_open_new_movies">नई फ़िल्में</string>
+    <string name="catalog_open_new_series">नई सीरीज़</string>
+    <string name="catalog_open_popular_movies">लोकप्रिय फ़िल्में</string>
+    <string name="catalog_open_popular_series">लोकप्रिय सीरीज़</string>
+    <string name="catalog_open_in_cinemas">अभी सिनेमाघरों में</string>
+    <string name="catalog_open_top_rated">सबसे अच्छी रेटिंग</string>
+    <string name="catalog_open_reality">रियलिटी शो</string>
+    <string name="catalog_open_talk">टॉक शो</string>
+    <string name="catalog_open_docuseries">डॉक्यूसीरीज़</string>
+    <string name="catalog_open_documentaries">डॉक्यूमेंट्री</string>
+    <string name="catalog_collections">संग्रह</string>
+    <string name="catalog_msg_chronology_empty">TMDB में इस समयरेखा से कुछ नहीं मिला।</string>
+    <string name="catalog_msg_unknown_franchise">अज्ञात फ़्रैंचाइज़।</string>
+    <string name="catalog_msg_franchise_failed">TMDB से फ़्रैंचाइज़ की जानकारी नहीं मिली।</string>
+    <string name="catalog_franchise">फ़्रैंचाइज़</string>
+    <string name="catalog_franchise_subtitle">रिलीज़ क्रम में सभी भाग</string>
+    <string name="catalog_franchise_parts">भाग: %1$d</string>
+    <string name="catalog_msg_franchise_empty">TMDB में इस फ़्रैंचाइज़ के भाग नहीं हैं।</string>
+
+    
+    <string name="catalog_page_films">फ़िल्में</string>
+    <string name="catalog_page_series">सीरीज़</string>
+    <string name="catalog_page_for_you">आपके लिए</string>
+    <string name="catalog_page_anime">ऐनिमे</string>
+    <string name="catalog_page_upcoming">जल्द आ रहा है</string>
+
+    
+    <string name="catalog_part_this_week">इस हफ़्ते</string>
+    <string name="catalog_part_last_week">पिछले हफ़्ते</string>
+    <string name="catalog_part_earlier">पहले</string>
+    <string name="catalog_part_month_end">इस महीने आगे</string>
+    <string name="catalog_part_later">बाद में</string>
+
+    
+    <string name="catalog_status_no_server">सर्वर का पता नहीं है</string>
+    <string name="catalog_server_no_reply">सर्वर ने जवाब नहीं दिया</string>
+    <string name="catalog_status_bad_reply">जवाब पढ़ा नहीं जा सका</string>
+    <string name="catalog_status_connected_empty">जुड़ गया, लेकिन सेवा में कुछ नहीं है</string>
+    <string name="catalog_status_connected_count">जुड़ गया · “जारी रखें” में %1$d</string>
+
+    
+    <string name="catalog_recap_no_server">Likhtar सर्वर सेट नहीं है</string>
+    <string name="catalog_recap_no_reply">सर्वर ने जवाब नहीं दिया — फिर कोशिश करें</string>
+    <string name="catalog_recap_failed">सारांश नहीं बना सके</string>
+    <string name="catalog_recap_season" tools:ignore="PluralsCandidate">सीज़न %1$d का सारांश</string>
+    <string name="catalog_trailer">ट्रेलर</string>
+    <string name="catalog_video">वीडियो</string>
+
+    
+    <string name="catalog_play_no_server">सर्वर सेट नहीं है</string>
+    <string name="catalog_play_no_sources">इस डबिंग के स्रोत नहीं हैं</string>
+    <string name="catalog_play_source_no_reply">स्रोत ने जवाब नहीं दिया</string>
+    <string name="catalog_stream">स्ट्रीम</string>
+    <string name="catalog_msg_offline">कैटलॉग अभी उपलब्ध नहीं है — Likhtar सर्वर से कनेक्शन नहीं है।</string>
+    <string name="catalog_recap_no_ai">सीज़न का सारांश पाने के लिए सेटिंग → कनेक्शन में AI जोड़ें</string>
+    <string name="catalog_recap_no_episodes">TMDB में इस सीज़न के एपिसोड के सारांश नहीं हैं — बताने को कुछ नहीं</string>
+    <string name="catalog_media_err_login">गलत लॉगिन या पासवर्ड</string>
+    <string name="catalog_media_err_http">सर्वर का जवाब %1$d</string>
+    <string name="catalog_media_err_no_token">सर्वर ने टोकन नहीं दिया</string>
+    <string name="catalog_media_err_stale">साइन इन की अवधि खत्म — सर्वर फिर जोड़ें</string>
+    <string name="catalog_media_err_code_expired">कोड की अवधि खत्म — फिर कोशिश करें</string>
+    <string name="catalog_media_err_no_plex_servers">इस खाते में Plex सर्वर नहीं हैं</string>
+    <string name="catalog_media_err_no_answer">सर्वर जवाब नहीं दे रहा है</string>
+    <string name="catalog_media_err_plex_http">plex.tv का जवाब %1$d</string>
+    <string name="catalog_media_err_plex_login">सर्वर साइन इन माँग रहा है — plex.tv से साइन इन करें</string>
+    <string name="catalog_media_err_not_smb">यह SMB पता नहीं है: %1$s</string>
+    <string name="catalog_media_err_unavailable">उपलब्ध नहीं</string>
+    <string name="catalog_media_status_walking">फ़ोल्डर स्कैन हो रहे हैं…</string>
+    <string name="catalog_media_status_walking_one">“%1$s” स्कैन हो रहा है…</string>
+    <string name="catalog_media_status_tmdb">TMDB में टाइटल खोज रहे हैं… (फ़ाइलें: %1$d)</string>
+    <string name="catalog_media_summary">फ़ाइलें: %1$d, टाइटल: %2$d</string>
+    <string name="catalog_media_summary_other">, पहचानी नहीं गईं: %1$d</string>
+    <string name="catalog_because_liked">आपकी पसंद जैसा और भी</string>
+    <string name="catalog_mood_gems">छिपे नगीने</string>
+    <string name="catalog_mood_short">100 मिनट से कम</string>
+    <string name="catalog_mood_true">सच्ची घटनाओं पर आधारित</string>
+    <string name="catalog_row_of_day">आज की पंक्ति · %1$s</string>
+    <string name="catalog_day_heist">डकैती</string>
+    <string name="catalog_day_time_travel">समय यात्रा</string>
+    <string name="catalog_day_space">अंतरिक्ष</string>
+    <string name="catalog_day_survival">जीवित रहने की जंग</string>
+    <string name="catalog_day_small_town">छोटे शहर</string>
+    <string name="catalog_day_dystopia">दमनकारी संसार</string>
+    <string name="catalog_day_ai">कृत्रिम बुद्धिमत्ता</string>
+</resources>

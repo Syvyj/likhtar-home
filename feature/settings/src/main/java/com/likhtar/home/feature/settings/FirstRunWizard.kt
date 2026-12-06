@@ -96,20 +96,28 @@ fun FirstRunWizard(
 }
 
 /** Назви мов — кожна своєю мовою: людина шукає очима «Polski», а не «польська». */
-internal val LANGUAGE_NAMES = mapOf("uk" to "Українська", "pl" to "Polski", "en" to "English")
+internal val LANGUAGE_NAMES = mapOf(
+    "uk" to "Українська", "pl" to "Polski", "en" to "English", "de" to "Deutsch",
+    "es" to "Español", "fr" to "Français", "zh" to "中文", "hi" to "हिन्दी",
+)
 
 @Composable
 private fun LanguageStep(current: String, hold: suspend (FocusRequester) -> Unit, onPick: (String) -> Unit) {
     StepTitle(stringResource(R.string.wizard_language_title), stringResource(R.string.wizard_language_hint))
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { hold(focus) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ContentLocale.SUPPORTED.forEach { code ->
-            LikhtarButton(
-                label = LANGUAGE_NAMES.getValue(code),
-                onClick = { onPick(code) },
-                modifier = Modifier.width(170.dp).then(if (code == current) Modifier.focusRequester(focus) else Modifier),
-            )
+    // Вісім мов у рядок не вміщаються: дві четвірки на всю ширину панелі, D-pad ходить сіткою.
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ContentLocale.SUPPORTED.chunked(4).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { code ->
+                    LikhtarButton(
+                        label = LANGUAGE_NAMES.getValue(code),
+                        onClick = { onPick(code) },
+                        modifier = Modifier.weight(1f).then(if (code == current) Modifier.focusRequester(focus) else Modifier),
+                    )
+                }
+            }
         }
     }
 }

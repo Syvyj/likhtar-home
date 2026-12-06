@@ -60,4 +60,12 @@ class TriviaTest {
         assertEquals(1, nextStreak(lastDate = "", streak = 0, today = "2026-11-17"))
         assertEquals(2, nextStreak(lastDate = "2026-11-30", streak = 1, today = "2026-12-01"))
     }
+
+    @Test fun `Кіногра на екранах — раз на 4 години, годинник назад не блокує`() {
+        val h = 60 * 60 * 1000L
+        assertTrue(triviaDue(lastShownAt = 0L, now = 10 * h))
+        assertTrue(!triviaDue(lastShownAt = 10 * h, now = 13 * h))
+        assertTrue(triviaDue(lastShownAt = 10 * h, now = 14 * h))
+        assertTrue(triviaDue(lastShownAt = 10 * h, now = 9 * h))
+    }
 }

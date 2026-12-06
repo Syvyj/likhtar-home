@@ -166,6 +166,7 @@ fun CatalogListScreen(
     val kinograFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val kinograSlot: (@Composable (Modifier) -> Unit)? = kinograUi?.shown?.let { question ->
         { modifier: Modifier ->
+            LaunchedEffect(question) { kinograGame.seen(question) }
             Kinogra(
                 statement = question,
                 answered = kinograUi.answered,

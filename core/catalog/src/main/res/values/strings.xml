@@ -119,7 +119,7 @@
     <string name="catalog_media_status_tmdb">Looking up titles in TMDB… (files: %1$d)</string>
     <string name="catalog_media_summary">Files: %1$d, titles: %2$d</string>
     <string name="catalog_media_summary_other">, unrecognised: %1$d</string>
-    <string name="catalog_because_liked">Because you liked “%1$s”</string>
+    <string name="catalog_because_liked">More like what you liked</string>
     <string name="catalog_mood_gems">Hidden gems</string>
     <string name="catalog_mood_short">Under 100 minutes</string>
     <string name="catalog_mood_true">Based on true stories</string>

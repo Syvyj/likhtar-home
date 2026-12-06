@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_guide_failed">Échec du chargement du guide TV : %1$s</string>
+    <string name="tv_no_connection">aucune connexion</string>
+    <string name="tv_guide_no_match">Guide TV chargé, mais aucune chaîne ne correspond aux pays choisis.</string>
+    <string name="tv_category_news">Actualités</string>
+    <string name="tv_category_general">Généralistes</string>
+    <string name="tv_category_movies">Films</string>
+    <string name="tv_category_series">Séries</string>
+    <string name="tv_category_sports">Sports</string>
+    <string name="tv_category_kids">Enfants</string>
+    <string name="tv_category_music">Musique</string>
+    <string name="tv_category_documentary">Documentaires</string>
+    <string name="tv_category_entertainment">Divertissement</string>
+    <string name="tv_category_culture">Culture</string>
+    <string name="tv_category_science">Sciences</string>
+    <string name="tv_category_business">Économie</string>
+    <string name="tv_category_weather">Météo</string>
+    <string name="tv_guide_cache_failed">Cache du guide TV non enregistré</string>
+    <string name="tv_phone_title">Chaînes</string>
+    <string name="tv_phone_intro">Les chaînes cochées sont affichées ; les flèches règlent l\'ordre. Pour fusionner deux chaînes, donnez à l\'une le nom de l\'autre.</string>
+    <string name="tv_phone_groups">Ordre des groupes</string>
+    <string name="tv_phone_channels">Chaînes</string>
+    <string name="tv_phone_search">Rechercher une chaîne</string>
+    <string name="tv_phone_source_playlist">Playlist</string>
+    <string name="tv_phone_other">Autres chaînes</string>
+    <string name="tv_phone_unjoin">Séparer « %1$s »</string>
+    <string name="tv_phone_save">Enregistrer</string>
+    <string name="tv_phone_saved">Enregistré. La liste sur la TV sera bientôt actualisée.</string>
+    <string name="tv_phone_empty">Aucune chaîne. Ajoutez une playlist dans Paramètres → TV.</string>
+    <string name="tv_phone_move">Déplacer vers un groupe</string>
+    <string name="tv_phone_cancel">Annuler</string>
+    <string name="tv_phone_auto_order">Rétablir l\'ordre automatique</string>
+</resources>
