@@ -1,4 +1,4 @@
-阅读语言： [English](README.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · **简体中文** · [हिन्दी](README.hi.md)
+<a href="README.md"><img src="docs/langs/en.svg" alt="English"></a> <a href="README.uk.md"><img src="docs/langs/uk.svg" alt="Українська"></a> <a href="README.de.md"><img src="docs/langs/de.svg" alt="Deutsch"></a> <a href="README.es.md"><img src="docs/langs/es.svg" alt="Español"></a> <a href="README.fr.md"><img src="docs/langs/fr.svg" alt="Français"></a> <a href="README.zh-CN.md"><img src="docs/langs/zh-CN-on.svg" alt="简体中文"></a> <a href="README.hi.md"><img src="docs/langs/hi.svg" alt="हिन्दी"></a>
 
 <img src="docs/stats/zh-CN.svg" alt="Likhtar Home">
 
