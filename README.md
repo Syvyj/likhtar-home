@@ -1,8 +1,8 @@
 Read in: **English** · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · [हिन्दी](README.hi.md)
 
-<img src="docs/stats/en.svg" width="880" alt="Likhtar Home">
+<img src="docs/stats/en.svg" alt="Likhtar Home">
 
-[![stars](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=stars)](https://github.com/Syvyj/likhtar-home/stargazers) [![release](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=release)](https://github.com/Syvyj/likhtar-home/releases/latest)
+[![stars](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=stars)](https://github.com/Syvyj/likhtar-home/stargazers) [![release](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=release)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — Your TV. Your home.](docs/readme-hero-en.webp)
 

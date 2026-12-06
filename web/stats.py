@@ -39,18 +39,15 @@ def languages():
 
 
 def svg(cells):
-    w, h, col = 880, 132, 220
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
-           f'<rect width="{w}" height="{h}" rx="18" fill="#27231E"/>',
-           '<g font-family="Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif" text-anchor="middle">']
+    """One quiet line on a transparent background: readable in GitHub's light and dark themes."""
+    font = 'font-family="Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif" font-size="14"'
+    parts = []
     for i, (big, label) in enumerate(cells):
-        x = col * i + col // 2
         if i:
-            out.append(f'<rect x="{col * i}" y="30" width="1" height="72" fill="#FFFAF2" fill-opacity=".12"/>')
-        out.append(f'<text x="{x}" y="70" font-size="40" font-weight="800" fill="#F5BE4F">{big}</text>')
-        out.append(f'<text x="{x}" y="100" font-size="15" font-weight="600" fill="#BFB6A8">{label}</text>')
-    out.append("</g></svg>\n")
-    return "\n".join(out)
+            parts.append('<tspan fill="#8B8478" dx="10">·</tspan>')
+        parts.append(f'<tspan fill="#C9962E" font-weight="700"{" dx=\"10\"" if i else ""}>{big}</tspan><tspan fill="#8B8478" dx="5">{label}</tspan>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="24" viewBox="0 0 720 24">'
+            f'<text x="0" y="17" {font}>{"".join(parts)}</text></svg>\n')
 
 
 if __name__ == "__main__":
