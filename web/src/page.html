@@ -6,8 +6,7 @@
 <title>[[Likhtar Home: films first, apps second||Likhtar Home: спершу кіно, застосунки потім]]</title>
 <meta name="description" content="[[A free, open-source home screen for Android TV and Google TV. No ads, no tracking, no account. Pick a mood, press OK.||Безкоштовний домашній екран з відкритим кодом для Android TV і Google TV. Без реклами, стеження й акаунта. Обрали настрій — натиснули OK.]]">
 <link rel="canonical" href="{{url}}">
-<link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/">
-<link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/">
+{{alternates}}
 <meta property="og:title" content="Likhtar Home">
 <meta property="og:description" content="[[Films first. Apps second.||Спершу кіно. Застосунки потім.]]">
 <meta property="og:image" content="https://likhtar.syvyj.dev/assets/hero-tent.webp">
@@ -38,7 +37,12 @@
     <button class="sound" type="button" aria-pressed="false" data-sound-toggle>
       <span class="sound-on">[[Sound on||Звук увімк.]]</span><span class="sound-off">[[Sound off||Звук вимк.]]</span>
     </button>
-    <a class="lang" href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">[[UA||EN]]</a>
+    <details class="langs">
+      <summary class="lang" aria-label="[[Language||Мова]]">{{lang_name}}</summary>
+      <div class="langs-menu">
+{{lang_menu}}
+      </div>
+    </details>
     <a class="btn btn-small" href="{{download}}">[[Download||Завантажити]]</a>
   </div>
 </header>

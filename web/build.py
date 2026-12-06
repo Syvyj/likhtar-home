@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the site from src/: English at /, Ukrainian at /uk/. In a template, [[English||Українська]]
-picks one side per language; {{name}} fills a value. Run: python3 web/build.py
+"""Builds the site from src/: English at /, the other languages at /<code>/. In a template,
+[[English||Українська]] picks one side for en and uk; the other languages look the English side up in
+src/i18n/<code>.json (a missing string fails the build). {{name}} fills a value.
+`python3 web/build.py strings` writes src/i18n/strings.json, every English string with its Ukrainian
+pair, as the source for translators. Run: python3 web/build.py
 Preview: python3 -m http.server -d web 8090"""
 import hashlib
 import html
 import os
+import json
 import re
+import sys
 
 SITE = "https://likhtar.syvyj.dev/"
 REPO = "https://github.com/Syvyj/likhtar-home"
@@ -22,6 +27,25 @@ DONATE = [
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# (code, path, name in its own language). Order = order in the switcher.
+LANGS = [
+    ("en", "", "English"), ("uk", "uk/", "Українська"), ("de", "de/", "Deutsch"), ("es", "es/", "Español"),
+    ("fr", "fr/", "Français"), ("zh-CN", "zh-cn/", "中文"), ("hi", "hi/", "हिन्दी"),
+]
+PAIR = re.compile(r"\[\[(.*?)\|\|(.*?)\]\]", re.S)
+
+
+def lang_menu(lang):
+    return "\n".join(
+        f'<a href="{{{{root}}}}{path}" hreflang="{code}" lang="{code}"' + (' aria-current="page"' if code == lang else "") + f">{name}</a>"
+        for code, path, name in LANGS
+    )
+
+
+def alternates():
+    return "\n".join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{p}">' for c, p, _ in LANGS) \
+        + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}">'
+
 
 def donate_block():
     return "\n".join(
@@ -31,20 +55,22 @@ def donate_block():
     )
 
 
-def render(template, lang):
-    side = 0 if lang == "en" else 1
-    page = template.replace("{{donate}}", donate_block())
-    page = re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", lambda m: m.group(1 + side), page, flags=re.S)
-    root = "" if lang == "en" else "../"
+def render(template, lang, path):
+    page = template.replace("{{donate}}", donate_block()).replace("{{lang_menu}}", lang_menu(lang))
+    if lang in ("en", "uk"):
+        page = PAIR.sub(lambda m: m.group(1 if lang == "en" else 2), page)
+    else:
+        table = json.load(open(os.path.join(HERE, f"src/i18n/{lang}.json"), encoding="utf-8"))
+        missing = sorted({m.group(1) for m in PAIR.finditer(page)} - table.keys())
+        assert not missing, f"{lang}: {len(missing)} strings untranslated, first: {missing[0][:80]!r}"
+        page = PAIR.sub(lambda m: table[m.group(1)], page)
+    root = "../" if path else ""
+    name = next(n for c, _, n in LANGS if c == lang)
     # A new version of the CSS/JS gets a new URL, so browsers don't keep the old one.
     ver = hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("style.css", "motion.js", "sound.js"))).hexdigest()[:8]
     values = {
         "ver": ver, "lang": lang, "root": root, "download": DOWNLOAD, "installer": INSTALLER, "repo": REPO,
-        "home": root + ("" if lang == "en" else "uk/"),
-        "other": root + ("uk/" if lang == "en" else ""),
-        "url": SITE + ("" if lang == "en" else "uk/"),
-        "alt_url": SITE + ("uk/" if lang == "en" else ""),
-        "other_lang": "uk" if lang == "en" else "en",
+        "home": root + path, "url": SITE + path, "alternates": alternates(), "lang_name": name,
     }
     page = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], page)
     assert "[[" not in page and "{{" not in page, f"unfilled placeholder in {lang}"
@@ -59,18 +85,22 @@ def write(out, text):
 
 
 template = open(os.path.join(HERE, "src/page.html"), encoding="utf-8").read()
-write("index.html", render(template, "en"))
-write("uk/index.html", render(template, "uk"))
+if sys.argv[1:] == ["strings"]:
+    pairs = {m.group(1): m.group(2) for m in PAIR.finditer(template.replace("{{donate}}", donate_block()))}
+    write("src/i18n/strings.json", json.dumps(pairs, ensure_ascii=False, indent=1) + "\n")
+    sys.exit()
+for code, path, _ in LANGS:
+    write(path + "index.html", render(template, code, path))
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: https://likhtar.syvyj.dev/sitemap.xml\n")
 
-# Дві мовні сторінки, кожна з посиланням на сестру — так пошуковик не вважає їх дублями.
+# Кожна мовна сторінка з посиланнями на сестер — так пошуковик не вважає їх дублями.
 ALTS = "".join(
     f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="https://likhtar.syvyj.dev/{p}"/>'
-    for l, p in (("en", ""), ("uk", "uk/"), ("x-default", ""))
+    for l, p in [(c, p) for c, p, _ in LANGS] + [("x-default", "")]
 )
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-      + "".join(f"  <url>\n    <loc>https://likhtar.syvyj.dev/{p}</loc>{ALTS}\n  </url>\n" for p in ("", "uk/"))
+      + "".join(f"  <url>\n    <loc>https://likhtar.syvyj.dev/{p}</loc>{ALTS}\n  </url>\n" for _, p, _ in LANGS)
       + "</urlset>\n")
 
 # /favicon.ico браузери просять самі, без <link>. ICO з PNG усередині — один заголовок

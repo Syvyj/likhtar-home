@@ -4,12 +4,77 @@
     <loc>https://likhtar.syvyj.dev/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
   </url>
   <url>
     <loc>https://likhtar.syvyj.dev/uk/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
     <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
+  </url>
+  <url>
+    <loc>https://likhtar.syvyj.dev/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
+  </url>
+  <url>
+    <loc>https://likhtar.syvyj.dev/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
+  </url>
+  <url>
+    <loc>https://likhtar.syvyj.dev/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
+  </url>
+  <url>
+    <loc>https://likhtar.syvyj.dev/zh-cn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
+  </url>
+  <url>
+    <loc>https://likhtar.syvyj.dev/hi/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/"/>
   </url>
 </urlset>

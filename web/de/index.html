@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Likhtar Home: Erst die Filme, dann die Apps</title>
+<meta name="description" content="Eine kostenlose Startseite mit offenem Quellcode für Android TV und Google TV. Ohne Werbung, Tracking oder Konto. Stimmung wählen, OK drücken.">
+<link rel="canonical" href="https://likhtar.syvyj.dev/de/">
+<link rel="alternate" hreflang="en" href="https://likhtar.syvyj.dev/">
+<link rel="alternate" hreflang="uk" href="https://likhtar.syvyj.dev/uk/">
+<link rel="alternate" hreflang="de" href="https://likhtar.syvyj.dev/de/">
+<link rel="alternate" hreflang="es" href="https://likhtar.syvyj.dev/es/">
+<link rel="alternate" hreflang="fr" href="https://likhtar.syvyj.dev/fr/">
+<link rel="alternate" hreflang="zh-CN" href="https://likhtar.syvyj.dev/zh-cn/">
+<link rel="alternate" hreflang="hi" href="https://likhtar.syvyj.dev/hi/">
+<link rel="alternate" hreflang="x-default" href="https://likhtar.syvyj.dev/">
+<meta property="og:title" content="Likhtar Home">
+<meta property="og:description" content="Erst die Filme. Dann die Apps.">
+<meta property="og:image" content="https://likhtar.syvyj.dev/assets/hero-tent.webp">
+<meta property="og:url" content="https://likhtar.syvyj.dev/de/">
+<meta name="theme-color" content="#13110E">
+<link rel="icon" href="../assets/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preload" href="../fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=605ffb29">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="nav" id="top">
+  <a class="brand" href="../de/" aria-label="Likhtar Home">
+    <img src="../assets/lantern-light.webp" alt="" width="12" height="23">
+    <span>Likhtar Home</span>
+  </a>
+  <nav aria-label="Überblick">
+    <a href="#tour">Rundgang</a>
+    <a href="#ai">AI</a>
+    <a href="#safe">Sicherheit</a>
+    <a href="#support">Unterstützen</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="sound" type="button" aria-pressed="false" data-sound-toggle>
+      <span class="sound-on">Ton an</span><span class="sound-off">Ton aus</span>
+    </button>
+    <details class="langs">
+      <summary class="lang" aria-label="Sprache">Deutsch</summary>
+      <div class="langs-menu">
+<a href="../" hreflang="en" lang="en">English</a>
+<a href="../uk/" hreflang="uk" lang="uk">Українська</a>
+<a href="../de/" hreflang="de" lang="de" aria-current="page">Deutsch</a>
+<a href="../es/" hreflang="es" lang="es">Español</a>
+<a href="../fr/" hreflang="fr" lang="fr">Français</a>
+<a href="../zh-cn/" hreflang="zh-CN" lang="zh-CN">中文</a>
+<a href="../hi/" hreflang="hi" lang="hi">हिन्दी</a>
+      </div>
+    </details>
+    <a class="btn btn-small" href="https://github.com/Syvyj/likhtar-home/releases/latest/download/likhtar-home.apk">Herunterladen</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title">
+  <picture class="hero-scene">
+    <source media="(max-width: 760px)" srcset="../assets/hero-tent-960.webp">
+    <img src="../assets/hero-tent.webp" alt="Eine Laterne leuchtet auf einer Holzkiste im Zelt, draußen liegt ein nebliger See in der Dämmerung" width="1672" height="941" fetchpriority="high">
+  </picture>
+  <div class="hero-light" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <p class="eyebrow">Eine Startseite für jeden Fernseher und jede Box mit Android TV oder Google TV</p>
+    <h1 id="hero-title" class="split">Erst die Filme. <em>Dann die Apps.</em></h1>
+    <p class="lead">Fernseher an, Stimmung wählen, OK drücken. Ohne Werbebanner, Tracking oder Konto — nur Ihr Film für heute Abend, Ihre Spiele, Ihre Sender und Ihr Zuhause.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Syvyj/likhtar-home/releases/latest/download/likhtar-home.apk" data-chime>APK herunterladen</a>
+      <a class="btn btn-ghost" href="https://github.com/Syvyj/likhtar-home">Quellcode auf GitHub</a>
+    </div>
+    <ul class="facts" aria-label="Auf einen Blick">
+      <li>Fernseher & Boxen</li><li>Android 7.0+</li><li>8 MB</li><li>GPL-3.0</li><li>Ohne Root</li><li>Ohne Computer</li>
+    </ul>
+  </div>
+  <button class="lantern-hit" type="button" aria-label="Laterne anzünden" data-lantern></button>
+</section>
+
+<section class="name" aria-label="Über den Namen">
+  <p><b>Likhtar</b> bedeutet auf Ukrainisch <em>Laterne</em>. Sie hilft Ihnen, einen guten Film zu finden, und überlässt ihm dann die Bühne.</p>
+</section>
+
+<section class="product" aria-labelledby="product-title">
+  <div class="section-head">
+    <p class="eyebrow">Ein erster Blick</p>
+    <h2 id="product-title" class="split">Erleben Sie Likhtar <em>in Aktion.</em></h2>
+  </div>
+  <div class="product-row">
+    <figure class="frame">
+      <img src="../assets/01-home.webp" alt="Likhtar Home: die Startseite mit Uhr, Wetter und Dock" width="1440" height="810" loading="lazy" decoding="async">
+      <figcaption><b>Startseite</b>Ihr Hintergrund, Uhrzeit und Wetter — und alle Bereiche im Dock.</figcaption>
+    </figure>
+    <figure class="frame">
+      <img src="../assets/02-cinema-hero.webp" alt="Kino: eine Neuerscheinung im Vollbild" width="1440" height="810" loading="lazy" decoding="async">
+      <figcaption><b>Kino</b>Neuheiten und Trends in Ihrem Land, dazu eine eigene Seite für jeden Streamingdienst.</figcaption>
+    </figure>
+    <figure class="frame">
+      <img src="../assets/18-games.webp" alt="Spiele: ein Cloud-Gaming-Katalog mit „Meine Spiele“ ganz vorn" width="1440" height="810" loading="lazy" decoding="async">
+      <figcaption><b>Spiele</b>Auch fürs Spielen ist gesorgt: über 2.900 Cloud-Spiele und Ihre eigenen ROMs.</figcaption>
+    </figure>
+    <figure class="frame">
+      <img src="../assets/06-likhtaryk.webp" alt="Likhtaryk: Format und Stimmung wählen, Vorschläge in einer Reihe entdecken" width="1440" height="810" loading="lazy" decoding="async">
+      <figcaption><b>Likhtaryk</b>Ihre Serien, die Folgen dieser Woche und Vorschläge für heute Abend — passend zu Format und Stimmung.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="compare" id="compare" aria-labelledby="compare-title">
+  <div class="section-head">
+    <p class="eyebrow">Vorher und nachher</p>
+    <h2 id="compare-title" class="split">Derselbe Fernseher. <em>Ein anderer Abend.</em></h2>
+    <p class="lead">Ob Fernseher mit integriertem Google TV oder separate Box — auf jedem Gerät mit Android TV oder Google TV ab Android 7.0.</p>
+  </div>
+  <div class="compare-pin">
+    <div class="compare-stage">
+      <figure class="shot shot-before">
+        <img src="../assets/00-stock-google-tv.webp" alt="Die ursprüngliche Google-TV-Startseite: ein Werbebanner füllt den Bildschirm" width="1440" height="810" loading="lazy" decoding="async">
+        <figcaption><b class="tag">Google TV im Original</b><span class="long"> — zuerst ein Werbebanner</span></figcaption>
+      </figure>
+      <figure class="shot shot-after">
+        <img src="../assets/01-home.webp" alt="Likhtar Home: Hintergrund, Uhr und ein aufgeräumtes Dock" width="1440" height="810" loading="lazy" decoding="async">
+        <figcaption><b class="tag">Likhtar Home</b><span class="long"> — Ihr Hintergrund, die Uhrzeit und Ihre Bereiche</span></figcaption>
+      </figure>
+      <div class="compare-edge" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tour" id="tour" aria-labelledby="tour-title">
+  <div class="section-head">
+    <p class="eyebrow">Greifen Sie zur Fernbedienung</p>
+    <h2 id="tour-title" class="split">Gemacht für <em>die Fernbedienung.</em></h2>
+    <p class="hint"><kbd>←</kbd> <kbd>→</kbd> Probieren Sie es mit den Pfeiltasten aus.</p>
+  </div>
+  <div class="channels" role="tablist" aria-label="Bereiche">
+    <button role="tab" type="button" aria-selected="true" data-shot="06-likhtaryk" data-text="Ihre Serien, neue Folgen dieser Woche, ein Kalender mit allen Neustarts und Vorschläge für heute Abend — passend zu Format und Stimmung.">Likhtaryk</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="02-cinema-hero" data-text="Neuheiten und Trends in Ihrem Land, Genres und eine eigene Seite für jeden Streamingdienst.">Kino</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="18-games" data-text="Auch fürs Spielen ist gesorgt: über 2.900 Spiele von Boosteroid, GeForce NOW und Xbox Cloud. Kostenlose Titel und Spiele im Game Pass stehen vorn, Ihre ROMs finden Sie in denselben Reihen.">Spiele</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="19-game-page" data-text="Jedes Spiel hat seine eigene Seite: Streamingdienst und zugehöriger Store, Gamepad-Unterstützung, Screenshots und ein Trailer.">Spielseite</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="08-title" data-text="Ein Tastendruck öffnet den Titel direkt in Netflix und Ihren anderen Apps, ohne Umweg über deren Startseite. Dazu gibt es Folgen, Trailer, ähnliche Titel und die ganze Film- oder Serienreihe in der richtigen Reihenfolge.">Titelseite</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="09-live-tv" data-text="Die Playlist Ihres Anbieters als Senderliste — mit Gruppen, Logos sowie dem aktuellen und nächsten Programm.">Live-TV</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="10-reality" data-text="Die Shows, über die alle reden — gesammelt in einer Reihe statt verteilt auf fünf Apps.">Reality-Shows</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="16-smart-home" data-text="Ihre Räume aus Home Assistant auf dem großen Bildschirm — Licht, Jalousien und Wasserkocher, per Fernbedienung oder Sprache.">Smart Home</button>
+    <button role="tab" type="button" aria-selected="false" data-shot="17-send-from-phone" data-text="QR-Code scannen und einen Film, ein Foto, eine APK oder einen Link auf den Fernseher senden — ohne App, Kabel oder Cloud.">Vom Smartphone</button>
+  </div>
+  <div class="tv">
+    <div class="tv-screen">
+      <img data-tv src="../assets/06-likhtaryk.webp" alt="" width="1440" height="810" loading="lazy" decoding="async">
+      <div class="tv-glare" aria-hidden="true"></div>
+    </div>
+    <p class="tv-caption" aria-live="polite" data-tv-caption></p>
+  </div>
+  <noscript><p class="tv-caption">Format und Stimmung wählen — und passende Filme und Serien für heute Abend entdecken.</p></noscript>
+</section>
+
+<section class="ai" id="ai" aria-labelledby="ai-title">
+  <div class="ai-copy">
+    <p class="eyebrow">Eigene KI · auf Wunsch</p>
+    <h2 id="ai-title" class="split">Beschreiben Sie Ihren Filmwunsch <em>mit eigenen Worten.</em></h2>
+    <p class="lead">Ein KI-Filmberater, der in jedem Land funktioniert, kein Google-Konto braucht und das Modell Ihrer Wahl nutzt — in Ihrer Sprache, auf jedem Fernseher und jeder Box mit Android TV.</p>
+    <ul class="ticks">
+      <li><b>Ihr Schlüssel, Ihr Modell.</b> Claude, OpenAI, Gemini, OpenRouter — oder ein Modell auf Ihrem eigenen Computer mit Ollama oder LM Studio — kostenlos und privat.</li>
+      <li><b>Direkt zum Anbieter.</b> Ihre Anfrage geht direkt an den KI-Anbieter Ihrer Wahl. Der Server von Likhtar erhält sie nicht.</li>
+      <li><b>Wir prüfen jeden Titel.</b> Jeder Vorschlag wird vor der Anzeige anhand von Titel und Jahr mit TMDB abgeglichen.</li>
+      <li><b>Staffelrückblicke.</b> Ein kurzer Rückblick auf die letzte Staffel, erstellt aus den Folgenbeschreibungen.</li>
+    </ul>
+  </div>
+  <div class="chat" aria-label="Ein Beispielgespräch">
+    <p class="bubble you">etwas wie Interstellar, aber leichter</p>
+    <p class="bubble lamp"><span class="who">Likhtaryk</span>Sie suchen Weltraum und Staunen ohne Herzschmerz — <b>Der Marsianer</b>: Überleben, Wissenschaft und jede Menge Humor.</p>
+    <p class="bubble lamp alt">Außerdem: <i>Guardians of the Galaxy</i>, <i>Arrival</i>, <i>Contact</i></p>
+    <p class="chat-note">Stimmungsvorschläge und Suche funktionieren auch ohne KI.</p>
+  </div>
+</section>
+
+<section class="safe phone" id="phone" aria-labelledby="phone-title">
+  <div class="section-head">
+    <p class="eyebrow">Einfach installieren, nach Wunsch einrichten</p>
+    <h2 id="phone-title" class="split">Ihr Smartphone übernimmt <em>die Hauptarbeit.</em></h2>
+  </div>
+  <ol class="steps">
+    <li><span class="step-n">01</span><h3>Vom Smartphone installieren</h3><p>Aktivieren Sie Debugging am Fernseher, öffnen Sie <a href="https://github.com/Syvyj/likhtar-home/releases/latest/download/likhtar-installer.apk">Likhtar Installer</a> auf einem Android-Smartphone und tippen Sie auf <i>Fernseher suchen</i>, dann auf <i>Installieren</i>. Ohne Computer oder USB-Stick.</p></li>
+    <li><span class="step-n">02</span><h3>Vom Sofa aus einrichten</h3><p>Scannen Sie den QR-Code in den Einstellungen: Ordnen Sie die Bereiche nach Wunsch, wählen Sie die sichtbaren Reihen im Kino und blenden Sie ungenutzte Streamingdienste aus.</p></li>
+    <li><span class="step-n">03</span><h3>Nie mehr mit der Fernbedienung tippen</h3><p>Passwörter, Playlist-Adressen, Links und Dateien gelangen vom Smartphone direkt auf den Fernseher.</p></li>
+  </ol>
+</section>
+
+<section class="safe" id="safe" aria-labelledby="safe-title">
+  <div class="section-head">
+    <p class="eyebrow">Sicher ausprobieren, einfach rückgängig machen</p>
+    <h2 id="safe-title" class="split">Probieren Sie es aus — <em>Ihre vertraute Startseite bleibt.</em></h2>
+  </div>
+  <ol class="steps">
+    <li><span class="step-n">01</span><h3>Installieren und umsehen</h3><p>Öffnen Sie Likhtar wie jede andere App. Am Fernseher ändert sich erst etwas, wenn Sie es möchten.</p></li>
+    <li><span class="step-n">02</span><h3>Als Startseite festlegen</h3><p>Eine Bestätigung am Fernseher genügt. Der ursprüngliche Launcher wird deaktiviert, bleibt aber installiert — vorher wird Ihre WLAN-Verbindung geprüft.</p></li>
+    <li><span class="step-n">03</span><h3>Anders überlegt?</h3><p><i>Einstellungen → Startseite → HOME-Taste → Ursprüngliche Startseite wiederherstellen.</i> Falls Likhtar innerhalb von fünf Minuten dreimal abstürzt, stellt es die ursprüngliche Startseite automatisch wieder her. <b>Sie möchten Likhtar deinstallieren? Drücken Sie zuerst diese Schaltfläche</b> — sonst hat der Fernseher keine Startseite mehr (<a href="https://github.com/Syvyj/likhtar-home#uninstalled-it-and-got-a-black-screen">Hilfe bei schwarzem Bildschirm</a>).</p></li>
+  </ol>
+</section>
+
+<section class="privacy" aria-labelledby="privacy-title">
+  <h2 id="privacy-title" class="split">Ihre Daten <em>bleiben Ihre Daten.</em></h2>
+  <div class="privacy-grid">
+    <p><b>Bleibt auf Ihrem Fernseher</b>Verlauf, Listen, Profile, PINs und Einstellungen.</p>
+    <p><b>Verschlüsselt gespeichert</b>Schlüssel, Tokens, Passwörter und Playlist-Adressen — verschlüsselt mit einem Schlüssel, der das Gerät nie verlässt.</p>
+    <p><b>Ohne Werbung und Nutzungsanalyse</b>Kein Konto, keine Anmeldung, kein Datenverkauf. Filmdaten kommen über ein kleines Gateway, das nur Lesezugriffe erlaubt und keine Anfragen protokolliert.</p>
+  </div>
+</section>
+
+<section class="grew" aria-labelledby="grew-title">
+  <div class="section-head">
+    <p class="eyebrow">So ist Likhtar gewachsen</p>
+    <h2 id="grew-title" class="split">Vom Plugin <em>zur Startseite.</em></h2>
+  </div>
+  <ol class="timeline">
+    <li><time>Jan. 2026</time><p>Ein kleines Plugin, das Studiosammlungen in der Seitenleiste einer Medien-App bündelte.</p></li>
+    <li><time>März 2026</time><p><b>Likhtar</b> entsteht — eine eigene Startseite mit Bannern und Titellogos, ukrainische Inhalte zuerst.</p></li>
+    <li><time>5. Aug.</time><p><b>Likhtaryk</b>, der Filmberater, startet — mit einem lokalen Modell zu Hause.</p></li>
+    <li><time>11. Aug.</time><p>Das Plugin stößt an die Grenzen der fremden App. Die Arbeit am eigenen nativen Launcher beginnt.</p></li>
+    <li><time>Sept.</time><p>Reality-Shows, Titelseiten, Film- und Serienreihen und eine neu entwickelte Fokussteuerung für die Fernbedienung.</p></li>
+    <li><time>Okt.</time><p>Eine öffentliche Version ohne eigenen Server zu Hause, Einstellungen per Smartphone und die eigene KI.</p></li>
+    <li><time>Nov.</time><p><b>0.4.0</b>: ein neuer Look, ein Spielekatalog sowie Serienübersicht und Kalender.</p></li>
+    <li><time>Dez.</time><p><b>0.5.0</b>: ein neues Design — Reihen zum Entdecken, eine Titelseite in zwei Ansichten, eigene Seiten für Film- und Serienreihen sowie Streamingdienste und ein neues Live-TV.</p></li>
+  </ol>
+  <p class="grew-note">Die Anfänge sind weiterhin öffentlich: <a href="https://github.com/Syvyj/studios_4lampa">das ursprüngliche Plugin auf GitHub</a>. Das Repository des Launchers beginnt mit seiner ersten öffentlichen Version.</p>
+</section>
+
+<section class="support" id="support" aria-labelledby="support-title">
+  <img class="support-lantern" src="../assets/lantern-light.webp" alt="" width="300" height="575" loading="lazy">
+  <div>
+    <h2 id="support-title" class="split">Unterstützen Sie <em>Likhtar.</em></h2>
+    <p class="lead">Likhtar ist und bleibt kostenlos. Wenn es Ihre Abende etwas entspannter macht, können Sie mit einem kleinen Beitrag helfen.</p>
+    <div class="gives">
+      <a class="give" href="https://ko-fi.com/syvyj" target="_blank" rel="noopener"><b>Ko-fi</b><small>Karte oder PayPal</small><span class="give-arrow" aria-hidden="true">↗</span></a>
+<a class="give" href="https://buymeacoffee.com/syvyj" target="_blank" rel="noopener"><b>Buy Me a Coffee</b><small>Ein Kaffee, ein Betrag Ihrer Wahl</small><span class="give-arrow" aria-hidden="true">↗</span></a>
+<a class="give" href="https://send.monobank.ua/jar/5juJPj142b" target="_blank" rel="noopener"><b>Monobank-Spendentopf</b><small>Karte, Apple Pay, Google Pay</small><span class="give-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-title">
+  <h2 id="final-title" class="split">Heute Abend <em>einfach OK drücken.</em></h2>
+  <div class="cta">
+    <a class="btn" href="https://github.com/Syvyj/likhtar-home/releases/latest/download/likhtar-home.apk" data-chime>APK herunterladen</a>
+    <a class="btn btn-ghost" href="https://github.com/Syvyj/likhtar-home/releases/latest/download/likhtar-installer.apk">Vom Smartphone installieren</a>
+  </div>
+  <p class="small">Android TV und Google TV ab Android 7.0. Installation per Android-Smartphone, mit Downloader, USB-Stick oder <code>adb install</code>. <a href="https://github.com/Syvyj/likhtar-home#install">Installationsanleitung</a>.</p>
+</section>
+
+<section class="kin" aria-labelledby="kin-title">
+  <div class="section-head">
+    <p class="eyebrow">Vom selben Autor</p>
+    <h2 id="kin-title" class="split">Zwei weitere <em>kostenlose Apps.</em></h2>
+  </div>
+  <div class="kin-cards">
+    <a class="kin-card" href="https://dropyk.syvyj.dev/" style="--tone: 122, 132, 255">
+      <img src="../assets/kin-dropyk.png" alt="" width="72" height="72" loading="lazy">
+      <span><b>Dropyk</b><small>Einmal scannen, Dateien und Links vom Smartphone auf diesen Fernseher senden. Dazu Quick Share auf dem Mac.</small></span>
+      <em class="kin-tag">Android TV · Mac</em>
+      <span class="give-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="kin-card" href="https://shotleaf.syvyj.dev/" style="--tone: 143, 191, 58">
+      <img src="../assets/kin-shotleaf.png" alt="" width="72" height="72" loading="lazy">
+      <span><b>Shotleaf</b><small>Screenshots, Zwischenablageverlauf und Textbausteine in der Mac-Menüleiste.</small></span>
+      <em class="kin-tag">macOS</em>
+      <span class="give-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div>
+    <p class="brand"><img src="../assets/lantern-light.webp" alt="" width="10" height="19"> Likhtar Home</p>
+    <p class="small">Freie Software unter GPL-3.0. Entwickelt in der Ukraine, für Wohnzimmer überall auf der Welt.</p>
+  </div>
+  <div class="small footer-links">
+    <a href="https://github.com/Syvyj/likhtar-home">GitHub</a>
+    <a href="https://github.com/Syvyj/likhtar-home/blob/main/docs/privacy-policy.md">Datenschutz</a>
+    <a href="https://github.com/Syvyj/likhtar-home/releases">Versionen</a>
+    <a href="#top">Nach oben</a>
+  </div>
+  <p class="small tmdb">Daten und Bilder zu Filmen und Serien: TMDB. Dieses Produkt nutzt die TMDB API, wird jedoch von TMDB weder unterstützt noch zertifiziert. Angaben zur Streamingverfügbarkeit: JustWatch, über TMDB. Google TV ist eine Marke von Google LLC; der Screenshot der ursprünglichen Startseite dient dem Vergleich.</p>
+</footer>
+
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../vendor/lenis.min.js" defer></script>
+<script src="../sound.js?v=605ffb29" defer></script>
+<script src="../motion.js?v=605ffb29" defer></script>
+</body>
+</html>
