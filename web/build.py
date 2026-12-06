@@ -30,14 +30,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # (code, path, name in its own language). Order = order in the switcher.
 LANGS = [
     ("en", "", "English"), ("uk", "uk/", "Українська"), ("de", "de/", "Deutsch"), ("es", "es/", "Español"),
-    ("fr", "fr/", "Français"), ("zh-CN", "zh-cn/", "中文"), ("hi", "hi/", "हिन्दी"),
+    ("fr", "fr/", "Français"), ("zh-CN", "zh-cn/", "简体中文"), ("hi", "hi/", "हिन्दी"),
 ]
 PAIR = re.compile(r"\[\[(.*?)\|\|(.*?)\]\]", re.S)
 
 
 def lang_menu(lang):
-    return "\n".join(
-        f'<a href="{{{{root}}}}{path}" hreflang="{code}" lang="{code}"' + (' aria-current="page"' if code == lang else "") + f">{name}</a>"
+    return " · ".join(
+        f'<b lang="{code}">{name}</b>' if code == lang else f'<a href="{{{{root}}}}{path}" hreflang="{code}" lang="{code}">{name}</a>'
         for code, path, name in LANGS
     )
 
@@ -68,7 +68,9 @@ def render(template, lang, path):
     name = next(n for c, _, n in LANGS if c == lang)
     # A new version of the CSS/JS gets a new URL, so browsers don't keep the old one.
     ver = hashlib.sha1(b"".join(open(os.path.join(HERE, f), "rb").read() for f in ("style.css", "motion.js", "sound.js"))).hexdigest()[:8]
+    stats = json.load(open(os.path.join(HERE, "src/stats.json")))  # python3 web/stats.py, at every release
     values = {
+        "downloads": stats["downloads"], "languages": str(stats["languages"]), "apk_mb": str(stats["apk_mb"]),
         "ver": ver, "lang": lang, "root": root, "download": DOWNLOAD, "installer": INSTALLER, "repo": REPO,
         "home": root + path, "url": SITE + path, "alternates": alternates(), "lang_name": name,
     }

@@ -1,4 +1,8 @@
-[English](README.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · **हिन्दी**
+इसमें पढ़ें: [English](README.md) · [Українська](README.uk.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · **हिन्दी**
+
+<img src="docs/stats/hi.svg" width="880" alt="Likhtar Home">
+
+[![डाउनलोड](https://img.shields.io/github/downloads/Syvyj/likhtar-home/total?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E0%A4%A1%E0%A4%BE%E0%A4%89%E0%A4%A8%E0%A4%B2%E0%A5%8B%E0%A4%A1)](https://github.com/Syvyj/likhtar-home/releases) [![स्टार](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A4%BE%E0%A4%B0)](https://github.com/Syvyj/likhtar-home/stargazers) [![रिलीज़](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%E0%A4%B0%E0%A4%BF%E0%A4%B2%E0%A5%80%E0%A4%9C%E0%A4%BC)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — आपका टीवी। आपका घर।](docs/readme-hero-en.webp)
 

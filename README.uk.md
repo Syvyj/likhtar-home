@@ -1,4 +1,8 @@
-[English](README.md) · **Українська** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md) · [हिन्दी](README.hi.md)
+Читати: [English](README.md) · **Українська** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [简体中文](README.zh-CN.md) · [हिन्दी](README.hi.md)
+
+<img src="docs/stats/uk.svg" width="880" alt="Likhtar Home">
+
+[![завантаження](https://img.shields.io/github/downloads/Syvyj/likhtar-home/total?style=flat-square&labelColor=27231E&color=F5BE4F&label=%D0%B7%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F)](https://github.com/Syvyj/likhtar-home/releases) [![зірки](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%D0%B7%D1%96%D1%80%D0%BA%D0%B8)](https://github.com/Syvyj/likhtar-home/stargazers) [![випуск](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=F5BE4F&label=%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA)](https://github.com/Syvyj/likhtar-home/releases/latest)
 
 ![Likhtar Home — Ваш телевізор. Ваш дім.](docs/readme-hero-uk.webp)
 

@@ -22,6 +22,7 @@
 <body>
 <a class="skip" href="#main">[[Skip to content||Перейти до змісту]]</a>
 
+<nav class="readin" aria-label="[[Language||Мова]]">[[Read in:||Читати:]] {{lang_menu}}</nav>
 <header class="nav" id="top">
   <a class="brand" href="{{home}}" aria-label="Likhtar Home">
     <img src="{{root}}assets/lantern-light.webp" alt="" width="12" height="23">
@@ -37,12 +38,6 @@
     <button class="sound" type="button" aria-pressed="false" data-sound-toggle>
       <span class="sound-on">[[Sound on||Звук увімк.]]</span><span class="sound-off">[[Sound off||Звук вимк.]]</span>
     </button>
-    <details class="langs">
-      <summary class="lang" aria-label="[[Language||Мова]]">{{lang_name}}</summary>
-      <div class="langs-menu">
-{{lang_menu}}
-      </div>
-    </details>
     <a class="btn btn-small" href="{{download}}">[[Download||Завантажити]]</a>
   </div>
 </header>
@@ -64,7 +59,7 @@
       <a class="btn btn-ghost" href="{{repo}}">[[Source on GitHub||Код на GitHub]]</a>
     </div>
     <ul class="facts" aria-label="[[At a glance||Коротко]]">
-      <li>[[TVs & boxes||Телевізори й приставки]]</li><li>Android 7.0+</li><li>8 [[MB||МБ]]</li><li>GPL-3.0</li><li>[[No root||Без root]]</li><li>[[No computer||Без комп'ютера]]</li>
+      <li>{{downloads}} [[downloads||завантажень]]</li><li>{{languages}} [[interface languages||мов інтерфейсу]]</li><li>[[TVs & boxes||Телевізори й приставки]]</li><li>Android 7.0+</li><li>{{apk_mb}} [[MB||МБ]]</li><li>GPL-3.0</li><li>[[No root||Без root]]</li><li>[[No computer||Без комп'ютера]]</li>
     </ul>
   </div>
   <button class="lantern-hit" type="button" aria-label="[[Light the lantern||Засвітити ліхтар]]" data-lantern></button>

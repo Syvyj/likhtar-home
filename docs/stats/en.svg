@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="132" viewBox="0 0 880 132">
+<rect width="880" height="132" rx="18" fill="#27231E"/>
+<g font-family="Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif" text-anchor="middle">
+<text x="110" y="70" font-size="40" font-weight="800" fill="#F5BE4F">1300+</text>
+<text x="110" y="100" font-size="15" font-weight="600" fill="#BFB6A8">downloads</text>
+<rect x="220" y="30" width="1" height="72" fill="#FFFAF2" fill-opacity=".12"/>
+<text x="330" y="70" font-size="40" font-weight="800" fill="#F5BE4F">2</text>
+<text x="330" y="100" font-size="15" font-weight="600" fill="#BFB6A8">interface languages</text>
+<rect x="440" y="30" width="1" height="72" fill="#FFFAF2" fill-opacity=".12"/>
+<text x="550" y="70" font-size="40" font-weight="800" fill="#F5BE4F">9</text>
+<text x="550" y="100" font-size="15" font-weight="600" fill="#BFB6A8">MB launcher</text>
+<rect x="660" y="30" width="1" height="72" fill="#FFFAF2" fill-opacity=".12"/>
+<text x="770" y="70" font-size="40" font-weight="800" fill="#F5BE4F">0</text>
+<text x="770" y="100" font-size="15" font-weight="600" fill="#BFB6A8">ads or trackers</text>
+</g></svg>
