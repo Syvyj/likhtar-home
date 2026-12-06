@@ -163,7 +163,7 @@ again (Settings → Home → HOME button).
 
 **How do I play my own games?** See [docs/games.md](docs/games.md). Likhtar does not include or download any games.
 
-**Which languages?** The interface follows your TV: English or Ukrainian.
+**Which languages?** Ukrainian, English, German, Spanish, French, Simplified Chinese and Hindi. The interface follows your TV, or pick one in Settings → Interface language.
 
 ## Where it runs
 

@@ -163,7 +163,7 @@ de nuevo (Ajustes → Inicio → Botón HOME).
 
 **¿Cómo juego a mis propios juegos?** Consulta [docs/games.md](docs/games.md). Likhtar no incluye ni descarga ningún juego.
 
-**¿En qué idiomas está disponible?** La interfaz sigue el idioma de tu televisor: inglés o ucraniano.
+**¿En qué idiomas está disponible?** Ucraniano, inglés, alemán, español, francés, chino simplificado e hindi. La interfaz sigue el idioma de tu televisor, o puedes elegirlo en Ajustes.
 
 ## Dónde funciona
 

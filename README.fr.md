@@ -163,7 +163,7 @@ et Likhtar reste votre écran d'accueil ; après une mise à jour, il faudra app
 
 **Comment jouer à mes propres jeux ?** Consultez [docs/games.md](docs/games.md). Likhtar ne fournit ni ne télécharge aucun jeu.
 
-**Quelles langues sont disponibles ?** L'interface suit la langue de votre télé : anglais ou ukrainien.
+**Quelles langues sont disponibles ?** Ukrainien, anglais, allemand, espagnol, français, chinois simplifié et hindi. L'interface suit la langue de votre télé, ou choisissez-la dans les Paramètres.
 
 ## Appareils compatibles
 

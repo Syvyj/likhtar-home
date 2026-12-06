@@ -163,7 +163,7 @@ deaktivieren, bleibt Likhtar Ihre Startseite; nach einem Update drücken Sie ern
 
 **Wie spiele ich meine eigenen Spiele?** Siehe [docs/games.md](docs/games.md). Likhtar enthält keine Spiele und lädt auch keine herunter.
 
-**Welche Sprachen gibt es?** Die Oberfläche richtet sich nach Ihrem Fernseher: Englisch oder Ukrainisch.
+**Welche Sprachen gibt es?** Ukrainisch, Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch und Hindi. Die Oberfläche richtet sich nach Ihrem Fernseher, oder Sie wählen die Sprache in den Einstellungen.
 
 ## Unterstützte Geräte
 
