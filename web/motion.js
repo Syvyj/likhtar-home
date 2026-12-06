@@ -259,3 +259,11 @@
     if (lenis) lenis.destroy();
   });
 })();
+
+// Language switcher: close on a click outside or Escape.
+document.addEventListener("click", function (e) {
+  document.querySelectorAll("details.langs[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") document.querySelectorAll("details.langs[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); });
+});

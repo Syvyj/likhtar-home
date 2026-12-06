@@ -36,8 +36,8 @@ PAIR = re.compile(r"\[\[(.*?)\|\|(.*?)\]\]", re.S)
 
 
 def lang_menu(lang):
-    return " · ".join(
-        f'<b lang="{code}">{name}</b>' if code == lang else f'<a href="{{{{root}}}}{path}" hreflang="{code}" lang="{code}">{name}</a>'
+    return "\n".join(
+        f'<a href="{{{{root}}}}{path}" hreflang="{code}" lang="{code}"' + (' aria-current="page"' if code == lang else "") + f">{name}</a>"
         for code, path, name in LANGS
     )
 
