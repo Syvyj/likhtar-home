@@ -38,16 +38,37 @@ def languages():
     return 1 + sum(os.path.isdir(os.path.join(res, f"values-{l}")) for l in PUBLIC_LANGS)
 
 
+def text_width(s, size):
+    # ponytail: average advance per script, measured in a browser with the system UI font (no font
+    # metrics here), plus 6% for wider fonts (Segoe on Windows); a pill comes out a few px loose.
+    w = 0.0
+    for c in s:
+        if "一" <= c <= "鿿":
+            w += 0.96
+        elif "ऀ" <= c <= "ॿ":
+            w += 0.42
+        elif "Ѐ" <= c <= "ӿ":
+            w += 0.57
+        elif c.isdigit() or c == "+":
+            w += 0.56
+        else:
+            w += 0.52
+    return w * size * 1.06
+
+
 def svg(cells):
-    """One quiet line on a transparent background: readable in GitHub's light and dark themes."""
-    font = 'font-family="Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif" font-size="14"'
-    parts = []
-    for i, (big, label) in enumerate(cells):
-        if i:
-            parts.append('<tspan fill="#8B8478" dx="10">·</tspan>')
-        parts.append(f'<tspan fill="#C9962E" font-weight="700"{" dx=\"10\"" if i else ""}>{big}</tspan><tspan fill="#8B8478" dx="5">{label}</tspan>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="24" viewBox="0 0 720 24">'
-            f'<text x="0" y="17" {font}>{"".join(parts)}</text></svg>\n')
+    """Graphite pills, the number in amber: readable in GitHub's light and dark themes."""
+    font = 'font-family="Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Noto Sans, Helvetica, Arial, sans-serif"'
+    x, pills = 0, []
+    for big, label in cells:
+        nb = text_width(str(big), 14)
+        w = round(12 + nb + 7 + text_width(label, 13) + 12)
+        pills.append(f'<g transform="translate({x},0)"><rect width="{w}" height="28" rx="14" fill="#27231E"/>'
+                     f'<text x="12" y="19" font-size="14" font-weight="800" fill="#E0A84A">{big}</text>'
+                     f'<text x="{round(12 + nb + 7)}" y="19" font-size="13" font-weight="600" fill="#D9D0C2">{label}</text></g>')
+        x += w + 8
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{x - 8}" height="28" viewBox="0 0 {x - 8} 28">'
+            f'<g {font}>{"".join(pills)}</g></svg>\n')
 
 
 if __name__ == "__main__":
