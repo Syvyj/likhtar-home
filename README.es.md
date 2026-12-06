@@ -2,7 +2,7 @@
 
 <img src="docs/stats/es.svg" alt="Likhtar Home">
 
-[![estrellas](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=estrellas)](https://github.com/Syvyj/likhtar-home/stargazers) [![versión](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=versi%C3%B3n)](https://github.com/Syvyj/likhtar-home/releases/latest)
+<a href="https://github.com/Syvyj/likhtar-home/stargazers"><img src="docs/stats/es-stars.svg" alt="stars"></a> <a href="https://github.com/Syvyj/likhtar-home/releases/latest"><img src="docs/stats/es-release.svg" alt="release"></a>
 
 ![Likhtar Home — Tu televisor. Tu hogar.](docs/readme-hero-en.webp)
 

@@ -2,7 +2,7 @@
 
 <img src="docs/stats/hi.svg" alt="Likhtar Home">
 
-[![स्टार](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A4%BE%E0%A4%B0)](https://github.com/Syvyj/likhtar-home/stargazers) [![रिलीज़](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=%E0%A4%B0%E0%A4%BF%E0%A4%B2%E0%A5%80%E0%A4%9C%E0%A4%BC)](https://github.com/Syvyj/likhtar-home/releases/latest)
+<a href="https://github.com/Syvyj/likhtar-home/stargazers"><img src="docs/stats/hi-stars.svg" alt="stars"></a> <a href="https://github.com/Syvyj/likhtar-home/releases/latest"><img src="docs/stats/hi-release.svg" alt="release"></a>
 
 ![Likhtar Home — आपका टीवी। आपका घर।](docs/readme-hero-en.webp)
 

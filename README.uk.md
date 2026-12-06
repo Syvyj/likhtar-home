@@ -2,7 +2,7 @@
 
 <img src="docs/stats/uk.svg" alt="Likhtar Home">
 
-[![зірки](https://img.shields.io/github/stars/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=%D0%B7%D1%96%D1%80%D0%BA%D0%B8)](https://github.com/Syvyj/likhtar-home/stargazers) [![випуск](https://img.shields.io/github/v/release/Syvyj/likhtar-home?style=flat-square&labelColor=27231E&color=4A4238&label=%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA)](https://github.com/Syvyj/likhtar-home/releases/latest)
+<a href="https://github.com/Syvyj/likhtar-home/stargazers"><img src="docs/stats/uk-stars.svg" alt="stars"></a> <a href="https://github.com/Syvyj/likhtar-home/releases/latest"><img src="docs/stats/uk-release.svg" alt="release"></a>
 
 ![Likhtar Home — Ваш телевізор. Ваш дім.](docs/readme-hero-uk.webp)
 
